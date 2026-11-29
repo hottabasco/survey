@@ -31,6 +31,15 @@
                     <p:outputLabel for="dsDesc" value="Description:"/>
                     <p:inputTextarea id="dsDesc" value="#{dataSetController.selectedDataSet.dataSetDescription}" rows="3" required="true"/>
 
+                    <p:outputLabel for="orgId" value="Organisation:"/>
+                    <p:selectOneMenu id="orgId" value="#{dataSetController.selectedDataSet.organisationId}"
+                                     converter="jakarta.faces.Integer">
+                        <f:selectItem itemLabel="-- None / Optional --" itemValue="#{null}" />
+                        <f:selectItems value="#{dataSetController.organisations}" var="org"
+                                       itemLabel="#{org.organisationName}#{not empty org.organisationCode ? ' ('.concat(org.organisationCode).concat(')') : ''}"
+                                       itemValue="#{org.organisationId}" />
+                    </p:selectOneMenu>
+
                     <p:outputLabel for="startDate" value="Start Date:"/>
                     <p:datePicker id="startDate" value="#{dataSetController.selectedDataSet.startDate}" pattern="yyyy-MM-dd" required="true"/>
 
@@ -56,6 +65,9 @@
                 <p:column headerText="ID" width="60"><h:outputText value="#{ds.dataSetId}"/></p:column>
                 <p:column headerText="Name" width="160"><h:outputText value="#{ds.dataSetName}"/></p:column>
                 <p:column headerText="Description"><h:outputText value="#{ds.dataSetDescription}"/></p:column>
+                <p:column headerText="Organisation" sortBy="#{ds.organisationName}">
+                    <h:outputText value="#{ds.organisationName}"/>
+                </p:column>
                 <p:column headerText="Start Date" width="110"><h:outputText value="#{ds.startDate}"/></p:column>
                 <p:column headerText="End Date" width="140"><h:outputText value="#{empty ds.endDate ? 'Active (No End)' : ds.endDate}"/></p:column>
             </p:dataTable>

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict vxOzLqR1y7SPeEpgrHbnLonjLgirLupt8JQHCB91GwhU5ffcGH9285IMp5xbnpO
+\restrict cYL5ngsAqWn8b2Q0ZrpQRDZ9RwtDUPMaqqTslTVAvo5EXqDeDyLI9QyoXykOdQe
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -150,7 +150,8 @@ CREATE TABLE public.survey_data_set (
     data_set_name character varying(20),
     data_set_description text NOT NULL,
     start_date date DEFAULT CURRENT_DATE NOT NULL,
-    end_date date
+    end_date date,
+    organisation_id integer
 );
 
 
@@ -287,6 +288,14 @@ ALTER TABLE ONLY public.usr
 
 
 --
+-- Name: survey_data_set survey_data_set_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.survey_data_set
+    ADD CONSTRAINT survey_data_set_organisation_id_fkey FOREIGN KEY (organisation_id) REFERENCES public.organisation(organisation_id);
+
+
+--
 -- Name: survey_report survey_report_survey_data_set_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -298,5 +307,5 @@ ALTER TABLE ONLY public.survey_report
 -- PostgreSQL database dump complete
 --
 
-\unrestrict vxOzLqR1y7SPeEpgrHbnLonjLgirLupt8JQHCB91GwhU5ffcGH9285IMp5xbnpO
+\unrestrict cYL5ngsAqWn8b2Q0ZrpQRDZ9RwtDUPMaqqTslTVAvo5EXqDeDyLI9QyoXykOdQe
 

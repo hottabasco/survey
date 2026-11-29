@@ -1,6 +1,7 @@
 package com.survey.controller;
 
 import com.survey.model.DataSet;
+import com.survey.model.Organisation;
 import com.survey.service.DatabaseService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
@@ -25,9 +26,11 @@ public class DataSetController implements Serializable {
 
     private List<DataSet> dataSets;
     private DataSet selectedDataSet;
+    private List<Organisation> organisations;
 
     @PostConstruct
     public void init() {
+        this.organisations = dbService.findAllOrganisations();
         prepareNewDataSet();
         loadDataSets();
     }
@@ -39,6 +42,9 @@ public class DataSetController implements Serializable {
     public void prepareNewDataSet() {
         this.selectedDataSet = new DataSet();
         this.selectedDataSet.setStartDate(LocalDate.now());
+        if (loginController.getCurrentUser() != null) {
+            this.selectedDataSet.setOrganisationId(loginController.getCurrentUser().getOrganisationId());
+        }
     }
 
     public void saveDataSet() {
@@ -62,5 +68,6 @@ public class DataSetController implements Serializable {
     public List<DataSet> getDataSets() { return dataSets; }
     public DataSet getSelectedDataSet() { return selectedDataSet; }
     public void setSelectedDataSet(DataSet selectedDataSet) { this.selectedDataSet = selectedDataSet; }
+    public List<Organisation> getOrganisations() { return organisations; }
 }
 

@@ -32,6 +32,16 @@
                     <p:outputLabel for="dsDesc" value="Description:"/>
                     <p:inputTextarea id="dsDesc" value="#{importController.dataSetDescription}" 
                                      rows="3" required="true" placeholder="Describe this survey data set..." />
+
+                    <p:outputLabel for="orgId" value="Organisation:"/>
+                    <p:selectOneMenu id="orgId" value="#{importController.organisationId}"
+                                     converter="jakarta.faces.Integer">
+                       <f:selectItem itemLabel="-- None / Optional --" itemValue="#{null}" />
+                       <f:selectItems value="#{importController.organisations}" var="org"
+                                      itemLabel="#{org.organisationName}#{not empty org.organisationCode ? ' ('.concat(org.organisationCode).concat(')') : ''}"
+                                      itemValue="#{org.organisationId}" />
+                 </p:selectOneMenu>
+
                 </p:panelGrid>
 
                 <div style="margin-top: 15px; display: flex; gap: 10px;">

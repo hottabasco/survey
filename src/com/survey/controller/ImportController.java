@@ -1,7 +1,9 @@
 package com.survey.controller;
 
+import com.survey.model.Organisation;
 import com.survey.model.SurveyReport;
 import com.survey.service.DatabaseService;
+import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -32,6 +34,16 @@ public class ImportController {
     private UploadedFile csvFile;
     private String dataSetName;
     private String dataSetDescription;
+    private Integer organisationId;
+    private List<Organisation> organisations;
+
+    @PostConstruct
+    public void init() {
+        this.organisations = dbService.findActiveOrganisations();
+        if (loginController.getCurrentUser() != null) {
+            this.organisationId = loginController.getCurrentUser().getOrganisationId();
+        }
+    }
 
     public void uploadAndImport() {
         if (!loginController.isCanEdit()) {
@@ -69,7 +81,6 @@ public class ImportController {
                     throw new IllegalArgumentException("Line " + lineNum + " has fewer than 7 columns.");
                 }
 
-                // Inside ImportController.java -> uploadAndImport():
                 SurveyReport r = new SurveyReport();
                 r.setItemId(new BigDecimal(cols.get(0).trim()));
                 r.setType(emptyToNull(cols.get(1)));
@@ -89,7 +100,7 @@ public class ImportController {
                 return;
             }
 
-            int newDataSetId = dbService.importSurveyDataSet(dataSetName, dataSetDescription, parsedRecords);
+            int newDataSetId = dbService.importSurveyDataSet(dataSetName, dataSetDescription, organisationId, parsedRecords);
             addMsg(FacesMessage.SEVERITY_INFO, "Import Complete",
                    "Loaded " + parsedRecords.size() + " records into Data Set '" + dataSetName + "' (ID: " + newDataSetId + ").");
 
@@ -168,5 +179,10 @@ public class ImportController {
 
     public String getDataSetDescription() { return dataSetDescription; }
     public void setDataSetDescription(String dataSetDescription) { this.dataSetDescription = dataSetDescription; }
+
+    public Integer getOrganisationId() { return organisationId; }
+    public void setOrganisationId(Integer organisationId) { this.organisationId = organisationId; }
+
+    public List<Organisation> getOrganisations() { return organisations; }
 }
 

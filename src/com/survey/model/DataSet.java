@@ -11,6 +11,9 @@ public class DataSet implements Serializable {
     private String dataSetDescription;
     private LocalDate startDate;
     private LocalDate endDate;
+    private Integer organisationId;
+    private String organisationName;
+
 
     public Integer getDataSetId() {
         return dataSetId;
@@ -50,6 +53,22 @@ public class DataSet implements Serializable {
 
     public void setEndDate(LocalDate endDate) {
         this.endDate = endDate;
+    }
+
+    public Integer getOrganisationId() {
+        return organisationId;
+    }
+
+    public void setOrganisationId(Integer organisationId) {
+        this.organisationId = organisationId;
+    }
+
+    public String getOrganisationName() {
+        return organisationName;
+    }
+
+    public void setOrganisationName(String organisationName) {
+        this.organisationName = organisationName;
     }
 }
 

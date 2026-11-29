@@ -97,24 +97,18 @@ public class DatabaseService implements Serializable {
 
 	public List<DataSet> findActiveDataSets() {
 		List<DataSet> list = new ArrayList<>();
-		String sql = "SELECT data_set_id, data_set_name, data_set_description, start_date, end_date " +
-					 "FROM public.survey_data_set " +
-					 "WHERE start_date <= CURRENT_DATE " +
-					 "AND (end_date IS NULL OR end_date >= CURRENT_DATE) " +
-					 "ORDER BY data_set_id DESC";
+		String sql = "SELECT ds.data_set_id, ds.data_set_name, ds.data_set_description, " +
+					 "ds.start_date, ds.end_date, ds.organisation_id, o.organisation_name " +
+					 "FROM public.survey_data_set ds " +
+					 "LEFT JOIN public.organisation o ON ds.organisation_id = o.organisation_id " +
+					 "WHERE ds.start_date <= CURRENT_DATE " +
+					 "AND (ds.end_date IS NULL OR ds.end_date >= CURRENT_DATE) " +
+					 "ORDER BY ds.data_set_id DESC";
 		try (Connection conn = getConnection();
 			 PreparedStatement ps = conn.prepareStatement(sql);
 			 ResultSet rs = ps.executeQuery()) {
 			while (rs.next()) {
-				DataSet ds = new DataSet();
-				ds.setDataSetId(rs.getInt("data_set_id"));
-				ds.setDataSetName(rs.getString("data_set_name"));
-				ds.setDataSetDescription(rs.getString("data_set_description"));
-				Date sd = rs.getDate("start_date");
-				ds.setStartDate(sd != null ? sd.toLocalDate() : null);
-				Date ed = rs.getDate("end_date");
-				ds.setEndDate(ed != null ? ed.toLocalDate() : null);
-				list.add(ds);
+				list.add(mapDataSet(rs));
 			}
 		} catch (SQLException e) {
 			logger.log(Level.SEVERE, "JDBC Error fetching active data sets", e);
@@ -208,21 +202,16 @@ public class DatabaseService implements Serializable {
 
 	public List<DataSet> findAllDataSets() {
 		List<DataSet> list = new ArrayList<>();
-		String sql = "SELECT data_set_id, data_set_name, data_set_description, start_date, end_date " +
-					 "FROM public.survey_data_set ORDER BY data_set_id DESC";
+		String sql = "SELECT ds.data_set_id, ds.data_set_name, ds.data_set_description, " +
+					 "ds.start_date, ds.end_date, ds.organisation_id, o.organisation_name " +
+					 "FROM public.survey_data_set ds " +
+					 "LEFT JOIN public.organisation o ON ds.organisation_id = o.organisation_id " +
+					 "ORDER BY ds.data_set_id DESC";
 		try (Connection conn = getConnection();
 			 PreparedStatement ps = conn.prepareStatement(sql);
 			 ResultSet rs = ps.executeQuery()) {
 			while (rs.next()) {
-				DataSet ds = new DataSet();
-				ds.setDataSetId(rs.getInt("data_set_id"));
-				ds.setDataSetName(rs.getString("data_set_name"));
-				ds.setDataSetDescription(rs.getString("data_set_description"));
-				Date sd = rs.getDate("start_date");
-				ds.setStartDate(sd != null ? sd.toLocalDate() : null);
-				Date ed = rs.getDate("end_date");
-				ds.setEndDate(ed != null ? ed.toLocalDate() : null);
-				list.add(ds);
+				list.add(mapDataSet(rs));
 			}
 		} catch (SQLException e) {
 			logger.log(Level.SEVERE, "Error fetching all data sets", e);
@@ -230,10 +219,25 @@ public class DatabaseService implements Serializable {
 		return list;
 	}
 
+	private DataSet mapDataSet(ResultSet rs) throws SQLException {
+		DataSet ds = new DataSet();
+		ds.setDataSetId(rs.getInt("data_set_id"));
+		ds.setDataSetName(rs.getString("data_set_name"));
+		ds.setDataSetDescription(rs.getString("data_set_description"));
+		Date sd = rs.getDate("start_date");
+		ds.setStartDate(sd != null ? sd.toLocalDate() : null);
+		Date ed = rs.getDate("end_date");
+		ds.setEndDate(ed != null ? ed.toLocalDate() : null);
+		int orgId = rs.getInt("organisation_id");
+		ds.setOrganisationId(rs.wasNull() ? null : orgId);
+		ds.setOrganisationName(rs.getString("organisation_name"));
+		return ds;
+	}
+
 	public void saveDataSet(DataSet ds) throws SQLException {
 		if (ds.getDataSetId() == null) {
-			String sql = "INSERT INTO public.survey_data_set (data_set_name, data_set_description, start_date, end_date) " +
-						 "VALUES (?, ?, ?, ?)";
+			String sql = "INSERT INTO public.survey_data_set (data_set_name, data_set_description, start_date, end_date, organisation_id) " +
+						 "VALUES (?, ?, ?, ?, ?)";
 			try (Connection conn = getConnection();
 				 PreparedStatement ps = conn.prepareStatement(sql)) {
 				ps.setString(1, ds.getDataSetName().trim());
@@ -241,11 +245,13 @@ public class DatabaseService implements Serializable {
 				ps.setDate(3, ds.getStartDate() != null ? Date.valueOf(ds.getStartDate()) : Date.valueOf(LocalDate.now()));
 				if (ds.getEndDate() != null) ps.setDate(4, Date.valueOf(ds.getEndDate()));
 				else ps.setNull(4, Types.DATE);
+				if (ds.getOrganisationId() != null) ps.setInt(5, ds.getOrganisationId());
+				else ps.setNull(5, Types.INTEGER);
 				ps.executeUpdate();
 			}
 		} else {
 			String sql = "UPDATE public.survey_data_set " +
-						 "SET data_set_name = ?, data_set_description = ?, start_date = ?, end_date = ? " +
+						 "SET data_set_name = ?, data_set_description = ?, start_date = ?, end_date = ?, organisation_id = ? " +
 						 "WHERE data_set_id = ?";
 			try (Connection conn = getConnection();
 				 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -254,7 +260,9 @@ public class DatabaseService implements Serializable {
 				ps.setDate(3, ds.getStartDate() != null ? Date.valueOf(ds.getStartDate()) : Date.valueOf(LocalDate.now()));
 				if (ds.getEndDate() != null) ps.setDate(4, Date.valueOf(ds.getEndDate()));
 				else ps.setNull(4, Types.DATE);
-				ps.setInt(5, ds.getDataSetId());
+				if (ds.getOrganisationId() != null) ps.setInt(5, ds.getOrganisationId());
+				else ps.setNull(5, Types.INTEGER);
+				ps.setInt(6, ds.getDataSetId());
 				ps.executeUpdate();
 			}
 		}
@@ -427,8 +435,8 @@ public class DatabaseService implements Serializable {
 		}
 	}
 
-	public int importSurveyDataSet(String dataSetName, String dataSetDescription, List < SurveyReport > records) throws SQLException {
-		String insertDataSetSql = "INSERT INTO public.survey_data_set (data_set_name, data_set_description) VALUES (?, ?)";
+	public int importSurveyDataSet(String dataSetName, String dataSetDescription, Integer organisationId, List<SurveyReport> records) throws SQLException {
+		String insertDataSetSql = "INSERT INTO public.survey_data_set (data_set_name, data_set_description, organisation_id) VALUES (?, ?, ?)";
                 String insertReportSql = "INSERT INTO public.survey_report " +
                         "(item_id, \"Type\", \"Element Type\", \"Location\", \"Description\", \"Maintenance Required\", \"Priority\", \"Tranche\", \"Notes\", data_set_id) " +
                         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -442,6 +450,11 @@ public class DatabaseService implements Serializable {
 			try (PreparedStatement psDs = conn.prepareStatement(insertDataSetSql, Statement.RETURN_GENERATED_KEYS)) {
 				psDs.setString(1, dataSetName.trim());
 				psDs.setString(2, dataSetDescription.trim());
+				if (organisationId != null) {
+					psDs.setInt(3, organisationId);
+				} else {
+					psDs.setNull(3, Types.INTEGER);
+				}
 				psDs.executeUpdate();
 
 				try (ResultSet keys = psDs.getGeneratedKeys()) {
