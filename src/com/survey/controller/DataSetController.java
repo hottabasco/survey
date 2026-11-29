@@ -60,6 +60,14 @@ public class DataSetController implements Serializable {
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to modify data sets."));
             return;
         }
+
+        Integer userOrgId = (loginController.getCurrentUser() != null)
+            ? loginController.getCurrentUser().getOrganisationId()
+            : null;
+        if (userOrgId != null) {
+            selectedDataSet.setOrganisationId(userOrgId);
+        }
+
         try {
             dataSetService.saveDataSet(selectedDataSet);
             loadDataSets();

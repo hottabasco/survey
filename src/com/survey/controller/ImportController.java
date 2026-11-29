@@ -104,6 +104,13 @@ public class ImportController {
                 return;
             }
 
+            Integer userOrgId = (loginController.getCurrentUser() != null)
+                ? loginController.getCurrentUser().getOrganisationId()
+                : null;
+            if (userOrgId != null) {
+                this.organisationId = userOrgId;
+            }
+
             int newDataSetId = surveyReportService.importSurveyDataSet(dataSetName, dataSetDescription, organisationId, parsedRecords);
             addMsg(FacesMessage.SEVERITY_INFO, "Import Complete",
                    "Loaded " + parsedRecords.size() + " records into Data Set '" + dataSetName + "' (ID: " + newDataSetId + ").");

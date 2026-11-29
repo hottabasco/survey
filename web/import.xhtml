@@ -35,6 +35,7 @@
 
                     <p:outputLabel for="orgId" value="Organisation:"/>
                     <p:selectOneMenu id="orgId" value="#{importController.organisationId}"
+                                     disabled="#{not empty loginController.currentUser.organisationId}"
                                      converter="jakarta.faces.Integer">
                        <f:selectItem itemLabel="-- None / Optional --" itemValue="#{null}" />
                        <f:selectItems value="#{importController.organisations}" var="org"

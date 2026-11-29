@@ -149,6 +149,7 @@ public class SurveyController implements Serializable {
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to modify survey records."));
             return;
         }
+
         if (selectedReport.getItemId() == null) {
             FacesContext.getCurrentInstance().addMessage(null,
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Item ID is required."));
@@ -157,6 +158,11 @@ public class SurveyController implements Serializable {
 
         if (selectedReport.getDataSetId() == null && selectedDataSetId != null) {
             selectedReport.setDataSetId(selectedDataSetId);
+        }
+
+        Integer userOrgId = getUserOrganisationId();
+        if (userOrgId != null) {
+            selectedReport.setOrganisationId(userOrgId);
         }
 
         try {
