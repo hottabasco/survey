@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import com.survey.model.DataSet;
 import com.survey.model.Contractor;
 import com.survey.model.Quote;
+import com.survey.model.Organisation;
 
 @ApplicationScoped
 public class DatabaseService implements Serializable {
@@ -303,7 +304,13 @@ public class DatabaseService implements Serializable {
 		if(accountName == null || plainPassword == null) {
 			return null;
 		}
-		String sql = "SELECT usr_id, account_name, first_name, last_name, role, password " + "FROM public.usr " + "WHERE account_name = ? " + "AND start_date <= CURRENT_DATE " + "AND (end_date IS NULL OR end_date >= CURRENT_DATE)";
+		String sql = "SELECT u.usr_id, u.account_name, u.first_name, u.last_name, u.role, u.password, " +
+					 "u.organisation_id, o.organisation_name " +
+					 "FROM public.usr u " +
+					 "LEFT JOIN public.organisation o ON u.organisation_id = o.organisation_id " +
+					 "WHERE u.account_name = ? " +
+					 "AND u.start_date <= CURRENT_DATE " +
+					 "AND (u.end_date IS NULL OR u.end_date >= CURRENT_DATE)";
 		try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setString(1, accountName.trim());
 			try (ResultSet rs = ps.executeQuery()) {
@@ -317,6 +324,9 @@ public class DatabaseService implements Serializable {
 						user.setFirstName(rs.getString("first_name"));
 						user.setLastName(rs.getString("last_name"));
 						user.setRole(rs.getString("role"));
+						int orgId = rs.getInt("organisation_id");
+						user.setOrganisationId(rs.wasNull() ? null : orgId);
+						user.setOrganisationName(rs.getString("organisation_name"));
 						return user;
 					}
 				}
@@ -327,14 +337,16 @@ public class DatabaseService implements Serializable {
 		return null;
 	}
 
-	public List < User > findAllUsers() {
-		List < User > list = new ArrayList < > ();
-		String sql = "SELECT usr_id, account_name, first_name, last_name, role, start_date, end_date " +
-			"FROM public.usr ORDER BY usr_id ASC";
+	public List<User> findAllUsers() {
+		List<User> list = new ArrayList<>();
+		String sql = "SELECT u.usr_id, u.account_name, u.first_name, u.last_name, u.role, " +
+					 "u.start_date, u.end_date, u.organisation_id, o.organisation_name " +
+					 "FROM public.usr u " +
+					 "LEFT JOIN public.organisation o ON u.organisation_id = o.organisation_id " +
+					 "ORDER BY u.usr_id ASC";
 
 		try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
-
-			while(rs.next()) {
+			while (rs.next()) {
 				User u = new User();
 				u.setUsrId(rs.getBigDecimal("usr_id"));
 				u.setAccountName(rs.getString("account_name"));
@@ -345,6 +357,9 @@ public class DatabaseService implements Serializable {
 				u.setStartDate(sd != null ? sd.toLocalDate() : null);
 				Date ed = rs.getDate("end_date");
 				u.setEndDate(ed != null ? ed.toLocalDate() : null);
+				int orgId = rs.getInt("organisation_id");
+				u.setOrganisationId(rs.wasNull() ? null : orgId);
+				u.setOrganisationName(rs.getString("organisation_name"));
 				list.add(u);
 			}
 		} catch (SQLException e) {
@@ -356,12 +371,12 @@ public class DatabaseService implements Serializable {
 	public void saveUser(User u) throws SQLException {
 		boolean hasNewPassword = (u.getPlainPassword() != null && !u.getPlainPassword().trim().isEmpty());
 
-		if(hasNewPassword) {
+		if (hasNewPassword) {
 			String hashed = BCrypt.hashpw(u.getPlainPassword().trim(), BCrypt.gensalt());
-			String sql = "INSERT INTO public.usr (usr_id, account_name, first_name, last_name, role, password, start_date, end_date) " +
-				"VALUES (?, ?, ?, ?, ?, ?, ?, ?) " +
-				"ON CONFLICT (usr_id) DO UPDATE SET " +
-				"account_name = ?, first_name = ?, last_name = ?, role = ?, password = ?, start_date = ?, end_date = ?";
+			String sql = "INSERT INTO public.usr (usr_id, account_name, first_name, last_name, role, password, start_date, end_date, organisation_id) " +
+						 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+						 "ON CONFLICT (usr_id) DO UPDATE SET " +
+						 "account_name = ?, first_name = ?, last_name = ?, role = ?, password = ?, start_date = ?, end_date = ?, organisation_id = ?";
 
 			try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 				ps.setBigDecimal(1, u.getUsrId());
@@ -371,36 +386,41 @@ public class DatabaseService implements Serializable {
 				ps.setString(5, u.getRole());
 				ps.setString(6, hashed);
 				ps.setDate(7, u.getStartDate() != null ? Date.valueOf(u.getStartDate()) : Date.valueOf(LocalDate.now()));
-				if(u.getEndDate() != null) ps.setDate(8, Date.valueOf(u.getEndDate()));
+				if (u.getEndDate() != null) ps.setDate(8, Date.valueOf(u.getEndDate()));
 				else ps.setNull(8, Types.DATE);
+				if (u.getOrganisationId() != null) ps.setInt(9, u.getOrganisationId());
+				else ps.setNull(9, Types.INTEGER);
 
-				ps.setString(9, u.getAccountName().trim());
-				ps.setString(10, u.getFirstName().trim());
-				ps.setString(11, u.getLastName().trim());
-				ps.setString(12, u.getRole());
-				ps.setString(13, hashed);
-				ps.setDate(14, u.getStartDate() != null ? Date.valueOf(u.getStartDate()) : Date.valueOf(LocalDate.now()));
-				if(u.getEndDate() != null) ps.setDate(15, Date.valueOf(u.getEndDate()));
-				else ps.setNull(15, Types.DATE);
+				ps.setString(10, u.getAccountName().trim());
+				ps.setString(11, u.getFirstName().trim());
+				ps.setString(12, u.getLastName().trim());
+				ps.setString(13, u.getRole());
+				ps.setString(14, hashed);
+				ps.setDate(15, u.getStartDate() != null ? Date.valueOf(u.getStartDate()) : Date.valueOf(LocalDate.now()));
+				if (u.getEndDate() != null) ps.setDate(16, Date.valueOf(u.getEndDate()));
+				else ps.setNull(16, Types.DATE);
+				if (u.getOrganisationId() != null) ps.setInt(17, u.getOrganisationId());
+				else ps.setNull(17, Types.INTEGER);
 
 				ps.executeUpdate();
 			}
 		} else {
-			// Update existing user without overwriting password
-			String sql = "UPDATE public.usr SET account_name = ?, first_name = ?, last_name = ?, role = ?, start_date = ?, end_date = ? " +
-				"WHERE usr_id = ?";
+			String sql = "UPDATE public.usr SET account_name = ?, first_name = ?, last_name = ?, role = ?, start_date = ?, end_date = ?, organisation_id = ? " +
+						 "WHERE usr_id = ?";
 			try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 				ps.setString(1, u.getAccountName().trim());
 				ps.setString(2, u.getFirstName().trim());
 				ps.setString(3, u.getLastName().trim());
 				ps.setString(4, u.getRole());
 				ps.setDate(5, u.getStartDate() != null ? Date.valueOf(u.getStartDate()) : Date.valueOf(LocalDate.now()));
-				if(u.getEndDate() != null) ps.setDate(6, Date.valueOf(u.getEndDate()));
+				if (u.getEndDate() != null) ps.setDate(6, Date.valueOf(u.getEndDate()));
 				else ps.setNull(6, Types.DATE);
-				ps.setBigDecimal(7, u.getUsrId());
+				if (u.getOrganisationId() != null) ps.setInt(7, u.getOrganisationId());
+				else ps.setNull(7, Types.INTEGER);
+				ps.setBigDecimal(8, u.getUsrId());
 
 				int updated = ps.executeUpdate();
-				if(updated == 0) {
+				if (updated == 0) {
 					throw new SQLException("Password is required when creating a new user.");
 				}
 			}
@@ -702,6 +722,92 @@ public class DatabaseService implements Serializable {
 		try (Connection conn = getConnection();
 			 PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setInt(1, quoteId);
+			ps.executeUpdate();
+		}
+	}
+
+	public List<Organisation> findAllOrganisations() {
+		List<Organisation> list = new ArrayList<>();
+		String sql = "SELECT organisation_id, organisation_name, organisation_code, address, start_date, organisation_active " +
+					 "FROM public.organisation ORDER BY organisation_name ASC";
+		try (Connection conn = getConnection();
+			 PreparedStatement ps = conn.prepareStatement(sql);
+			 ResultSet rs = ps.executeQuery()) {
+			while (rs.next()) {
+				list.add(mapOrganisation(rs));
+			}
+		} catch (SQLException e) {
+			logger.log(Level.SEVERE, "Error fetching all organisations", e);
+		}
+		return list;
+	}
+
+	public List<Organisation> findActiveOrganisations() {
+		List<Organisation> list = new ArrayList<>();
+		String sql = "SELECT organisation_id, organisation_name, organisation_code, address, start_date, organisation_active " +
+					 "FROM public.organisation " +
+					 "WHERE organisation_active = TRUE " +
+					 "ORDER BY organisation_name ASC";
+		try (Connection conn = getConnection();
+			 PreparedStatement ps = conn.prepareStatement(sql);
+			 ResultSet rs = ps.executeQuery()) {
+			while (rs.next()) {
+				list.add(mapOrganisation(rs));
+			}
+		} catch (SQLException e) {
+			logger.log(Level.SEVERE, "Error fetching active organisations", e);
+		}
+		return list;
+	}
+
+	private Organisation mapOrganisation(ResultSet rs) throws SQLException {
+		Organisation o = new Organisation();
+		o.setOrganisationId(rs.getInt("organisation_id"));
+		o.setOrganisationName(rs.getString("organisation_name"));
+		o.setOrganisationCode(rs.getString("organisation_code"));
+		o.setAddress(rs.getString("address"));
+		Date sd = rs.getDate("start_date");
+		o.setStartDate(sd != null ? sd.toLocalDate() : null);
+		o.setOrganisationActive(rs.getObject("organisation_active") != null ? rs.getBoolean("organisation_active") : Boolean.TRUE);
+		return o;
+	}
+
+	public void saveOrganisation(Organisation o) throws SQLException {
+		if (o.getOrganisationId() == null) {
+			String sql = "INSERT INTO public.organisation " +
+						 "(organisation_name, organisation_code, address, start_date, organisation_active) " +
+						 "VALUES (?, ?, ?, ?, ?)";
+			try (Connection conn = getConnection();
+				 PreparedStatement ps = conn.prepareStatement(sql)) {
+				setOrganisationParams(ps, o);
+				ps.executeUpdate();
+			}
+		} else {
+			String sql = "UPDATE public.organisation SET " +
+						 "organisation_name = ?, organisation_code = ?, address = ?, start_date = ?, organisation_active = ? " +
+						 "WHERE organisation_id = ?";
+			try (Connection conn = getConnection();
+				 PreparedStatement ps = conn.prepareStatement(sql)) {
+				setOrganisationParams(ps, o);
+				ps.setInt(6, o.getOrganisationId());
+				ps.executeUpdate();
+			}
+		}
+	}
+
+	private void setOrganisationParams(PreparedStatement ps, Organisation o) throws SQLException {
+		ps.setString(1, o.getOrganisationName().trim());
+		ps.setString(2, trimOrNull(o.getOrganisationCode()));
+		ps.setString(3, trimOrNull(o.getAddress()));
+		ps.setDate(4, o.getStartDate() != null ? Date.valueOf(o.getStartDate()) : Date.valueOf(LocalDate.now()));
+		ps.setBoolean(5, o.getOrganisationActive() != null ? o.getOrganisationActive() : true);
+	}
+
+	public void deleteOrganisation(Integer organisationId) throws SQLException {
+		String sql = "DELETE FROM public.organisation WHERE organisation_id = ?";
+		try (Connection conn = getConnection();
+			 PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, organisationId);
 			ps.executeUpdate();
 		}
 	}

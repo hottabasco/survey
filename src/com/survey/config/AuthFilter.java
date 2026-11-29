@@ -22,9 +22,19 @@ public class AuthFilter implements Filter {
 		String contextPath = request.getContextPath();
 
 		boolean isLoginPage = uri.startsWith(contextPath + "/login.xhtml");
-		boolean isResource = uri.startsWith(contextPath + "/jakarta.faces.resource/") ||
-			uri.startsWith(contextPath + "/resources/");
+		boolean isResource = uri.startsWith(contextPath + "/jakarta.faces.resource/") || uri.startsWith(contextPath + "/resources/");
 		boolean isLoggedIn = (loginController != null && loginController.isLoggedIn());
+
+		if(isLoggedIn && (uri.startsWith(contextPath + "/import.xhtml")
+				|| uri.startsWith(contextPath + "/datasets.xhtml")
+				|| uri.startsWith(contextPath + "/contractors.xhtml")
+				|| uri.startsWith(contextPath + "/quotes.xhtml")
+				|| uri.startsWith(contextPath + "/organisations.xhtml"))) {
+			if(!loginController.isCanEdit()) {
+				response.sendRedirect(contextPath + "/index.xhtml");
+				return;
+			}
+		}
 
 		if(isLoggedIn && (uri.startsWith(contextPath + "/import.xhtml")
 				|| uri.startsWith(contextPath + "/datasets.xhtml")

@@ -41,6 +41,15 @@
                         <f:selectItem itemLabel="VIEWER" itemValue="VIEWER" />
                     </p:selectOneMenu>
 
+                    <p:outputLabel for="orgId" value="Organisation:"/>
+                    <p:selectOneMenu id="orgId" value="#{userController.selectedUser.organisationId}"
+                                     converter="jakarta.faces.Integer">
+                        <f:selectItem itemLabel="-- None / Optional --" itemValue="#{null}" />
+                        <f:selectItems value="#{userController.organisations}" var="org"
+                                       itemLabel="#{org.organisationName}#{not empty org.organisationCode ? ' ('.concat(org.organisationCode).concat(')') : ''}"
+                                       itemValue="#{org.organisationId}" />
+                    </p:selectOneMenu>
+
                     <p:outputLabel for="pwd" value="Password:"/>
                     <p:password id="pwd" value="#{userController.selectedUser.plainPassword}" 
                                 feedback="false" placeholder="Leave blank to keep existing"/>
@@ -71,6 +80,9 @@
                 <p:column headerText="Account"><h:outputText value="#{u.accountName}"/></p:column>
                 <p:column headerText="Name"><h:outputText value="#{u.firstName} #{u.lastName}"/></p:column>
                 <p:column headerText="Role"><h:outputText value="#{u.role}"/></p:column>
+                <p:column headerText="Organisation" sortBy="#{u.organisationName}">
+                    <h:outputText value="#{u.organisationName}"/>
+                </p:column>
                 <p:column headerText="Start Date"><h:outputText value="#{u.startDate}"/></p:column>
                 <p:column headerText="End Date"><h:outputText value="#{empty u.endDate ? 'Active (No End)' : u.endDate}"/></p:column>
             </p:dataTable>
@@ -83,6 +95,11 @@
             <span>
                 Logged in as: <strong>#{loginController.currentUser.firstName} #{loginController.currentUser.lastName}</strong>
                 <span style="color: #6c757d; font-size: 0.9em;">(#{loginController.currentUser.role})</span>
+                <h:panelGroup rendered="#{not empty loginController.currentUser.organisationName}">
+                    <span style="color: #495057; font-size: 0.9em; margin-left: 6px;">
+                        | Organisation: <strong>#{loginController.currentUser.organisationName}</strong>
+                    </span>
+                </h:panelGroup>
             </span>
             <div style="display: flex; align-items: center; gap: 10px;">
                 <p:button value="Back to Survey Reports" outcome="index" icon="pi pi-arrow-left" styleClass="ui-button-outlined" />

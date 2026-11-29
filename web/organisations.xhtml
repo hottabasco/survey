@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Organisation Management</title>
+    <meta charset="UTF-8"/>
+    <h:outputStylesheet library="css" name="style.css" />
+</h:head>
+
+<h:body>
+    <p:growl id="growlMessages" showDetail="true" life="4000" />
+
+    <h2>Organisations Management</h2>
+
+    <div class="main-layout">
+        <!-- Left Form: Create / Update Organisation -->
+        <h:form id="orgForm" styleClass="left-panel">
+            <p:panel header="Create / Update Organisation">
+                <div class="ui-fluid" style="display: grid; grid-template-columns: max-content 1fr; gap: 10px 14px; align-items: center;">
+
+                    <p:outputLabel value="Organisation ID:"/>
+                    <h:outputText value="#{organisationController.selectedOrganisation.organisationId != null ? organisationController.selectedOrganisation.organisationId : 'Auto-generated (New)'}"
+                                  style="font-weight: bold; color: #555;" />
+
+                    <p:outputLabel for="orgName" value="Name:"/>
+                    <p:inputText id="orgName" value="#{organisationController.selectedOrganisation.organisationName}" maxlength="30" required="true" placeholder="Max 30 chars"/>
+
+                    <p:outputLabel for="orgCode" value="Code:"/>
+                    <p:inputText id="orgCode" value="#{organisationController.selectedOrganisation.organisationCode}" maxlength="4" placeholder="Max 4 chars"/>
+
+                    <p:outputLabel for="address" value="Address:"/>
+                    <p:inputTextarea id="address" value="#{organisationController.selectedOrganisation.address}" maxlength="100" rows="3" placeholder="Max 100 chars"/>
+
+                    <p:outputLabel for="startDate" value="Start Date:"/>
+                    <p:datePicker id="startDate" value="#{organisationController.selectedOrganisation.startDate}" pattern="yyyy-MM-dd" required="true"/>
+
+                    <p:outputLabel for="orgActive" value="Active:"/>
+                    <p:selectBooleanCheckbox id="orgActive" value="#{organisationController.selectedOrganisation.organisationActive}"/>
+                </div>
+
+                <div class="action-container" style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px;">
+                    <p:commandButton value="Save Organisation" action="#{organisationController.saveOrganisation()}" 
+                                     update="orgForm :orgTableForm:orgTable :growlMessages" icon="pi pi-check" style="width: auto;"/>
+                    <p:commandButton value="New / Clear" action="#{organisationController.prepareNewOrganisation()}" 
+                                     update="orgForm" icon="pi pi-refresh" styleClass="ui-button-secondary" style="width: auto;" process="@this"/>
+                    <p:commandButton value="Delete" action="#{organisationController.deleteOrganisation()}" 
+                                     update="orgForm :orgTableForm:orgTable :growlMessages" icon="pi pi-trash" 
+                                     styleClass="ui-button-danger" style="width: auto;" process="@this"
+                                     rendered="#{not empty organisationController.selectedOrganisation.organisationId}"
+                                     onclick="return confirm('Are you sure you want to delete this organisation?');" />
+                </div>
+            </p:panel>
+        </h:form>
+
+        <!-- Right Table: Organisation List -->
+        <h:form id="orgTableForm" styleClass="right-panel">
+            <p:dataTable id="orgTable" value="#{organisationController.organisations}" var="o"
+                         paginator="true" rows="10"
+                         selectionMode="single" selection="#{organisationController.selectedOrganisation}" rowKey="#{o.organisationId}">
+                <p:ajax event="rowSelect" update=":orgForm" />
+
+                <p:column headerText="ID" sortBy="#{o.organisationId}" width="55"><h:outputText value="#{o.organisationId}"/></p:column>
+                <p:column headerText="Organisation Name" sortBy="#{o.organisationName}"><h:outputText value="#{o.organisationName}"/></p:column>
+                <p:column headerText="Code" sortBy="#{o.organisationCode}" width="80"><h:outputText value="#{o.organisationCode}"/></p:column>
+                <p:column headerText="Address" sortBy="#{o.address}"><h:outputText value="#{o.address}"/></p:column>
+                <p:column headerText="Start Date" sortBy="#{o.startDate}" width="110"><h:outputText value="#{o.startDate}"/></p:column>
+                <p:column headerText="Active" sortBy="#{o.organisationActive}" width="80">
+                    <h:outputText value="#{o.organisationActive ? 'Yes' : 'No'}"
+                                  style="font-weight: bold; color: #{o.organisationActive ? 'green' : '#6c757d'};" />
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </div>
+
+    <!-- Bottom Footer Bar -->
+    <h:form id="logoutForm">
+        <div class="page-footer">
+            <span>
+                Logged in as: <strong>#{loginController.currentUser.firstName} #{loginController.currentUser.lastName}</strong>
+                <span style="color: #6c757d; font-size: 0.9em;">(#{loginController.currentUser.role})</span>
+            </span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <p:button value="Back to Survey Reports" outcome="index" icon="pi pi-arrow-left" styleClass="ui-button-outlined" />
+                <p:commandButton value="Logout" action="#{loginController.logout()}" icon="pi pi-sign-out" styleClass="ui-button-secondary ui-button-outlined" process="@this" />
+            </div>
+        </div>
+    </h:form>
+</h:body>
+</html>
+

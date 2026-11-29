@@ -1,5 +1,6 @@
 package com.survey.controller;
 
+import com.survey.model.Organisation;
 import com.survey.model.User;
 import com.survey.service.DatabaseService;
 import jakarta.annotation.PostConstruct;
@@ -21,9 +22,11 @@ public class UserController implements Serializable {
 
     private List<User> users;
     private User selectedUser;
+    private List<Organisation> organisations;
 
     @PostConstruct
     public void init() {
+        this.organisations = dbService.findAllOrganisations();
         prepareNewUser();
         loadUsers();
     }
@@ -52,5 +55,6 @@ public class UserController implements Serializable {
     public List<User> getUsers() { return users; }
     public User getSelectedUser() { return selectedUser; }
     public void setSelectedUser(User selectedUser) { this.selectedUser = selectedUser; }
+    public List<Organisation> getOrganisations() { return organisations; }
 }
 

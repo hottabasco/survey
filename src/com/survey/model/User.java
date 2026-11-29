@@ -15,6 +15,8 @@ public class User implements Serializable {
     private LocalDate startDate = LocalDate.now();
     private LocalDate endDate;
     private String plainPassword; // Transient form input; never loaded from DB
+    private Integer organisationId;
+    private String organisationName;
 
     // Existing Getters & Setters...
     public BigDecimal getUsrId() { return usrId; }
@@ -41,5 +43,21 @@ public class User implements Serializable {
 
     public String getPlainPassword() { return plainPassword; }
     public void setPlainPassword(String plainPassword) { this.plainPassword = plainPassword; }
+
+    public Integer getOrganisationId() {
+        return organisationId;
+    }
+
+    public void setOrganisationId(Integer organisationId) {
+        this.organisationId = organisationId;
+    }
+
+    public String getOrganisationName() {
+        return organisationName;
+    }
+
+    public void setOrganisationName(String organisationName) {
+        this.organisationName = organisationName;
+    }
 }
 
