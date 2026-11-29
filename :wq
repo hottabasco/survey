@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Quote Management</title>
+    <meta charset="UTF-8"/>
+    <h:outputStylesheet library="css" name="style.css" />
+</h:head>
+
+<h:body>
+    <p:growl id="growlMessages" showDetail="true" life="4000" />
+
+    <h2>Contractor Quotes Management</h2>
+
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        <!-- Top Section: Create / Update Quote Form -->
+        <h:form id="quoteForm">
+            <p:panel header="Create / Update Quote">
+                <p:panelGrid columns="6" layout="flex" styleClass="ui-fluid"
+                             columnClasses="col-12 md:col-1, col-12 md:col-3, col-12 md:col-1, col-12 md:col-3, col-12 md:col-1, col-12 md:col-3">
+
+                    <p:outputLabel value="Quote ID:"/>
+                    <h:outputText value="#{quoteController.selectedQuote.quoteId != null ? quoteController.selectedQuote.quoteId : 'Auto-generated (New)'}"
+                                  style="font-weight: bold; color: #555; display: inline-block; padding-top: 6px;" />
+
+                    <p:outputLabel for="contractorId" value="Contractor:"/>
+                    <p:selectOneMenu id="contractorId" value="#{quoteController.selectedQuote.contractorId}"
+                                     converter="jakarta.faces.Integer" required="true">
+                        <f:selectItem itemLabel="-- Select Contractor --" itemValue="#{null}" noSelectionOption="true" />
+                        <f:selectItems value="#{quoteController.contractors}" var="c"
+                                       itemLabel="#{c.businessName}#{not empty c.trade ? ' ('.concat(c.trade).concat(')') : ''}"
+                                       itemValue="#{c.contractorId}" />
+                    </p:selectOneMenu>
+
+                    <p:outputLabel for="quoteDate" value="Quote Date:"/>
+                    <p:datePicker id="quoteDate" value="#{quoteController.selectedQuote.quoteDate}" pattern="yyyy-MM-dd" required="true"/>
+
+                    <p:outputLabel for="quoteTitle" value="Quote Title:"/>
+                    <p:inputText id="quoteTitle" value="#{quoteController.selectedQuote.quoteTitle}" placeholder="e.g. Roof Repair Phase 1"/>
+
+                    <p:outputLabel for="quoteOption" value="Quote Option:"/>
+                    <p:inputText id="quoteOption" value="#{quoteController.selectedQuote.quoteOption}" placeholder="e.g. Option A / Full Scope"/>
+
+                    <p:outputLabel for="price" value="Price:"/>
+                    <p:inputNumber id="price" value="#{quoteController.selectedQuote.price}"
+                                   symbol="£" symbolPosition="p" decimalPlaces="2" minValue="0" />
+
+                    <p:outputLabel for="dataSetId" value="Data Set:"/>
+                    <p:selectOneMenu id="dataSetId" value="#{quoteController.selectedQuote.dataSetId}"
+                                     converter="jakarta.faces.Integer">
+                        <f:selectItem itemLabel="-- None / Optional --" itemValue="#{null}" />
+                        <f:selectItems value="#{quoteController.dataSets}" var="ds"
+                                       itemLabel="#{ds.dataSetName} (ID: #{ds.dataSetId})"
+                                       itemValue="#{ds.dataSetId}" />
+                    </p:selectOneMenu>
+
+                    <p:outputLabel for="tranche" value="Tranche:"/>
+                    <p:inputText id="tranche" value="#{quoteController.selectedQuote.tranche}" maxlength="20" placeholder="Max 20 chars"/>
+
+                    <p:outputLabel value="Status:"/>
+                    <div style="display: flex; align-items: center; gap: 16px; padding-top: 6px;">
+                        <p:selectBooleanCheckbox id="quoteActive" value="#{quoteController.selectedQuote.quoteActive}" itemLabel="Active"/>
+                        <p:selectBooleanCheckbox id="quoteAccepted" value="#{quoteController.selectedQuote.quoteAccepted}" itemLabel="Accepted"/>
+                    </div>
+                </p:panelGrid>
+
+                <p:panelGrid columns="2" layout="flex" styleClass="ui-fluid" style="margin-top: 10px;"
+                             columnClasses="col-12 md:col-1, col-12 md:col-11">
+                    <p:outputLabel for="quoteBody" value="Quote Details:"/>
+                    <p:inputTextarea id="quoteBody" value="#{quoteController.selectedQuote.quoteBody}" rows="3" placeholder="Scope of work, pricing breakdown, conditions..."/>
+                </p:panelGrid>
+
+                <div class="action-container" style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px;">
+                    <p:commandButton value="Save Quote" action="#{quoteController.saveQuote()}" 
+                                     update="quoteForm :quotesTableForm:quotesTable :growlMessages" icon="pi pi-check" style="width: auto;"/>
+                    <p:commandButton value="New / Clear" action="#{quoteController.prepareNewQuote()}" 
+                                     update="quoteForm" icon="pi pi-refresh" styleClass="ui-button-secondary" style="width: auto;" process="@this"/>
+                    <p:commandButton value="Delete" action="#{quoteController.deleteQuote()}" 
+                                     update="quoteForm :quotesTableForm:quotesTable :growlMessages" icon="pi pi-trash" 
+                                     styleClass="ui-button-danger" style="width: auto;" process="@this"
+                                     rendered="#{not empty quoteController.selectedQuote.quoteId}"
+                                     onclick="return confirm('Are you sure you want to delete this quote?');" />
+                </div>
+            </p:panel>
+        </h:form>
+
+        <!-- Bottom Section: Full-Width Quote List -->
+        <h:form id="quotesTableForm">
+            <p:dataTable id="quotesTable" value="#{quoteController.quotes}" var="q"
+                         paginator="true" rows="10"
+                         selectionMode="single" selection="#{quoteController.selectedQuote}" rowKey="#{q.quoteId}">
+                <p:ajax event="rowSelect" update=":quoteForm" />
+
+                <p:column headerText="ID" sortBy="#{q.quoteId}" width="55"><h:outputText value="#{q.quoteId}"/></p:column>
+                <p:column headerText="Date" sortBy="#{q.quoteDate}" width="105"><h:outputText value="#{q.quoteDate}"/></p:column>
+                <p:column headerText="Contractor" sortBy="#{q.contractorName}"><h:outputText value="#{q.contractorName}"/></p:column>
+                <p:column headerText="Title" sortBy="#{q.quoteTitle}"><h:outputText value="#{q.quoteTitle}"/></p:column>
+                <p:column headerText="Option" sortBy="#{q.quoteOption}"><h:outputText value="#{q.quoteOption}"/></p:column>
+                <p:column headerText="Price" sortBy="#{q.price}" width="100" style="text-align: right;">
+                    <h:outputText value="#{q.price}">
+                        <f:convertNumber type="currency" currencySymbol="£" />
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Data Set" sortBy="#{q.dataSetName}"><h:outputText value="#{q.dataSetName}"/></p:column>
+                <p:column headerText="Tranche" sortBy="#{q.tranche}" width="90"><h:outputText value="#{q.tranche}"/></p:column>
+                <p:column headerText="Active" sortBy="#{q.quoteActive}" width="75">
+                    <h:outputText value="#{q.quoteActive ? 'Yes' : 'No'}" />
+                </p:column>
+                <p:column headerText="Accepted" sortBy="#{q.quoteAccepted}" width="85">
+                    <h:outputText value="#{q.quoteAccepted ? 'YES' : 'No'}"
+                                  style="font-weight: bold; color: #{q.quoteAccepted ? 'green' : '#6c757d'};" />
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </div>
+
+    <!-- Bottom Footer Bar -->
+    <h:form id="logoutForm">
+        <div class="page-footer">
+            <span>
+                Logged in as: <strong>#{loginController.currentUser.firstName} #{loginController.currentUser.lastName}</strong>
+                <span style="color: #6c757d; font-size: 0.9em;">(#{loginController.currentUser.role})</span>
+            </span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <p:button value="Back to Survey Reports" outcome="index" icon="pi pi-arrow-left" styleClass="ui-button-outlined" />
+                <p:commandButton value="Logout" action="#{loginController.logout()}" icon="pi pi-sign-out" styleClass="ui-button-secondary ui-button-outlined" process="@this" />
+            </div>
+        </div>
+    </h:form>
+</h:body>
+</html>
+

@@ -28,6 +28,16 @@ public class AuthFilter implements Filter {
 
 		if(isLoggedIn && (uri.startsWith(contextPath + "/import.xhtml")
 				|| uri.startsWith(contextPath + "/datasets.xhtml")
+				|| uri.startsWith(contextPath + "/contractors.xhtml")
+				|| uri.startsWith(contextPath + "/quotes.xhtml"))) {
+			if(!loginController.isCanEdit()) {
+				response.sendRedirect(contextPath + "/index.xhtml");
+				return;
+			}
+		}
+
+		if(isLoggedIn && (uri.startsWith(contextPath + "/import.xhtml")
+				|| uri.startsWith(contextPath + "/datasets.xhtml")
 				|| uri.startsWith(contextPath + "/contractors.xhtml"))) {
 			if(!loginController.isCanEdit()) {
 				response.sendRedirect(contextPath + "/index.xhtml");
