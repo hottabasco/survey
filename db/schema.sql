@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict XApPmXJwLw6yO1XJp1RKY1OozhcFY6xRXfz4WIhRhC1IzHbNULM0t2YrGnFPLFm
+\restrict 6ZbGiwcev9w1ePiVDOW49tBGKl224gbCXhIK8lX24KfZ0UxT5ncc9tHbZqUSUXG
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -64,40 +64,6 @@ CREATE SEQUENCE public.contractor_contractor_id_seq
 --
 
 ALTER SEQUENCE public.contractor_contractor_id_seq OWNED BY public.contractor.contractor_id;
-
-
---
--- Name: organisation; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.organisation (
-    organisation_id integer NOT NULL,
-    organisation_name character varying(30) NOT NULL,
-    organisation_code character varying(4),
-    address character varying(100),
-    start_date date DEFAULT CURRENT_DATE NOT NULL,
-    organisation_active boolean DEFAULT true
-);
-
-
---
--- Name: organisation_organisation_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.organisation_organisation_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: organisation_organisation_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.organisation_organisation_id_seq OWNED BY public.organisation.organisation_id;
 
 
 --
@@ -217,13 +183,6 @@ ALTER TABLE ONLY public.contractor ALTER COLUMN contractor_id SET DEFAULT nextva
 
 
 --
--- Name: organisation organisation_id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.organisation ALTER COLUMN organisation_id SET DEFAULT nextval('public.organisation_organisation_id_seq'::regclass);
-
-
---
 -- Name: quote quote_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -243,14 +202,6 @@ ALTER TABLE ONLY public.survey_data_set ALTER COLUMN data_set_id SET DEFAULT nex
 
 ALTER TABLE ONLY public.contractor
     ADD CONSTRAINT contractor_pkey PRIMARY KEY (contractor_id);
-
-
---
--- Name: organisation organisation_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.organisation
-    ADD CONSTRAINT organisation_pkey PRIMARY KEY (organisation_id);
 
 
 --
@@ -297,5 +248,5 @@ ALTER TABLE ONLY public.survey_report
 -- PostgreSQL database dump complete
 --
 
-\unrestrict XApPmXJwLw6yO1XJp1RKY1OozhcFY6xRXfz4WIhRhC1IzHbNULM0t2YrGnFPLFm
+\unrestrict 6ZbGiwcev9w1ePiVDOW49tBGKl224gbCXhIK8lX24KfZ0UxT5ncc9tHbZqUSUXG
 
