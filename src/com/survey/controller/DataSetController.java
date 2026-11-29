@@ -40,7 +40,10 @@ public class DataSetController implements Serializable {
     }
 
     public void loadDataSets() {
-        this.dataSets = dataSetService.findAllDataSets();
+        Integer orgId = (loginController.getCurrentUser() != null)
+            ? loginController.getCurrentUser().getOrganisationId()
+            : null;
+        this.dataSets = dataSetService.findAllDataSets(orgId);
     }
 
     public void prepareNewDataSet() {

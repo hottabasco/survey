@@ -20,19 +20,29 @@ public class DataSetService extends BaseDatabaseService {
     private static final Logger logger = Logger.getLogger(DataSetService.class.getName());
 
     public List<DataSet> findActiveDataSets() {
+        return findActiveDataSets(null);
+    }
+
+    public List<DataSet> findActiveDataSets(Integer organisationId) {
         List<DataSet> list = new ArrayList<>();
+        boolean hasOrg = (organisationId != null);
         String sql = "SELECT ds.data_set_id, ds.data_set_name, ds.data_set_description, " +
                      "ds.start_date, ds.end_date, ds.organisation_id, o.organisation_name " +
                      "FROM public.survey_data_set ds " +
                      "LEFT JOIN public.organisation o ON ds.organisation_id = o.organisation_id " +
                      "WHERE ds.start_date <= CURRENT_DATE " +
                      "AND (ds.end_date IS NULL OR ds.end_date >= CURRENT_DATE) " +
+                      (hasOrg ? "AND ds.organisation_id = ? " : "") +
                      "ORDER BY ds.data_set_id DESC";
         try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(mapDataSet(rs));
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            if (hasOrg) {
+                ps.setInt(1, organisationId);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapDataSet(rs));
+                }
             }
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "JDBC Error fetching active data sets", e);
@@ -41,17 +51,27 @@ public class DataSetService extends BaseDatabaseService {
     }
 
     public List<DataSet> findAllDataSets() {
+        return findAllDataSets(null);
+    }
+
+    public List<DataSet> findAllDataSets(Integer organisationId) {
         List<DataSet> list = new ArrayList<>();
+        boolean hasOrg = (organisationId != null);
         String sql = "SELECT ds.data_set_id, ds.data_set_name, ds.data_set_description, " +
                      "ds.start_date, ds.end_date, ds.organisation_id, o.organisation_name " +
                      "FROM public.survey_data_set ds " +
                      "LEFT JOIN public.organisation o ON ds.organisation_id = o.organisation_id " +
+                     (hasOrg ? "WHERE ds.organisation_id = ? " : "") +
                      "ORDER BY ds.data_set_id DESC";
         try (Connection conn = getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(mapDataSet(rs));
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+             if (hasOrg) {
+                 ps.setInt(1, organisationId);
+             }
+             try (ResultSet rs = ps.executeQuery()) {
+                 while (rs.next()) {
+                     list.add(mapDataSet(rs));
+                 }
             }
         } catch (SQLException e) {
             logger.log(Level.SEVERE, "Error fetching all data sets", e);

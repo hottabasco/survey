@@ -40,8 +40,11 @@ public class QuoteController implements Serializable {
 
     @PostConstruct
     public void init() {
+        Integer orgId = (loginController.getCurrentUser() != null)
+            ? loginController.getCurrentUser().getOrganisationId()
+            : null;
         this.contractors = contractorService.findAllContractors();
-        this.dataSets = dataSetService.findAllDataSets();
+        this.dataSets = dataSetService.findAllDataSets(orgId);
         prepareNewQuote();
         loadQuotes();
     }

@@ -2,8 +2,10 @@ package com.survey.controller;
 
 import com.survey.model.DataSet;
 import com.survey.model.SurveyReport;
+import com.survey.model.Organisation;
 import com.survey.service.SurveyReportService;
 import com.survey.service.DataSetService;
+import com.survey.service.OrganisationService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -30,10 +32,14 @@ public class SurveyController implements Serializable {
     @Inject
     private LoginController loginController;
 
+    @Inject
+    private OrganisationService organisationService;
+
+    private List<Organisation> organisations;
     private List<SurveyReport> reports;
+    private List<DataSet> dataSets;
     private SurveyReport selectedReport;
     private String trancheFilter;
-    private List<DataSet> dataSets;
     private Integer selectedDataSetId;
     private String searchQuery;
     private boolean highPriorityOnly;
@@ -41,7 +47,17 @@ public class SurveyController implements Serializable {
     // Automatically inherits settings from the "com.survey" parent logger
     private static final Logger logger = Logger.getLogger(SurveyController.class.getName());
 
+    public List<Organisation> getOrganisations() {
+        return organisations;
+    }
+
     // Getters and Setters
+    private Integer getUserOrganisationId() {
+        return (loginController.getCurrentUser() != null)
+            ? loginController.getCurrentUser().getOrganisationId()
+            : null;
+    }
+
     public List<SurveyReport> getReports() {
         return reports;
     }
@@ -100,13 +116,16 @@ public class SurveyController implements Serializable {
     @PostConstruct
     public void init() {
         logger.log(Level.INFO, "SurveyController init");
-        this.dataSets = dataSetService.findActiveDataSets();
+        this.organisations = organisationService.findActiveOrganisations();
+        this.dataSets = dataSetService.findActiveDataSets(getUserOrganisationId());
         loadReports();
         prepareNewReport();
     }
 
     public void loadReports() {
-        reports = surveyReportService.findFiltered(selectedDataSetId, trancheFilter, searchQuery, highPriorityOnly);
+        reports = surveyReportService.findFiltered(
+            selectedDataSetId, trancheFilter, searchQuery, highPriorityOnly, getUserOrganisationId()
+        );
     }
 
     public void clearFilter() {
