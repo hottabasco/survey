@@ -2,7 +2,8 @@ package com.survey.controller;
 
 import com.survey.model.Organisation;
 import com.survey.model.SurveyReport;
-import com.survey.service.DatabaseService;
+import com.survey.service.OrganisationService;
+import com.survey.service.SurveyReportService;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
@@ -26,7 +27,10 @@ public class ImportController {
     private static final Logger logger = Logger.getLogger(ImportController.class.getName());
 
     @Inject
-    private DatabaseService dbService;
+    private OrganisationService organisationService;
+
+    @Inject
+    private SurveyReportService surveyReportService;
 
     @Inject
     private LoginController loginController;
@@ -39,7 +43,7 @@ public class ImportController {
 
     @PostConstruct
     public void init() {
-        this.organisations = dbService.findActiveOrganisations();
+        this.organisations = organisationService.findActiveOrganisations();
         if (loginController.getCurrentUser() != null) {
             this.organisationId = loginController.getCurrentUser().getOrganisationId();
         }
@@ -100,7 +104,7 @@ public class ImportController {
                 return;
             }
 
-            int newDataSetId = dbService.importSurveyDataSet(dataSetName, dataSetDescription, organisationId, parsedRecords);
+            int newDataSetId = surveyReportService.importSurveyDataSet(dataSetName, dataSetDescription, organisationId, parsedRecords);
             addMsg(FacesMessage.SEVERITY_INFO, "Import Complete",
                    "Loaded " + parsedRecords.size() + " records into Data Set '" + dataSetName + "' (ID: " + newDataSetId + ").");
 

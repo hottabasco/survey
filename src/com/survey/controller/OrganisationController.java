@@ -1,7 +1,7 @@
 package com.survey.controller;
 
 import com.survey.model.Organisation;
-import com.survey.service.DatabaseService;
+import com.survey.service.OrganisationService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -18,7 +18,7 @@ public class OrganisationController implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Inject
-    private DatabaseService dbService;
+    private OrganisationService organisationService;
 
     @Inject
     private LoginController loginController;
@@ -33,7 +33,7 @@ public class OrganisationController implements Serializable {
     }
 
     public void loadOrganisations() {
-        this.organisations = dbService.findAllOrganisations();
+        this.organisations = organisationService.findAllOrganisations();
     }
 
     public void prepareNewOrganisation() {
@@ -49,7 +49,7 @@ public class OrganisationController implements Serializable {
             return;
         }
         try {
-            dbService.saveOrganisation(selectedOrganisation);
+            organisationService.saveOrganisation(selectedOrganisation);
             loadOrganisations();
             prepareNewOrganisation();
             FacesContext.getCurrentInstance().addMessage(null,
@@ -70,7 +70,7 @@ public class OrganisationController implements Serializable {
             return;
         }
         try {
-            dbService.deleteOrganisation(selectedOrganisation.getOrganisationId());
+            organisationService.deleteOrganisation(selectedOrganisation.getOrganisationId());
             loadOrganisations();
             prepareNewOrganisation();
             FacesContext.getCurrentInstance().addMessage(null,

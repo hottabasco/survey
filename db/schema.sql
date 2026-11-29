@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict cYL5ngsAqWn8b2Q0ZrpQRDZ9RwtDUPMaqqTslTVAvo5EXqDeDyLI9QyoXykOdQe
+\restrict xI4PhO6IqaExA6ypdprihCGz3Quzf1DZdR13jbmITEQlmt3XlKU6q9qyh70Hz7B
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -190,7 +190,8 @@ CREATE TABLE public.survey_report (
     "Tranche" character varying,
     "Notes" character varying,
     data_set_id integer NOT NULL,
-    terms character varying
+    terms character varying,
+    organisation_id integer
 );
 
 
@@ -296,6 +297,14 @@ ALTER TABLE ONLY public.survey_data_set
 
 
 --
+-- Name: survey_report survey_report_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.survey_report
+    ADD CONSTRAINT survey_report_organisation_id_fkey FOREIGN KEY (organisation_id) REFERENCES public.organisation(organisation_id);
+
+
+--
 -- Name: survey_report survey_report_survey_data_set_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -307,5 +316,5 @@ ALTER TABLE ONLY public.survey_report
 -- PostgreSQL database dump complete
 --
 
-\unrestrict cYL5ngsAqWn8b2Q0ZrpQRDZ9RwtDUPMaqqTslTVAvo5EXqDeDyLI9QyoXykOdQe
+\unrestrict xI4PhO6IqaExA6ypdprihCGz3Quzf1DZdR13jbmITEQlmt3XlKU6q9qyh70Hz7B
 

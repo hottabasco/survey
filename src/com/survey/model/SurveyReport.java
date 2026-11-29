@@ -21,26 +21,28 @@ public class SurveyReport implements Serializable {
 	private String tranche;
 	private String notes;
 	private Integer dataSetId;
-        private String dataSetName;
+	private String dataSetName;
 	private String dataSetDescription;
+	private Integer organisationId;
+	private String organisationName;
 
 	public SurveyReport() {
 		logger.log(Level.INFO, "entering SurveyReport");
 	}
 
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (o == null || getClass() != o.getClass()) return false;
-            SurveyReport that = (SurveyReport) o;
-            return java.util.Objects.equals(dataSetId, that.dataSetId) &&
-                   java.util.Objects.equals(itemId, that.itemId);
-        }
+	@Override
+	public boolean equals(Object o) {
+		if(this == o) return true;
+		if(o == null || getClass() != o.getClass()) return false;
+		SurveyReport that = (SurveyReport) o;
+		return java.util.Objects.equals(dataSetId, that.dataSetId) &&
+			java.util.Objects.equals(itemId, that.itemId);
+	}
 
-        @Override
-        public int hashCode() {
-            return java.util.Objects.hash(dataSetId, itemId);
-        }
+	@Override
+	public int hashCode() {
+		return java.util.Objects.hash(dataSetId, itemId);
+	}
 
 	public BigDecimal getItemId() {
 		return itemId;
@@ -127,6 +129,22 @@ public class SurveyReport implements Serializable {
 
 	public void setDataSetDescription(String dataSetDescription) {
 		this.dataSetDescription = dataSetDescription;
+	}
+  
+	public Integer getOrganisationId() {
+		return organisationId;
+	}
+
+	public void setOrganisationId(Integer organisationId) {
+		this.organisationId = organisationId;
+	}
+
+	public String getOrganisationName() {
+		return organisationName;
+	}
+
+	public void setOrganisationName(String organisationName) {
+		this.organisationName = organisationName;
 	}
 
 }

@@ -1,7 +1,7 @@
 package com.survey.controller;
 
 import com.survey.model.Contractor;
-import com.survey.service.DatabaseService;
+import com.survey.service.ContractorService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -18,7 +18,7 @@ public class ContractorController implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Inject
-    private DatabaseService dbService;
+    private ContractorService contractorService;
 
     @Inject
     private LoginController loginController;
@@ -33,7 +33,7 @@ public class ContractorController implements Serializable {
     }
 
     public void loadContractors() {
-        this.contractors = dbService.findAllContractors();
+        this.contractors = contractorService.findAllContractors();
     }
 
     public void prepareNewContractor() {
@@ -48,7 +48,7 @@ public class ContractorController implements Serializable {
             return;
         }
         try {
-            dbService.saveContractor(selectedContractor);
+            contractorService.saveContractor(selectedContractor);
             loadContractors();
             prepareNewContractor();
             FacesContext.getCurrentInstance().addMessage(null,
@@ -69,7 +69,7 @@ public class ContractorController implements Serializable {
             return;
         }
         try {
-            dbService.deleteContractor(selectedContractor.getContractorId());
+            contractorService.deleteContractor(selectedContractor.getContractorId());
             loadContractors();
             prepareNewContractor();
             FacesContext.getCurrentInstance().addMessage(null,

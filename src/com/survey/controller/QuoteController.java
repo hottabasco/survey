@@ -3,7 +3,9 @@ package com.survey.controller;
 import com.survey.model.Contractor;
 import com.survey.model.DataSet;
 import com.survey.model.Quote;
-import com.survey.service.DatabaseService;
+import com.survey.service.QuoteService;
+import com.survey.service.ContractorService;
+import com.survey.service.DataSetService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -20,7 +22,13 @@ public class QuoteController implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Inject
-    private DatabaseService dbService;
+    private QuoteService quoteService;
+
+    @Inject
+    private ContractorService contractorService;
+
+    @Inject
+    private DataSetService dataSetService;
 
     @Inject
     private LoginController loginController;
@@ -32,14 +40,14 @@ public class QuoteController implements Serializable {
 
     @PostConstruct
     public void init() {
-        this.contractors = dbService.findAllContractors();
-        this.dataSets = dbService.findAllDataSets();
+        this.contractors = contractorService.findAllContractors();
+        this.dataSets = dataSetService.findAllDataSets();
         prepareNewQuote();
         loadQuotes();
     }
 
     public void loadQuotes() {
-        this.quotes = dbService.findAllQuotes();
+        this.quotes = quoteService.findAllQuotes();
     }
 
     public void prepareNewQuote() {
@@ -56,7 +64,7 @@ public class QuoteController implements Serializable {
             return;
         }
         try {
-            dbService.saveQuote(selectedQuote);
+            quoteService.saveQuote(selectedQuote);
             loadQuotes();
             prepareNewQuote();
             FacesContext.getCurrentInstance().addMessage(null,
@@ -77,7 +85,7 @@ public class QuoteController implements Serializable {
             return;
         }
         try {
-            dbService.deleteQuote(selectedQuote.getQuoteId());
+            quoteService.deleteQuote(selectedQuote.getQuoteId());
             loadQuotes();
             prepareNewQuote();
             FacesContext.getCurrentInstance().addMessage(null,

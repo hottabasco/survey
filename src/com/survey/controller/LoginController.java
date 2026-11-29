@@ -1,7 +1,7 @@
 package com.survey.controller;
 
 import com.survey.model.User;
-import com.survey.service.DatabaseService;
+import com.survey.service.UserService;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -15,14 +15,14 @@ public class LoginController implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Inject
-	private DatabaseService dbService;
+	private UserService userService;
 
 	private String username;
 	private String password;
 	private User currentUser;
 
 	public String login() {
-		User authenticatedUser = dbService.authenticate(username, password);
+		User authenticatedUser = userService.authenticate(username, password);
 
 		if(authenticatedUser != null) {
 			this.currentUser = authenticatedUser;

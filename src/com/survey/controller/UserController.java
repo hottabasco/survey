@@ -2,7 +2,8 @@ package com.survey.controller;
 
 import com.survey.model.Organisation;
 import com.survey.model.User;
-import com.survey.service.DatabaseService;
+import com.survey.service.UserService;
+import com.survey.service.OrganisationService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -18,7 +19,10 @@ public class UserController implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Inject
-    private DatabaseService dbService;
+    private UserService userService;
+
+    @Inject
+    private OrganisationService organisationService;
 
     private List<User> users;
     private User selectedUser;
@@ -26,13 +30,13 @@ public class UserController implements Serializable {
 
     @PostConstruct
     public void init() {
-        this.organisations = dbService.findAllOrganisations();
+        this.organisations = organisationService.findAllOrganisations();
         prepareNewUser();
         loadUsers();
     }
 
     public void loadUsers() {
-        this.users = dbService.findAllUsers();
+        this.users = userService.findAllUsers();
     }
 
     public void prepareNewUser() {
@@ -41,7 +45,7 @@ public class UserController implements Serializable {
 
     public void saveUser() {
         try {
-            dbService.saveUser(selectedUser);
+            userService.saveUser(selectedUser);
             loadUsers();
             prepareNewUser();
             FacesContext.getCurrentInstance().addMessage(null,

@@ -2,7 +2,8 @@ package com.survey.controller;
 
 import com.survey.model.DataSet;
 import com.survey.model.SurveyReport;
-import com.survey.service.DatabaseService;
+import com.survey.service.SurveyReportService;
+import com.survey.service.DataSetService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -21,7 +22,10 @@ public class SurveyController implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Inject
-    private DatabaseService dbService;
+    private SurveyReportService surveyReportService;
+
+    @Inject
+    private DataSetService dataSetService;
 
     @Inject
     private LoginController loginController;
@@ -96,13 +100,13 @@ public class SurveyController implements Serializable {
     @PostConstruct
     public void init() {
         logger.log(Level.INFO, "SurveyController init");
-        this.dataSets = dbService.findActiveDataSets();
+        this.dataSets = dataSetService.findActiveDataSets();
         loadReports();
         prepareNewReport();
     }
 
     public void loadReports() {
-        reports = dbService.findFiltered(selectedDataSetId, trancheFilter, searchQuery, highPriorityOnly);
+        reports = surveyReportService.findFiltered(selectedDataSetId, trancheFilter, searchQuery, highPriorityOnly);
     }
 
     public void clearFilter() {
@@ -136,11 +140,17 @@ public class SurveyController implements Serializable {
             selectedReport.setDataSetId(selectedDataSetId);
         }
 
-        dbService.save(selectedReport);
-        loadReports();
-        prepareNewReport();
-        FacesContext.getCurrentInstance().addMessage(null,
-            new FacesMessage(FacesMessage.SEVERITY_INFO, "Success", "Survey Report Processed cleanly."));
+        try {
+            surveyReportService.save(selectedReport);
+            loadReports();
+            prepareNewReport();
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_INFO, "Success", "Survey Report Processed cleanly."));
+        } catch (Exception e) {
+            logger.log(Level.SEVERE, "Error saving survey report", e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Save Failed", e.getMessage()));
+        }
     }
 
     public void copyTableToClipboard() {
