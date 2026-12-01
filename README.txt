@@ -1,4 +1,7 @@
-The application manages survey report data, using JDBC, in a postgresql database containing the following tables:
+'Survey' application manages Survey data, Contractors, Quotes, and Application users.
+The application uses a Postgresql database and JDBC, it is built using ant, JSF, Primefaces, Java version 25 and is deployed to TomEE version 10.2.0
+
+The postgresql database contains the following tables:
 
 survey_report:
     item_id numeric NOT NULL,
@@ -10,23 +13,34 @@ survey_report:
     "Priority" boolean,
     "Tranche" character varying COLLATE pg_catalog."default",
     "Notes" character varying COLLATE pg_catalog."default",
-    "data_set_id" integer NOT NULL,
+    data_set_id integer NOT NULL,
+    terms character varying COLLATE pg_catalog."default",
+    organisation_id integer,
     CONSTRAINT survey_report_pkey PRIMARY KEY (data_set_id, item_id),
-    CONSTRAINT survey_report_data_set_id_fkey FOREIGN KEY (data_set_id)
+    CONSTRAINT survey_report_organisation_id_fkey FOREIGN KEY (organisation_id)
+        REFERENCES public.organisation (organisation_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION,
+    CONSTRAINT survey_report_survey_data_set_id_fkey FOREIGN KEY (data_set_id)
         REFERENCES public.survey_data_set (data_set_id) MATCH SIMPLE
         ON UPDATE NO ACTION
         ON DELETE NO ACTION
 
 usr:
     usr_id numeric NOT NULL,
-    "account_name" character varying COLLATE pg_catalog."default",
-    "first_name" character varying COLLATE pg_catalog."default" NOT NULL,
-    "last_name" character varying COLLATE pg_catalog."default" NOT NULL,
-    "role" character varying COLLATE pg_catalog."default" NOT NULL,
-    "password" text varying COLLATE pg_catalog."default" NOT NULL,
-    "start_date" date NOT NULL DEFAULT CURRENT_DATE,
-    "end_date" date,
-    CONSTRAINT usr_pkey PRIMARY KEY (usr_id)
+    account_name character varying COLLATE pg_catalog."default",
+    first_name character varying COLLATE pg_catalog."default" NOT NULL,
+    last_name character varying COLLATE pg_catalog."default" NOT NULL,
+    role character varying COLLATE pg_catalog."default" NOT NULL,
+    password character varying COLLATE pg_catalog."default" NOT NULL,
+    start_date date NOT NULL DEFAULT CURRENT_DATE,
+    end_date date,
+    organisation_id integer,
+    CONSTRAINT usr_pkey PRIMARY KEY (usr_id),
+    CONSTRAINT usr_organisation_id_fkey FOREIGN KEY (organisation_id)
+        REFERENCES public.organisation (organisation_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
 
 survey_data_set:
     data_set_id serial NOT NULL,
@@ -34,32 +48,75 @@ survey_data_set:
     data_set_description text COLLATE pg_catalog."default" NOT NULL,
     start_date date NOT NULL DEFAULT CURRENT_DATE,
     end_date date,
-    CONSTRAINT data_set_pkey PRIMARY KEY (data_set_id)
+    organisation_id integer,
+    CONSTRAINT survey_data_set_pkey PRIMARY KEY (data_set_id),
+    CONSTRAINT survey_data_set_organisation_id_fkey FOREIGN KEY (organisation_id)
+        REFERENCES public.organisation (organisation_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
 
 contractor:
-    "contractor_id" serial NOT NULL,
-    "business_name" character varying(20) COLLATE pg_catalog."default" NOT NULL,
-    "contact_name"  character varying(20) COLLATE pg_catalog."default",
-    "trade"         character varying(20) COLLATE pg_catalog."default",
-    "email_address" character varying(30) COLLATE pg_catalog."default",
-    "phone"         character varying(20) COLLATE pg_catalog."default",
-    "address"       character varying(80) COLLATE pg_catalog."default",
-    "notes"         text                  COLLATE pg_catalog."default",
-    "start_date"    date NOT NULL DEFAULT CURRENT_DATE,
-    "end_date"      date,    
-    CONSTRAINT contractor_pkey PRIMARY KEY (contractor_id)
+    contractor_id serial NOT NULL,
+    business_name character varying(20) COLLATE pg_catalog."default" NOT NULL,
+    contact_name character varying(20) COLLATE pg_catalog."default",
+    trade character varying(20) COLLATE pg_catalog."default",
+    email_address character varying(100) COLLATE pg_catalog."default",
+    phone character varying(20) COLLATE pg_catalog."default",
+    address character varying(200) COLLATE pg_catalog."default",
+    notes text COLLATE pg_catalog."default",
+    start_date date NOT NULL DEFAULT CURRENT_DATE,
+    end_date date,
+    sort_code character(8) COLLATE pg_catalog."default",
+    account_number character(12) COLLATE pg_catalog."default",
+    bank_account_name character varying(40) COLLATE pg_catalog."default",
+    company_number character varying(10) COLLATE pg_catalog."default",
+    mobile character varying(20) COLLATE pg_catalog."default",
+    terms character varying(200) COLLATE pg_catalog."default",
+    organisation_id integer,
+    CONSTRAINT contractor_pkey PRIMARY KEY (contractor_id),
+    CONSTRAINT contractor_organisation_id_fkey FOREIGN KEY (organisation_id)
+        REFERENCES public.organisation (organisation_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
 
+quote:
+    quote_id serial NOT NULL,
+    contractor_id integer NOT NULL,
+    contractor_name character varying(20) COLLATE pg_catalog."default" NOT NULL,
+    quote_title character varying COLLATE pg_catalog."default",
+    qoute_date date NOT NULL DEFAULT CURRENT_DATE,
+    quote_option character varying COLLATE pg_catalog."default",
+    quote_body character varying COLLATE pg_catalog."default",
+    data_set_id integer,
+    data_set_name character varying(20) COLLATE pg_catalog."default",
+    tranche character varying(20) COLLATE pg_catalog."default",
+    quote_active boolean DEFAULT true,
+    quote_accepted boolean DEFAULT false,
+    price numeric(10,2),
+    organisation_id integer,
+    CONSTRAINT quote_pkey PRIMARY KEY (quote_id),
+    CONSTRAINT quote_organisation_id_fkey FOREIGN KEY (organisation_id)
+        REFERENCES public.organisation (organisation_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+
+organisation:
+    organisation_id serial NOT NULL,
+    organisation_name character varying(30) COLLATE pg_catalog."default" NOT NULL,
+    organisation_code character varying(4) COLLATE pg_catalog."default",
+    address character varying(100) COLLATE pg_catalog."default",
+    start_date date NOT NULL DEFAULT CURRENT_DATE,
+    organisation_active boolean DEFAULT true,
+    CONSTRAINT organisation_pkey PRIMARY KEY (organisation_id)
 
 The Application implements the following functionality: 
 1. User Login
 
-2. Display, Filter, Search, Sort, Edit and Add survey records
+2. User Managment: CRUD for users
 
-3. User Managment: CRUD for users
+3. Survey Data Set Managment: CRUD for survey data sets
 
-4. Copy button, makes survey data available for pasting into LibreOffice Writer document.
-
-5. Can load csv files into the database where csv data is structured as per the survey_report table,
+4. Can load csv files of survey data into the database where csv data is structured as per the survey_report table,
     except that the csv data is not expected to contain a 'data_set_id' field. 
     The csv loader works as follows:
     a. prompt for a filename and path for a csv file that contains survey data set to be loaded.
@@ -70,34 +127,56 @@ The Application implements the following functionality:
     f. Create a new record in the survey_data_set database table, using the name and description input by the user. 
     g. Load CSV data into the survey_report table, setting survey_report.data_set_id to the id from survey_data_set table
 
-Next enhancement:
-   Contractor Management
+5. Display, Filter, Search, Sort, Edit and Add survey records
 
-JSF application structure:
+6. Copy button, makes survey data available for pasting into LibreOffice Writer document.
+
+7. Contractor Management, CRUD for contractors
+
+8. Organisations: CRUD for organisations. The intention is for multiple organisations to be able to use the application,
+   and each organisation only sees its own users, surveys, contractors and quotes.
+
+The folder structure in the development area is:
 ./src
 ./src/survey.properties.example
 ./src/com
 ./src/com/survey
 ./src/com/survey/controller
+./src/com/survey/controller/OrganisationController.java
 ./src/com/survey/controller/LoginController.java
 ./src/com/survey/controller/DataSetController.java
+./src/com/survey/controller/QuoteController.java
 ./src/com/survey/controller/ImportController.java
 ./src/com/survey/controller/UserController.java
 ./src/com/survey/controller/SurveyController.java
+./src/com/survey/controller/ContractorController.java
 ./src/com/survey/model
 ./src/com/survey/model/SurveyReport.java
+./src/com/survey/model/Contractor.java
+./src/com/survey/model/Organisation.java
 ./src/com/survey/model/User.java
 ./src/com/survey/model/Utility.java
 ./src/com/survey/model/DataSet.java
+./src/com/survey/model/Quote.java
 ./src/com/survey/config
 ./src/com/survey/config/LoggingInitializer.java
 ./src/com/survey/config/AuthFilter.java
 ./src/com/survey/service
-./src/com/survey/service/DatabaseService.java
+./src/com/survey/service/SurveyReportService.java
+./src/com/survey/service/ContractorService.java
+./src/com/survey/service/UserService.java
+./src/com/survey/service/OrganisationService.java
+./src/com/survey/service/BaseDatabaseService.java
+./src/com/survey/service/DataSetService.java
+./src/com/survey/service/QuoteService.java
 ./src/survey.properties
 ./src/META-INF
 ./src/META-INF/services
+./db
+./db/schema.sql
 ./web
+./web/organisations.xhtml
+./web/contractors.xhtml
 ./web/datasets.xhtml
 ./web/resources
 ./web/resources/css
@@ -107,13 +186,13 @@ JSF application structure:
 ./web/WEB-INF/lib/primefaces-14.0.0-jakarta.jar
 ./web/WEB-INF/lib/postgresql-42.7.14.jar
 ./web/WEB-INF/lib/jbcrypt-0.4.jar
-./web/WEB-INF/web.xml.bak
 ./web/WEB-INF/beans.xml
 ./web/WEB-INF/faces-config.xml
 ./web/WEB-INF/web.xml
 ./web/users.xhtml
 ./web/index.xhtml
 ./web/import.xhtml
+./web/quotes.xhtml
 ./web/login.xhtml
 ./README.txt
 
