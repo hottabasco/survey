@@ -32,13 +32,20 @@ public class ContractorController implements Serializable {
         loadContractors();
     }
 
+    private Integer getCurrentOrganisationId() {
+        return (loginController.getCurrentUser() != null)
+            ? loginController.getCurrentUser().getOrganisationId()
+            : null;
+    }
+
     public void loadContractors() {
-        this.contractors = contractorService.findAllContractors();
+        this.contractors = contractorService.findAllContractors(getCurrentOrganisationId());
     }
 
     public void prepareNewContractor() {
         this.selectedContractor = new Contractor();
         this.selectedContractor.setStartDate(LocalDate.now());
+        this.selectedContractor.setOrganisationId(getCurrentOrganisationId());
     }
 
     public void saveContractor() {
@@ -47,7 +54,14 @@ public class ContractorController implements Serializable {
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to modify contractors."));
             return;
         }
+        Integer orgId = getCurrentOrganisationId();
+        if (orgId == null) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "No active organisation found for the current user."));
+            return;
+        }
         try {
+            selectedContractor.setOrganisationId(orgId);
             contractorService.saveContractor(selectedContractor);
             loadContractors();
             prepareNewContractor();
@@ -65,11 +79,12 @@ public class ContractorController implements Serializable {
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to delete contractors."));
             return;
         }
-        if (selectedContractor == null || selectedContractor.getContractorId() == null) {
+        Integer orgId = getCurrentOrganisationId();
+        if (selectedContractor == null || selectedContractor.getContractorId() == null || orgId == null) {
             return;
         }
         try {
-            contractorService.deleteContractor(selectedContractor.getContractorId());
+            contractorService.deleteContractor(selectedContractor.getContractorId(), orgId);
             loadContractors();
             prepareNewContractor();
             FacesContext.getCurrentInstance().addMessage(null,

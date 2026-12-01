@@ -16,6 +16,7 @@ public class Contractor implements Serializable {
     private String notes;
     private LocalDate startDate;
     private LocalDate endDate;
+    private Integer organisationId;
 
     public Integer getContractorId() {
         return contractorId;
@@ -95,6 +96,14 @@ public class Contractor implements Serializable {
 
     public void setEndDate(LocalDate endDate) {
         this.endDate = endDate;
+    }
+
+    public Integer getOrganisationId() {
+        return organisationId;
+    }
+    
+    public void setOrganisationId(Integer organisationId) {
+        this.organisationId = organisationId;
     }
 }
 

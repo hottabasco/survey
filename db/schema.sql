@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 48Lz8dC2soq5SkX07yBDt1u3tXdELI2cMudXw2JEdvIlntU193p2V6Bp8jTN6Br
+\restrict yy9BJm1YkPhAa7P2I4NFvuEggtV8qPs3Zz81ZZqG1fxmDTiHFrJDBx0SMYrRJJz
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -42,7 +42,8 @@ CREATE TABLE public.contractor (
     bank_account_name character varying(40),
     company_number character varying(10),
     mobile character varying(20),
-    terms character varying(200)
+    terms character varying(200),
+    organisation_id integer
 );
 
 
@@ -117,7 +118,8 @@ CREATE TABLE public.quote (
     tranche character varying(20),
     quote_active boolean DEFAULT true,
     quote_accepted boolean DEFAULT false,
-    price numeric(10,2)
+    price numeric(10,2),
+    organisation_id integer
 );
 
 
@@ -289,6 +291,29 @@ ALTER TABLE ONLY public.usr
 
 
 --
+-- Name: idx_contractor_organisation_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_contractor_organisation_id ON public.contractor USING btree (organisation_id);
+
+
+--
+-- Name: contractor contractor_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.contractor
+    ADD CONSTRAINT contractor_organisation_id_fkey FOREIGN KEY (organisation_id) REFERENCES public.organisation(organisation_id);
+
+
+--
+-- Name: quote quote_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.quote
+    ADD CONSTRAINT quote_organisation_id_fkey FOREIGN KEY (organisation_id) REFERENCES public.organisation(organisation_id);
+
+
+--
 -- Name: survey_data_set survey_data_set_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -313,8 +338,16 @@ ALTER TABLE ONLY public.survey_report
 
 
 --
+-- Name: usr usr_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usr
+    ADD CONSTRAINT usr_organisation_id_fkey FOREIGN KEY (organisation_id) REFERENCES public.organisation(organisation_id);
+
+
+--
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 48Lz8dC2soq5SkX07yBDt1u3tXdELI2cMudXw2JEdvIlntU193p2V6Bp8jTN6Br
+\unrestrict yy9BJm1YkPhAa7P2I4NFvuEggtV8qPs3Zz81ZZqG1fxmDTiHFrJDBx0SMYrRJJz
 

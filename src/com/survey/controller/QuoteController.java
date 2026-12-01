@@ -40,17 +40,21 @@ public class QuoteController implements Serializable {
 
     @PostConstruct
     public void init() {
-        Integer orgId = (loginController.getCurrentUser() != null)
-            ? loginController.getCurrentUser().getOrganisationId()
-            : null;
-        this.contractors = contractorService.findAllContractors();
+        Integer orgId = getCurrentOrganisationId();
+        this.contractors = contractorService.findAllContractors(orgId);
         this.dataSets = dataSetService.findAllDataSets(orgId);
         prepareNewQuote();
         loadQuotes();
     }
 
+    private Integer getCurrentOrganisationId() {
+        return (loginController.getCurrentUser() != null)
+            ? loginController.getCurrentUser().getOrganisationId()
+            : null;
+    }
+
     public void loadQuotes() {
-        this.quotes = quoteService.findAllQuotes();
+        this.quotes = quoteService.findAllQuotes(getCurrentOrganisationId());
     }
 
     public void prepareNewQuote() {
@@ -58,6 +62,7 @@ public class QuoteController implements Serializable {
         this.selectedQuote.setQuoteDate(LocalDate.now());
         this.selectedQuote.setQuoteActive(Boolean.TRUE);
         this.selectedQuote.setQuoteAccepted(Boolean.FALSE);
+        this.selectedQuote.setOrganisationId(getCurrentOrganisationId());
     }
 
     public void saveQuote() {
@@ -66,7 +71,14 @@ public class QuoteController implements Serializable {
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to modify quotes."));
             return;
         }
+        Integer orgId = getCurrentOrganisationId();
+        if (orgId == null) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "No active organisation found for the current user."));
+            return;
+        }
         try {
+            selectedQuote.setOrganisationId(orgId);
             quoteService.saveQuote(selectedQuote);
             loadQuotes();
             prepareNewQuote();
@@ -84,11 +96,12 @@ public class QuoteController implements Serializable {
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to delete quotes."));
             return;
         }
-        if (selectedQuote == null || selectedQuote.getQuoteId() == null) {
+        Integer orgId = getCurrentOrganisationId();
+        if (selectedQuote == null || selectedQuote.getQuoteId() == null || orgId == null) {
             return;
         }
         try {
-            quoteService.deleteQuote(selectedQuote.getQuoteId());
+            quoteService.deleteQuote(selectedQuote.getQuoteId(), orgId);
             loadQuotes();
             prepareNewQuote();
             FacesContext.getCurrentInstance().addMessage(null,

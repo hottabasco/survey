@@ -20,6 +20,9 @@ public class Quote implements Serializable {
     private Boolean quoteActive;
     private Boolean quoteAccepted;
     private BigDecimal price;
+    private Integer organisationId;
+    private String organisationName; // Optional: useful if joining with organisation table
+
 
     public Integer getQuoteId() {
         return quoteId;
@@ -123,6 +126,22 @@ public class Quote implements Serializable {
 
     public void setPrice(BigDecimal price) {
         this.price = price;
+    }
+
+    public Integer getOrganisationId() {
+        return organisationId;
+    }
+    
+    public void setOrganisationId(Integer organisationId) {
+        this.organisationId = organisationId;
+    }
+    
+    public String getOrganisationName() {
+        return organisationName;
+    }
+    
+    public void setOrganisationName(String organisationName) {
+        this.organisationName = organisationName;
     }
 }
 
