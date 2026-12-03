@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict dx5faX3SrVmPggh7qjK8oTJ9Gk8fBw0zOJp6qmWAK8G2tUFg4cTy3btGnicsLCP
+\restrict Xfwc5hbDJpKAdLZeMbDTIOazVf1PxgRYy4ezSwbzN9CgircLY998LGaBuOhO36s
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -277,7 +277,7 @@ ALTER TABLE ONLY public.survey_data_set ALTER COLUMN data_set_id SET DEFAULT nex
 --
 
 COPY public.contractor (contractor_id, business_name, contact_name, trade, email_address, phone, address, notes, start_date, end_date, sort_code, account_number, bank_account_name, company_number, mobile, terms, organisation_id) FROM stdin;
-1	Ranson Roofing	Daniel Ranson	Builder	info@ransonroofingandbuilding.co.uk	01740 669153	Unit 7, Chilton Industrial Estate, Avenue 3, Chilton, County Durham. DL17 0PB		2018-05-30	\N	23-69-72	08110813    	RANSON ROOFING AND BUILDING LTD	11387505	07511 533 654	deposit on acceptance, balance on completion.	\N
+1	Ranson Roofing	Daniel Ranson	Builder	info@ransonroofingandbuilding.co.uk	01740 669153	Unit 7, Chilton Industrial Estate, Avenue 3, Chilton, County Durham. DL17 0PB		2018-05-30	\N	23-69-72	08110813    	RANSON ROOFING AND BUILDING LTD	11387505	07511 533 654	deposit on acceptance, balance on completion.	1
 \.
 
 
@@ -295,9 +295,9 @@ COPY public.organisation (organisation_id, organisation_name, organisation_code,
 --
 
 COPY public.quote (quote_id, contractor_id, contractor_name, quote_title, qoute_date, quote_option, quote_body, data_set_id, data_set_name, tranche, quote_active, quote_accepted, price, organisation_id) FROM stdin;
-2	1	Ranson Roofing	ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON	2026-11-28	OPTION 2- SKINNERGATE ELEVATION ROOF & CHIMNEY WORKS	1. Erect tube and fitting tower and chimney access scaffolding to health and safety standards. Highlighted in RED. Pavement license included.\n2. Carefully remove existing failed mortar flaunching around chimney pots.\n3. Inspect pots and brick tops.\n4. Re-flaunch using architectural white cement mortar.\n5. Inspect all chimney flashings.\n6. Carefully replace broken/ damaged roof slates using reclaimed Welsh slates. Fixed using alloy nails and copper wire tingles. 40no slates provisionally allowed for.\n7. Clean all gutters.\n8. Cart away all rubbish	1	Default Data Set	\N	t	f	3426.00	1
 1	1	Ranson Roofing	ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON	2026-11-28	OPTION 1- MAIN HALL ROOF & GUTTER REPAIRS	* Erect tube and fitting scaffolding to front & rear elevations of main hall to health & safety standards.\n* Carefully lift all original clay ridge tiles, cleaning down and setting aside. Some replacements may be required. Top slates may need re-bedding.\n* Re-bed original ridge tiles using architectural white cement mortar mix. 3:1 yellow sand/ white cement.\n* Carefully replace broken/ damaged roof slates using reclaimed Welsh slates. Fixed using alloy nails and copper wire tingles. 40 slates provisionally allowed for. Highlighted in RED in attached drone images.\n* Clean and wire brush existing original eave guttering to car park elevation. Inspecting for decay.\n* Re-seal gutter joints in-situ using traditional Black Jack bitumen.\n* Supply and apply primer and black gloss paints in 2 coats.\n* Licensed rubbish disposal included.	1	Default Data Set	\N	t	f	6125.01	1
 3	1	Ranson Roofing	ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON	2026-11-28	OPTION 3- TUNNEL ASBESTOS TESTING	Provide asbestos sample test to tunnel 	1	Dafault Data Set	\N	t	f	120.00	1
+2	1	Ranson Roofing	ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON	2026-11-28	OPTION 2- SKINNERGATE ELEVATION ROOF & CHIMNEY WORKS	* Erect tube and fitting tower and chimney access scaffolding to health and safety standards. Highlighted in RED. Pavement license included.\n2. Carefully remove existing failed mortar flaunching around chimney pots.\n3. Inspect pots and brick tops.\n4. Re-flaunch using architectural white cement mortar.\n5. Inspect all chimney flashings.\n6. Carefully replace broken/ damaged roof slates using reclaimed Welsh slates. Fixed using alloy nails and copper wire tingles. 40no slates provisionally allowed for.\n7. Clean all gutters.\n8. Cart away all rubbish	1	QR 2024	\N	t	f	3426.00	1
 \.
 
 
@@ -726,5 +726,5 @@ ALTER TABLE ONLY public.usr
 -- PostgreSQL database dump complete
 --
 
-\unrestrict dx5faX3SrVmPggh7qjK8oTJ9Gk8fBw0zOJp6qmWAK8G2tUFg4cTy3btGnicsLCP
+\unrestrict Xfwc5hbDJpKAdLZeMbDTIOazVf1PxgRYy4ezSwbzN9CgircLY998LGaBuOhO36s
 
