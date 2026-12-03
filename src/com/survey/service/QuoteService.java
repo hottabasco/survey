@@ -31,7 +31,9 @@ public class QuoteService extends BaseDatabaseService {
                    q.price, q.organisation_id
             FROM public.quote q
             WHERE q.organisation_id = ?
-            ORDER BY q.qoute_date DESC, q.quote_id DESC
+            ORDER BY LOWER(quote_title) ASC NULLS LAST,
+                LOWER(contractor_name) ASC NULLS LAST,
+                LOWER(quote_option) ASC NULLS LAST
             """;
         try (Connection conn = getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

@@ -1,5 +1,7 @@
-'Survey' application manages Survey data, Contractors, Quotes, and Application users.
-The application uses a Postgresql database and JDBC, it is built using ant, JSF, Primefaces, Java version 25 and is deployed to TomEE version 10.2.0
+The 'Survey' application manages Survey data, Contractors, Quotes, and Application users.
+The application is developed and hosted under Linux Mint 22 and uses a Postgresql database.
+It is built using ant, all development is from the command line rather than using an IDE.
+The application uses JDBC, JSF, Primefaces, Java version 25 and is deployed to TomEE version 10.2.0
 
 The postgresql database contains the following tables:
 
@@ -74,6 +76,7 @@ contractor:
     terms character varying(200) COLLATE pg_catalog."default",
     organisation_id integer,
     CONSTRAINT contractor_pkey PRIMARY KEY (contractor_id),
+    CONSTRAINT contractor_business_name_key UNIQUE (business_name),
     CONSTRAINT contractor_organisation_id_fkey FOREIGN KEY (organisation_id)
         REFERENCES public.organisation (organisation_id) MATCH SIMPLE
         ON UPDATE NO ACTION
@@ -95,6 +98,14 @@ quote:
     price numeric(10,2),
     organisation_id integer,
     CONSTRAINT quote_pkey PRIMARY KEY (quote_id),
+    CONSTRAINT quote_contractor_id_fkey FOREIGN KEY (contractor_id)
+        REFERENCES public.contractor (contractor_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION,
+    CONSTRAINT quote_contractor_name_fkey FOREIGN KEY (contractor_name)
+        REFERENCES public.contractor (business_name) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION,
     CONSTRAINT quote_organisation_id_fkey FOREIGN KEY (organisation_id)
         REFERENCES public.organisation (organisation_id) MATCH SIMPLE
         ON UPDATE NO ACTION
@@ -111,11 +122,8 @@ organisation:
 
 The Application implements the following functionality: 
 1. User Login
-
 2. User Managment: CRUD for users
-
 3. Survey Data Set Managment: CRUD for survey data sets
-
 4. Can load csv files of survey data into the database where csv data is structured as per the survey_report table,
     except that the csv data is not expected to contain a 'data_set_id' field. 
     The csv loader works as follows:
@@ -126,17 +134,15 @@ The Application implements the following functionality:
     e. If the file cannot be read, display an error message then abandon the data load.
     f. Create a new record in the survey_data_set database table, using the name and description input by the user. 
     g. Load CSV data into the survey_report table, setting survey_report.data_set_id to the id from survey_data_set table
-
 5. Display, Filter, Search, Sort, Edit and Add survey records
-
 6. Copy button, makes survey data available for pasting into LibreOffice Writer document.
-
 7. Contractor Management, CRUD for contractors
-
 8. Organisations: CRUD for organisations. The intention is for multiple organisations to be able to use the application,
    and each organisation only sees its own users, surveys, contractors and quotes.
+9. Quote management: CRUD for quotes, with the ability to filter on quote title.
+    default sort is by Contractor, Quote Title and Option. Copy data for pasting into LibreOffice Writer document
 
-The folder structure in the development area is:
+The folder structure for development purposes is:
 ./src
 ./src/survey.properties.example
 ./src/com
@@ -195,4 +201,6 @@ The folder structure in the development area is:
 ./web/quotes.xhtml
 ./web/login.xhtml
 ./README.txt
+
+The next feature is a button on the quotes page that copies quote information to a copy/paste buffer, such that the copied quote information can be pasted into a LibreOffice writer document. The layout of the pasted data to be a header containing the quote Title, for each contractor a subtitle containing the Contractor name, then below the contractor subtitle a table containing the option, price, and quote details
 
