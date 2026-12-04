@@ -438,7 +438,7 @@ COPY public.survey_report (item_id, "Type", "Element Type", "Location", "Descrip
 2.205	AM	Walls	Rear Studio	Fair faced brickwork with a paint finish.  	Damp staining at high level adjacent to the flashing detail.  Undertake remedial work to the flashing detail and repoint and clean brickwork.	\N	\N	\N	1	\N	1
 2.207	AM	Walls	Rear Studio	Plasterboard applied to internal face of external walls.  	Evidence of rising dampness to right hand side of rear WC.  Consider new chemically injected damp proof course.	\N	\N	\N	1	\N	1
 2.208	AM	Glazing	Rear Studio	Single glazed timber sliding sash windows. 	1 No. broken pane of glass.  Reglaze.  	\N	\N	\N	1	\N	1
-2.209	AM	Glazing	Rear Studio	Single glazed timber sliding sash windows. 	The windows have been painted shut.  Ease; adjust; overhaul and leave fully operational.  	\N	\N	\N	1	\N	1
+2.209	AM	Gla-- Paste your original backup rows here, ending with \.zing	Rear Studio	Single glazed timber sliding sash windows. 	The windows have been painted shut.  Ease; adjust; overhaul and leave fully operational.  	\N	\N	\N	1	\N	1
 2.21	\N	Sanitary ware	Rear Studio - WC	Close coupled WC with associated seat and lid.  	Acceptable condition but requires cleaning.  	\N	\N	\N	1	\N	1
 2.211	AM	Sink and drainer	Rear Studio - WC	Stainless steel sink and drainers with Red Ring WS7 over sink hot water boiler.  	Soiled and stained.  Undertake deep clean.  	\N	\N	\N	1	\N	1
 2.212	AM	Internal Doors	Rear Studio - WC	Hollow core timber doors with one pair hinges and lever handle ironmongery.  	Loose sections of panelling to doors and doors generally catch on frames when operated.  Ease; adjust; overhaul and leave fully operational.  	\N	\N	\N	1	\N	1
@@ -458,7 +458,7 @@ COPY public.survey_report (item_id, "Type", "Element Type", "Location", "Descrip
 6.005	LM	Roof	Roof slopes to Skinnergate elevation	Pitched slated roof slopes with associated parapet guttering and clay ridge tiles	Debris in guttering. Clear	\N	\N	\N	1	\N	1
 6.006	LM	Roof	Roof slopes to Skinnergate elevation	Pitched slated roof slopes with associated parapet guttering and clay ridge tiles	Replace isolated cracked; cornered and defective slates	\N	\N	\N	1	\N	1
 6.007	LM	Roof	Roof slopes to Skinnergate elevation	Pitched slated roof slopes with associated parapet guttering and clay ridge tiles	Open joints to ridge tiles. Rake out and repoint	\N	\N	\N	1	\N	1
-6.008	LM	Roof	Roof slopes to Skinnergate elevation, Chimney Stacks	Brick built chimney stacks with associated clay pots.	Loose lead flashings.  Repair	\N	\N	\N	1	\N	1
+6.008	LM	Ro-- Paste your original backup rows here, ending with \.of	Roof slopes to Skinnergate elevation, Chimney Stacks	Brick built chimney stacks with associated clay pots.	Loose lead flashings.  Repair	\N	\N	\N	1	\N	1
 6.009	LM	Roof	Roof slopes to Skinnergate elevation, Chimney Stacks	Brick built chimney stacks with associated clay pots.	Loose cement pointing to haunching to top of stacks.  Cut out and reinstate with new.	\N	\N	\N	1	\N	1
 6.01	LM	Roof	Roof slopes to Skinnergate elevation, Flat roof	Proprietary single ply covering with roof lights	Good Condition	\N	No action	\N	1	\N	1
 6.011	AM	Roof	Roof slopes to Skinnergate elevation, Flat roof	Felt covered section with chippings and rooflights	Strip off and replace with new	\N	\N	\N	1	\N	1
@@ -498,7 +498,7 @@ COPY public.survey_report (item_id, "Type", "Element Type", "Location", "Descrip
 7.027	LM	Walls	Right Elevation to Friends School Yard	External masonry with newly infilled section of modern brickwork in a header and stretcher bond pattern 	Historic settlement cracking adjacent to the front beam within the area.  Rake out; repoint and monitor for signs of movement.  	\N	\N	\N	1	\N	1
 7.028	LM	Windows	Right Elevation to Friends School Yard	Timber sliding sash windows with associated metal security grilles.  	The windows have been painted shut but are in fair decorative paint finish.  Allow for cyclical decoration. 	\N	\N	\N	1	\N	1
 7.029	LM	Roof Guttering	Right Elevation to Friends School Yard	Cast iron downpipe with associated hopper.  	Breaking down of paint finish.  Redecorate. 	\N	\N	\N	1	\N	1
-7.03	LM	Asbestos	Right Elevation to Friends School Yard	Assumed asbestos boarding to underside of ceiling surface.  	Undertake testing and confirm accordingly.  	\N	\N	check	1	\N	1
+7.03	LM	As-- Paste your original backup rows here, ending with \.bestos	Right Elevation to Friends School Yard	Assumed asbestos boarding to underside of ceiling surface.  	Undertake testing and confirm accordingly.  	\N	\N	check	1	\N	1
 7.031	LM	Timber Beams	Right Elevation to Friends School Yard	Timber painted beams supporting the roof construction.  	Acceptable condition. 	\N	\N	\N	1	\N	1
 7.032	LM	Timber Beams	Right Elevation to Friends School Yard	Metal plates have been fitted to the timber work  	Evidence of corrosion staining.  Allow for redecoration and rubbing down. 	\N	\N	\N	1	\N	1
 7.062	AM	Entrance Gate	Rear Yard	Timber framed ledged and braced gate with a paint finish.  	Consider replacement with new metal unit.  	\N	\N	\N	1	\N	1

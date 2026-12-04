@@ -7,6 +7,7 @@ The postgresql database contains the following tables:
 
 survey_report:
     item_id numeric NOT NULL,
+    data_set_id integer NOT NULL,
     "Type" character varying COLLATE pg_catalog."default",
     "Element Type" character varying COLLATE pg_catalog."default" NOT NULL,
     "Location" character varying COLLATE pg_catalog."default" NOT NULL,
@@ -15,9 +16,8 @@ survey_report:
     "Priority" boolean,
     "Tranche" character varying COLLATE pg_catalog."default",
     "Notes" character varying COLLATE pg_catalog."default",
-    data_set_id integer NOT NULL,
     terms character varying COLLATE pg_catalog."default",
-    organisation_id integer,
+    organisation_id integer NOT NULL,
     CONSTRAINT survey_report_pkey PRIMARY KEY (data_set_id, item_id),
     CONSTRAINT survey_report_organisation_id_fkey FOREIGN KEY (organisation_id)
         REFERENCES public.organisation (organisation_id) MATCH SIMPLE
@@ -29,7 +29,7 @@ survey_report:
         ON DELETE NO ACTION
 
 usr:
-    usr_id numeric NOT NULL,
+    usr_id serial NOT NULL,
     account_name character varying COLLATE pg_catalog."default",
     first_name character varying COLLATE pg_catalog."default" NOT NULL,
     last_name character varying COLLATE pg_catalog."default" NOT NULL,
@@ -37,7 +37,7 @@ usr:
     password character varying COLLATE pg_catalog."default" NOT NULL,
     start_date date NOT NULL DEFAULT CURRENT_DATE,
     end_date date,
-    organisation_id integer,
+    organisation_id integer NOT NULL,
     CONSTRAINT usr_pkey PRIMARY KEY (usr_id),
     CONSTRAINT usr_organisation_id_fkey FOREIGN KEY (organisation_id)
         REFERENCES public.organisation (organisation_id) MATCH SIMPLE
