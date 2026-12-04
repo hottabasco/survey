@@ -102,8 +102,8 @@
                                            itemValue="#{ds.dataSetId}" />
                         </p:selectOneMenu>
 
-                        <p:outputLabel for="itemId" value="Item ID:"/>
-                        <p:inputNumber id="itemId" value="#{surveyController.selectedReport.itemId}" decimalPlaces="0" required="true"/>
+                        <p:outputLabel for="surveyRef" value="Item ID:"/>
+                        <p:inputText id="surveyRef" value="#{surveyController.selectedReport.surveyRef}" maxlength="20" required="true"/>
 
                         <p:outputLabel for="type" value="Type:"/>
                         <p:inputText id="type" value="#{surveyController.selectedReport.type}"/>
@@ -212,8 +212,8 @@
                     <p:column headerText="Data Set" sortBy="#{report.dataSetName}">
                         <h:outputText value="#{report.dataSetName}" />
                     </p:column>
-                    <p:column headerText="Item ID" sortBy="#{report.itemId}" width="85">
-                        <h:outputText value="#{report.itemId}" />
+                    <p:column headerText="Item ID" sortBy="#{report.surveyRef}" width="85">
+                        <h:outputText value="#{report.surveyRef}" />
                     </p:column>
                     <p:column headerText="Type" sortBy="#{report.type}">
                         <h:outputText value="#{report.type}" />

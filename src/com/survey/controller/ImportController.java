@@ -76,17 +76,16 @@ public class ImportController {
 
                 List<String> cols = parseCsvLine(line);
 
-                // Skip header row if first column is not a valid number
-                if (lineNum == 1 && !isNumeric(cols.get(0))) {
-                    continue;
-                }
-
                 if (cols.size() < 7) {
                     throw new IllegalArgumentException("Line " + lineNum + " has fewer than 7 columns.");
                 }
 
                 SurveyReport r = new SurveyReport();
-                r.setItemId(new BigDecimal(cols.get(0).trim()));
+                String surveyRef = requireNonEmpty(cols.get(0), "Item ID", lineNum);
+                if (surveyRef.length() > 20) {
+                    throw new IllegalArgumentException("Line " + lineNum + ": 'Item ID' exceeds 20 characters.");
+                }
+                r.setSurveyRef(surveyRef);
                 r.setType(emptyToNull(cols.get(1)));
                 r.setElementType(requireNonEmpty(cols.get(2), "Element Type", lineNum));
                 r.setLocation(requireNonEmpty(cols.get(3), "Location", lineNum));

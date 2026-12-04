@@ -150,7 +150,7 @@ public class SurveyController implements Serializable {
             return;
         }
 
-        if (selectedReport.getItemId() == null) {
+        if (selectedReport.getSurveyRef() == null || selectedReport.getSurveyRef().trim().isEmpty()) {
             FacesContext.getCurrentInstance().addMessage(null,
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, "Error", "Item ID is required."));
             return;
@@ -234,7 +234,7 @@ public class SurveyController implements Serializable {
             tsv.append("Item ID\tType\tElement Type\tLocation\tDescription\tMaintenance Required\tPriority\tTranche\tNotes\n");
 
             for (SurveyReport r : groupReports) {
-                String itemId = r.getItemId() != null ? r.getItemId().toPlainString() : "";
+                String surveyRef = r.getSurveyRef() != null ? r.getSurveyRef() : "";
                 String type = safeStr(r.getType());
                 String elemType = safeStr(r.getElementType());
                 String location = safeStr(r.getLocation());
@@ -245,7 +245,7 @@ public class SurveyController implements Serializable {
                 String notes = safeStr(r.getNotes());
 
                 html.append("<tr>")
-                    .append("<td>").append(escapeHtml(itemId)).append("</td>")
+                    .append("<td>").append(escapeHtml(surveyRef)).append("</td>")
                     .append("<td>").append(escapeHtml(type)).append("</td>")
                     .append("<td>").append(escapeHtml(elemType)).append("</td>")
                     .append("<td>").append(escapeHtml(location)).append("</td>")
@@ -256,7 +256,7 @@ public class SurveyController implements Serializable {
                     .append("<td>").append(escapeHtml(notes)).append("</td>")
                     .append("</tr>");
 
-                tsv.append(cleanTsv(itemId)).append('\t')
+                tsv.append(cleanTsv(surveyRef)).append('\t')
                     .append(cleanTsv(type)).append('\t')
                     .append(cleanTsv(elemType)).append('\t')
                     .append(cleanTsv(location)).append('\t')
