@@ -26,7 +26,7 @@ public class QuoteService extends BaseDatabaseService {
         }
         String sql = """
             SELECT q.quote_id, q.contractor_id, q.contractor_name, q.quote_title,
-                   q.qoute_date, q.quote_option, q.quote_body, q.data_set_id,
+                   q.quote_date, q.quote_option, q.quote_body, q.data_set_id,
                    q.data_set_name, q.tranche, q.quote_active, q.quote_accepted,
                    q.price, q.organisation_id
             FROM public.quote q
@@ -45,7 +45,7 @@ public class QuoteService extends BaseDatabaseService {
                     q.setContractorId(rs.getInt("contractor_id"));
                     q.setContractorName(rs.getString("contractor_name"));
                     q.setQuoteTitle(rs.getString("quote_title"));
-                    Date qd = rs.getDate("qoute_date");
+                    Date qd = rs.getDate("quote_date");
                     q.setQuoteDate(qd != null ? qd.toLocalDate() : null);
                     q.setQuoteOption(rs.getString("quote_option"));
                     q.setQuoteBody(rs.getString("quote_body"));
@@ -82,7 +82,7 @@ public class QuoteService extends BaseDatabaseService {
             if (q.getQuoteId() == null) {
                 String sql = """
                     INSERT INTO public.quote (
-                        contractor_id, contractor_name, quote_title, qoute_date,
+                        contractor_id, contractor_name, quote_title, quote_date,
                         quote_option, quote_body, data_set_id, data_set_name,
                         tranche, quote_active, quote_accepted, price, organisation_id
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -94,7 +94,7 @@ public class QuoteService extends BaseDatabaseService {
             } else {
                 String sql = """
                     UPDATE public.quote SET
-                        contractor_id = ?, contractor_name = ?, quote_title = ?, qoute_date = ?,
+                        contractor_id = ?, contractor_name = ?, quote_title = ?, quote_date = ?,
                         quote_option = ?, quote_body = ?, data_set_id = ?, data_set_name = ?,
                         tranche = ?, quote_active = ?, quote_accepted = ?, price = ?,
                         organisation_id = ?

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 6lbQzpZJq1YCQJe0yhkXiGZAnnT9ICPXAXbtElLu8lVzAHbhfeK9U0bVFJyjxB8
+\restrict gM1Q7dxTfoJ3qiI8bW598o2julX2aDglHisWM0sdDSkYXB1Kg80GkA4klmGEplB
 
 -- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 -- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
@@ -110,7 +110,7 @@ CREATE TABLE public.quote (
     contractor_id integer NOT NULL,
     contractor_name character varying(20) NOT NULL,
     quote_title character varying,
-    qoute_date date DEFAULT CURRENT_DATE NOT NULL,
+    quote_date date DEFAULT CURRENT_DATE NOT NULL,
     quote_option character varying,
     quote_body character varying,
     data_set_id integer,
@@ -231,7 +231,8 @@ CREATE TABLE public.usr (
     password character varying NOT NULL,
     start_date date DEFAULT CURRENT_DATE NOT NULL,
     end_date date,
-    organisation_id integer NOT NULL
+    organisation_id integer NOT NULL,
+    CONSTRAINT usr_role_check CHECK (((role)::text = ANY ((ARRAY['ADMIN'::character varying, 'EDITOR'::character varying, 'VIEWER'::character varying])::text[])))
 );
 
 
@@ -317,7 +318,7 @@ Darlington. DL3 7NB', '2026-11-29', true);
 -- Data for Name: quote; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.quote (quote_id, contractor_id, contractor_name, quote_title, qoute_date, quote_option, quote_body, data_set_id, data_set_name, tranche, quote_active, quote_accepted, price, organisation_id) VALUES (1, 1, 'Ranson Roofing', 'ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON', '2026-11-28', 'OPTION 1- MAIN HALL ROOF & GUTTER REPAIRS', '* Erect tube and fitting scaffolding to front & rear elevations of main hall to health & safety standards.
+INSERT INTO public.quote (quote_id, contractor_id, contractor_name, quote_title, quote_date, quote_option, quote_body, data_set_id, data_set_name, tranche, quote_active, quote_accepted, price, organisation_id) VALUES (1, 1, 'Ranson Roofing', 'ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON', '2026-11-28', 'OPTION 1- MAIN HALL ROOF & GUTTER REPAIRS', '* Erect tube and fitting scaffolding to front & rear elevations of main hall to health & safety standards.
 * Carefully lift all original clay ridge tiles, cleaning down and setting aside. Some replacements may be required. Top slates may need re-bedding.
 * Re-bed original ridge tiles using architectural white cement mortar mix. 3:1 yellow sand/ white cement.
 * Carefully replace broken/ damaged roof slates using reclaimed Welsh slates. Fixed using alloy nails and copper wire tingles. 40 slates provisionally allowed for. Highlighted in RED in attached drone images.
@@ -325,8 +326,8 @@ INSERT INTO public.quote (quote_id, contractor_id, contractor_name, quote_title,
 * Re-seal gutter joints in-situ using traditional Black Jack bitumen.
 * Supply and apply primer and black gloss paints in 2 coats.
 * Licensed rubbish disposal included.', 1, 'Default Data Set', NULL, true, false, 6125.01, 1);
-INSERT INTO public.quote (quote_id, contractor_id, contractor_name, quote_title, qoute_date, quote_option, quote_body, data_set_id, data_set_name, tranche, quote_active, quote_accepted, price, organisation_id) VALUES (3, 1, 'Ranson Roofing', 'ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON', '2026-11-28', 'OPTION 3- TUNNEL ASBESTOS TESTING', 'Provide asbestos sample test to tunnel ', 1, 'Dafault Data Set', NULL, true, false, 120.00, 1);
-INSERT INTO public.quote (quote_id, contractor_id, contractor_name, quote_title, qoute_date, quote_option, quote_body, data_set_id, data_set_name, tranche, quote_active, quote_accepted, price, organisation_id) VALUES (2, 1, 'Ranson Roofing', 'ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON', '2026-11-28', 'OPTION 2- SKINNERGATE ELEVATION ROOF & CHIMNEY WORKS', '* Erect tube and fitting tower and chimney access scaffolding to health and safety standards. Highlighted in RED. Pavement license included.
+INSERT INTO public.quote (quote_id, contractor_id, contractor_name, quote_title, quote_date, quote_option, quote_body, data_set_id, data_set_name, tranche, quote_active, quote_accepted, price, organisation_id) VALUES (3, 1, 'Ranson Roofing', 'ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON', '2026-11-28', 'OPTION 3- TUNNEL ASBESTOS TESTING', 'Provide asbestos sample test to tunnel ', 1, 'Dafault Data Set', NULL, true, false, 120.00, 1);
+INSERT INTO public.quote (quote_id, contractor_id, contractor_name, quote_title, quote_date, quote_option, quote_body, data_set_id, data_set_name, tranche, quote_active, quote_accepted, price, organisation_id) VALUES (2, 1, 'Ranson Roofing', 'ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON', '2026-11-28', 'OPTION 2- SKINNERGATE ELEVATION ROOF & CHIMNEY WORKS', '* Erect tube and fitting tower and chimney access scaffolding to health and safety standards. Highlighted in RED. Pavement license included.
 * Carefully remove existing failed mortar flaunching around chimney pots.
 * Inspect pots and brick tops.
 * Re-flaunch using architectural white cement mortar.
@@ -594,13 +595,14 @@ INSERT INTO public.survey_report (item_id, data_set_id, survey_ref, "Type", "Ele
 
 INSERT INTO public.usr (usr_id, account_name, first_name, last_name, role, password, start_date, end_date, organisation_id) VALUES (1, 'nwilson', 'Nicholas', 'Wilson', 'ADMIN', '$2a$10$B9Qk4YY3GP2Vtc1sh/i9w.Lg7gRW41zWcgGTbpaaRIJzMwBYvBbBq', '2026-11-21', NULL, 1);
 INSERT INTO public.usr (usr_id, account_name, first_name, last_name, role, password, start_date, end_date, organisation_id) VALUES (2, 'guest', 'Guest', 'guest', 'VIEWER', '$2a$10$pjRglVeJAwT73blpbm4aq.97GZQSZJZWn/Z046.AIsYPyWQyUZePi', '2026-11-21', NULL, 1);
+INSERT INTO public.usr (usr_id, account_name, first_name, last_name, role, password, start_date, end_date, organisation_id) VALUES (3, 'hwhittington', 'Helen', 'Whittington', 'EDITOR', '$2a$10$dM4OONktE5swCjzcGRNdie9KhmoFz10kTbbRQ1v3JH1PBA87Ea83G', '2026-12-05', NULL, 1);
 
 
 --
 -- Name: contractor_contractor_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.contractor_contractor_id_seq', 1, false);
+SELECT pg_catalog.setval('public.contractor_contractor_id_seq', 1, true);
 
 
 --
@@ -614,7 +616,7 @@ SELECT pg_catalog.setval('public.organisation_organisation_id_seq', 1, true);
 -- Name: quote_quote_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.quote_quote_id_seq', 5, true);
+SELECT pg_catalog.setval('public.quote_quote_id_seq', 3, true);
 
 
 --
@@ -635,7 +637,7 @@ SELECT pg_catalog.setval('public.survey_report_item_id_seq', 478, true);
 -- Name: usr_usr_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.usr_usr_id_seq', 1, false);
+SELECT pg_catalog.setval('public.usr_usr_id_seq', 3, true);
 
 
 --
@@ -769,5 +771,5 @@ ALTER TABLE ONLY public.usr
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 6lbQzpZJq1YCQJe0yhkXiGZAnnT9ICPXAXbtElLu8lVzAHbhfeK9U0bVFJyjxB8
+\unrestrict gM1Q7dxTfoJ3qiI8bW598o2julX2aDglHisWM0sdDSkYXB1Kg80GkA4klmGEplB
 
