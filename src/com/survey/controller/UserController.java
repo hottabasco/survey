@@ -24,6 +24,9 @@ public class UserController implements Serializable {
     @Inject
     private OrganisationService organisationService;
 
+    @Inject 
+    private LoginController loginController;
+
     private List<User> users;
     private User selectedUser;
     private List<Organisation> organisations;
@@ -44,6 +47,11 @@ public class UserController implements Serializable {
     }
 
     public void saveUser() {
+        if (!loginController.isAdmin()) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "Only ADMIN users can modify user accounts."));
+            return;
+        }
         try {
             userService.saveUser(selectedUser);
             loadUsers();

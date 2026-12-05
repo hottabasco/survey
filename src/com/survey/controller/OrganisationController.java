@@ -43,9 +43,9 @@ public class OrganisationController implements Serializable {
     }
 
     public void saveOrganisation() {
-        if (!loginController.isCanEdit()) {
+        if (!loginController.isAdmin()) {
             FacesContext.getCurrentInstance().addMessage(null,
-                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to modify organisations."));
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "Only ADMIN users can modify organisations."));
             return;
         }
         try {
@@ -61,9 +61,9 @@ public class OrganisationController implements Serializable {
     }
 
     public void deleteOrganisation() {
-        if (!loginController.isCanEdit()) {
+        if (!loginController.isAdmin()) {
             FacesContext.getCurrentInstance().addMessage(null,
-                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to delete organisations."));
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "Only ADMIN users can delete organisations."));
             return;
         }
         if (selectedOrganisation == null || selectedOrganisation.getOrganisationId() == null) {

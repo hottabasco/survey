@@ -41,8 +41,8 @@ public class UserImportController {
     private UploadedFile csvFile;
 
     public void uploadAndImport() {
-        if (!loginController.isCanEdit()) {
-            addMsg(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to import users.");
+        if (!loginController.isAdmin()) {
+            addMsg(FacesMessage.SEVERITY_ERROR, "Access Denied", "Only ADMIN users can import user accounts");
             return;
         }
 

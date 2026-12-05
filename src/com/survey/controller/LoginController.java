@@ -57,6 +57,10 @@ public class LoginController implements Serializable {
 		return "ADMIN".equals(role) || "EDITOR".equals(role);
 	}
 
+        public boolean isEditor() {
+            return currentUser != null && "EDITOR".equalsIgnoreCase(currentUser.getRole());
+        }
+
 	// Getters and Setters
 	public String getUsername() {
 		return username;
