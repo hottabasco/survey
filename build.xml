@@ -1,5 +1,7 @@
 <project name="survey" default="war" basedir=".">
     <property file="build.properties"/>
+    <property environment="env"/>
+    <property name="tomee.home" value="${env.CATALINA_HOME}"/>
 
     <path id="compile.classpath">
         <fileset dir="${tomee.home}/lib">
@@ -41,7 +43,38 @@
         </war>
     </target>
 
-    <target name="deploy" depends="war">
-       <copy file="${dist.dir}/${war.name}" todir="${tomee.home}/webapps" overwrite="true"/>
+    <target name="deploy" depends="war" description="Deploy to local TomEE development instance">
+        <delete dir="${tomee.home}/webapps/${ant.project.name}" failonerror="false"/>
+        <delete file="${tomee.home}/webapps/${war.name}" failonerror="false"/>
+        <delete dir="${tomee.home}/work/Catalina/localhost/${ant.project.name}" failonerror="false"/>
+        <copy file="${dist.dir}/${war.name}" todir="${tomee.home}/webapps" overwrite="true"/>
+    </target>
+
+    <target name="deploy-prod" depends="war" description="Upload and deploy to production OCI instance">
+        <echo message="Uploading ${dist.dir}/${war.name} to survey-prod..."/>
+        <exec executable="scp" failonerror="true">
+            <arg value="${dist.dir}/${war.name}"/>
+            <arg value="survey-prod:/tmp/survey.war"/>
+        </exec>
+
+        <echo message="Triggering remote deployment..."/>
+        <exec executable="ssh" failonerror="true">
+            <arg value="survey-prod"/>
+            <arg value="sudo /usr/local/bin/deploy-survey.sh"/>
+        </exec>
+
+        <echo message="Waiting for TomEE to start..."/>
+        <sleep seconds="6"/>
+
+        <exec executable="curl" failonerror="true">
+            <arg value="-s"/>
+            <arg value="-o"/>
+            <arg value="/dev/null"/>
+            <arg value="-w"/>
+            <arg value="Site responded with HTTP %{http_code}&#10;"/>
+            <arg value="-L"/>
+            <arg value="https://quaker-surveys.duckdns.org/survey/"/>
+        </exec>
     </target>
 </project>
+

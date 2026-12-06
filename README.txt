@@ -42,7 +42,8 @@ usr:
     CONSTRAINT usr_organisation_id_fkey FOREIGN KEY (organisation_id)
         REFERENCES public.organisation (organisation_id) MATCH SIMPLE
         ON UPDATE NO ACTION
-        ON DELETE NO ACTION
+        ON DELETE NO ACTION,
+    CONSTRAINT usr_role_check CHECK (role::text = ANY (ARRAY['ADMIN'::character varying, 'EDITOR'::character varying, 'VIEWER'::character varying]::text[]))
 
 survey_data_set:
     data_set_id serial NOT NULL,
@@ -141,6 +142,7 @@ The Application implements the following functionality:
    and each organisation only sees its own users, surveys, contractors and quotes.
 9. Quote management: CRUD for quotes, with the ability to filter on quote title.
     default sort is by Contractor, Quote Title and Option. Copy data for pasting into LibreOffice Writer document
+10. Button on the quotes page that copies quote information to a copy/paste buffer, such that the copied quote information can be pasted into a LibreOffice writer document. 
 
 The folder structure for development purposes is:
 ./src
@@ -202,5 +204,9 @@ The folder structure for development purposes is:
 ./web/login.xhtml
 ./README.txt
 
-The next feature is a button on the quotes page that copies quote information to a copy/paste buffer, such that the copied quote information can be pasted into a LibreOffice writer document. The layout of the pasted data to be a header containing the quote Title, for each contractor a subtitle containing the Contractor name, then below the contractor subtitle a table containing the option, price, and quote details
+
+
+
+
+
 
