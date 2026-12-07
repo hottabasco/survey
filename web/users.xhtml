@@ -55,9 +55,9 @@
                         <p:selectOneMenu id="orgId" value="#{userController.selectedUser.organisationId}"
                                          converter="jakarta.faces.Integer">
                             <f:selectItem itemLabel="-- None / Optional --" itemValue="#{null}" />
-                            <f:selectItems value="#{userController.organisations}" var="org"
-                                           itemLabel="#{org.organisationName}#{not empty org.organisationCode ? ' ('.concat(org.organisationCode).concat(')') : ''}"
-                                           itemValue="#{org.organisationId}" />
+                            <f:selectItems value="#{userController.organisations}" var="item"
+                                           itemLabel="#{item.organisationName}#{not empty item.organisationCode ? ' ('.concat(item.organisationCode).concat(')') : ''}"
+                                           itemValue="#{item.organisationId}" />
                         </p:selectOneMenu>
 
                         <p:outputLabel for="pwd" value="Password:"/>

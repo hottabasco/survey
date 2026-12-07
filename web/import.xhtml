@@ -38,9 +38,9 @@
                                      disabled="#{not empty loginController.currentUser.organisationId}"
                                      converter="jakarta.faces.Integer">
                        <f:selectItem itemLabel="-- None / Optional --" itemValue="#{null}" />
-                       <f:selectItems value="#{importController.organisations}" var="org"
-                                      itemLabel="#{org.organisationName}#{not empty org.organisationCode ? ' ('.concat(org.organisationCode).concat(')') : ''}"
-                                      itemValue="#{org.organisationId}" />
+                       <f:selectItems value="#{importController.organisations}" var="item"
+                                      itemLabel="#{item.organisationName}#{not empty item.organisationCode ? ' ('.concat(item.organisationCode).concat(')') : ''}"
+                                      itemValue="#{item.organisationId}" />
                  </p:selectOneMenu>
 
                 </p:panelGrid>

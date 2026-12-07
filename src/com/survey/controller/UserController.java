@@ -12,6 +12,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.io.Serializable;
 import java.util.List;
+import java.util.Collections;
 
 @Named
 @ViewScoped
@@ -31,9 +32,11 @@ public class UserController implements Serializable {
     private User selectedUser;
     private List<Organisation> organisations;
 
+
     @PostConstruct
     public void init() {
-        this.organisations = organisationService.findAllOrganisations();
+        List<Organisation> orgList = organisationService.findAllOrganisations();
+        this.organisations = (orgList != null) ? orgList : Collections.emptyList();
         prepareNewUser();
         loadUsers();
     }

@@ -1,9 +1,15 @@
-The 'Survey' application manages Survey data, Contractors, Quotes, and Application users.
-The application is developed and hosted under Linux Mint 22 and uses a Postgresql database.
-It is built using ant, all development is from the command line rather than using an IDE.
-The application uses JDBC, JSF, Primefaces, Java version 25 and is deployed to TomEE version 10.2.0
+The 'Survey' application manages Survey data, Contractors, Quotes and Application users.
+The application uses:
+    a Postgresql v16.15 database in production
+    a Postgresql v19    database in the development environment
+    JDBC (PgJDBC) v42.7.15
+The application build stack is Jakarta Faces 4, Primefaces v16.0.3 and Java jdk-25.0.5.1 (LTS)
+The application is deployed to TomEE v10.2.0 in both development and production environments.
+The application is built using ant v1.10.17, all development is from the command line rather than using an IDE.
+The Development environment is local PC, running Linux Mint 22.3
+The Production environment is an Oracle Cloud Instance, running Ubuntu 24 LTS
 
-The postgresql database contains the following tables:
+The Postgresql database is called ntm, and it contains the following tables:
 
 survey_report:
     item_id numeric NOT NULL,
@@ -157,6 +163,7 @@ The folder structure for development purposes is:
 ./src/com/survey/controller/ImportController.java
 ./src/com/survey/controller/UserController.java
 ./src/com/survey/controller/SurveyController.java
+./src/com/survey/controller/UserImportController.java
 ./src/com/survey/controller/ContractorController.java
 ./src/com/survey/model
 ./src/com/survey/model/SurveyReport.java
@@ -181,7 +188,7 @@ The folder structure for development purposes is:
 ./src/META-INF
 ./src/META-INF/services
 ./db
-./db/schema.sql
+./db/ntm_backup.sql
 ./web
 ./web/organisations.xhtml
 ./web/contractors.xhtml
@@ -191,8 +198,8 @@ The folder structure for development purposes is:
 ./web/resources/css/style.css
 ./web/WEB-INF
 ./web/WEB-INF/lib
-./web/WEB-INF/lib/primefaces-14.0.0-jakarta.jar
-./web/WEB-INF/lib/postgresql-42.7.14.jar
+./web/WEB-INF/lib/primefaces-16.0.3.jar
+./web/WEB-INF/lib/postgresql-42.7.15.jar
 ./web/WEB-INF/lib/jbcrypt-0.4.jar
 ./web/WEB-INF/beans.xml
 ./web/WEB-INF/faces-config.xml
@@ -203,10 +210,4 @@ The folder structure for development purposes is:
 ./web/quotes.xhtml
 ./web/login.xhtml
 ./README.txt
-
-
-
-
-
-
 
