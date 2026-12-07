@@ -37,7 +37,7 @@
                     </p:selectOneMenu>
 
                     <p:outputLabel for="quoteDate" value="Quote Date:"/>
-                    <p:datePicker id="quoteDate" value="#{quoteController.selectedQuote.quoteDate}" pattern="yyyy-MM-dd" required="true"/>
+                    <p:datePicker id="quoteDate" value="#{quoteController.selectedQuote.quoteDate}" pattern="dd-MM-yyyy" required="true"/>
 
                     <p:outputLabel for="quoteTitle" value="Quote Title:"/>
                     <p:inputText id="quoteTitle" value="#{quoteController.selectedQuote.quoteTitle}" placeholder="e.g. Roof Repair Phase 1"/>
@@ -115,7 +115,11 @@
                 <p:ajax event="filter" update=":quotesTableForm:clipboardHtml" />
 
                 <p:column headerText="ID" sortBy="#{q.quoteId}" width="55"><h:outputText value="#{q.quoteId}"/></p:column>
-                <p:column headerText="Date" sortBy="#{q.quoteDate}" width="105"><h:outputText value="#{q.quoteDate}"/></p:column>
+                <p:column headerText="Date" sortBy="#{q.quoteDate}" width="105">
+                    <h:outputText value="#{q.quoteDate}">
+                        <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
+                    </h:outputText>
+                </p:column>
                 <p:column headerText="Contractor" sortBy="#{q.contractorName}"><h:outputText value="#{q.contractorName}"/></p:column>
                 <p:column headerText="Title" sortBy="#{q.quoteTitle}"
                           filterBy="#{q.quoteTitle}" filterMatchMode="contains" filterPlaceholder="Filter title...">

@@ -200,11 +200,16 @@ public class QuoteController implements Serializable {
     }
 
     public Quote getSelectedQuote() {
-        return selectedQuote;
+        if (this.selectedQuote == null) {
+            prepareNewQuote();
+        }
+        return this.selectedQuote;
     }
-
+    
     public void setSelectedQuote(Quote selectedQuote) {
-        this.selectedQuote = selectedQuote;
+        if (selectedQuote != null) {
+            this.selectedQuote = selectedQuote;
+        }
     }
 
     public List<Contractor> getContractors() {

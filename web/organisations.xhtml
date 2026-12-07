@@ -45,7 +45,7 @@
                     <p:inputTextarea id="address" value="#{organisationController.selectedOrganisation.address}" maxlength="100" rows="3" placeholder="Max 100 chars"/>
 
                     <p:outputLabel for="startDate" value="Start Date:"/>
-                    <p:datePicker id="startDate" value="#{organisationController.selectedOrganisation.startDate}" pattern="yyyy-MM-dd" required="true"/>
+                    <p:datePicker id="startDate" value="#{organisationController.selectedOrganisation.startDate}" pattern="dd-MM-yyyy" required="true"/>
 
                     <p:outputLabel for="orgActive" value="Active:"/>
                     <p:selectBooleanCheckbox id="orgActive" value="#{organisationController.selectedOrganisation.organisationActive}"/>
@@ -76,7 +76,11 @@
                 <p:column headerText="Organisation Name" sortBy="#{o.organisationName}"><h:outputText value="#{o.organisationName}"/></p:column>
                 <p:column headerText="Code" sortBy="#{o.organisationCode}" width="80"><h:outputText value="#{o.organisationCode}"/></p:column>
                 <p:column headerText="Address" sortBy="#{o.address}"><h:outputText value="#{o.address}"/></p:column>
-                <p:column headerText="Start Date" sortBy="#{o.startDate}" width="110"><h:outputText value="#{o.startDate}"/></p:column>
+                <p:column headerText="Start Date" sortBy="#{o.startDate}" width="110">
+                <h:outputText value="#{o.startDate}">
+                    <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
+                </h:outputText>
+                </p:column>
                 <p:column headerText="Active" sortBy="#{o.organisationActive}" width="80">
                     <h:outputText value="#{o.organisationActive ? 'Yes' : 'No'}"
                                   style="font-weight: bold; color: #{o.organisationActive ? 'green' : '#6c757d'};" />

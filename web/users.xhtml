@@ -65,10 +65,10 @@
                                     feedback="false" placeholder="Leave blank to keep existing"/>
 
                         <p:outputLabel for="startDate" value="Start Date:"/>
-                        <p:datePicker id="startDate" value="#{userController.selectedUser.startDate}" pattern="yyyy-MM-dd" required="true"/>
+                        <p:datePicker id="startDate" value="#{userController.selectedUser.startDate}" pattern="dd-MM-yyyy" required="true"/>
 
                         <p:outputLabel for="endDate" value="End Date:"/>
-                        <p:datePicker id="endDate" value="#{userController.selectedUser.endDate}" pattern="yyyy-MM-dd" showButtonBar="true"/>
+                        <p:datePicker id="endDate" value="#{userController.selectedUser.endDate}" pattern="dd-MM-yyyy" showButtonBar="true"/>
                     </p:panelGrid>
 
                     <div class="action-container" style="margin-top: 15px;">
@@ -132,11 +132,18 @@
                 <p:column headerText="Account"><h:outputText value="#{u.accountName}"/></p:column>
                 <p:column headerText="Name"><h:outputText value="#{u.firstName} #{u.lastName}"/></p:column>
                 <p:column headerText="Role"><h:outputText value="#{u.role}"/></p:column>
-                <p:column headerText="Organisation" sortBy="#{u.organisationName}">
-                    <h:outputText value="#{u.organisationName}"/>
+                <p:column headerText="Organisation" sortBy="#{u.organisationName}"><h:outputText value="#{u.organisationName}"/> </p:column>
+                <p:column headerText="Start Date">
+                    <h:outputText value="#{u.startDate}">
+                        <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
+                    </h:outputText>
                 </p:column>
-                <p:column headerText="Start Date"><h:outputText value="#{u.startDate}"/></p:column>
-                <p:column headerText="End Date"><h:outputText value="#{empty u.endDate ? 'Active (No End)' : u.endDate}"/></p:column>
+                <p:column headerText="End Date">
+                    <h:outputText value="Active (No End)" rendered="#{empty u.endDate}" />
+                    <h:outputText value="#{u.endDate}" rendered="#{not empty u.endDate}">
+                        <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
+                    </h:outputText>
+                </p:column>
             </p:dataTable>
         </h:form>
     </h:panelGroup>
