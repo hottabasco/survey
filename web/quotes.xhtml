@@ -50,13 +50,13 @@
                                    symbol="£" symbolPosition="p" decimalPlaces="2" minValue="0" />
 
                     <p:outputLabel for="dataSetId" value="Data Set:"/>
-                    <p:selectOneMenu id="dataSetId" value="#{quoteController.selectedQuote.dataSetId}">
-                        <f:selectItem itemLabel="-- None / Optional --" itemValue="" />
+                    <p:selectOneMenu id="dataSetId" value="#{quoteController.selectedQuote.dataSetId}"
+                                     converter="jakarta.faces.Integer">
+                        <f:selectItem itemLabel="-- None / Optional --" itemValue="#{null}" />
                         <f:selectItems value="#{quoteController.dataSets}" var="ds"
                                        itemLabel="#{ds.dataSetName} (ID: #{ds.dataSetId})"
                                        itemValue="#{ds.dataSetId}" />
                     </p:selectOneMenu>
-
                     <p:outputLabel for="tranche" value="Tranche:"/>
                     <p:inputText id="tranche" value="#{quoteController.selectedQuote.tranche}" maxlength="20" placeholder="Max 20 chars"/>
 
