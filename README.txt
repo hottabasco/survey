@@ -199,10 +199,12 @@ The folder structure for development purposes is:
 ./src/com/survey/model/Organisation.java
 ./src/com/survey/model/User.java
 ./src/com/survey/model/Utility.java
+./src/com/survey/model/QuotePhotograph.java
 ./src/com/survey/model/DataSet.java
 ./src/com/survey/model/Quote.java
 ./src/com/survey/config
 ./src/com/survey/config/LoggingInitializer.java
+./src/com/survey/config/QuotePhotoServlet.java
 ./src/com/survey/config/AuthFilter.java
 ./src/com/survey/service
 ./src/com/survey/service/SurveyReportService.java
@@ -212,6 +214,7 @@ The folder structure for development purposes is:
 ./src/com/survey/service/BaseDatabaseService.java
 ./src/com/survey/service/DataSetService.java
 ./src/com/survey/service/QuoteService.java
+./src/com/survey/service/QuotePhotographService.java
 ./src/survey.properties
 ./src/META-INF
 ./src/META-INF/services
@@ -238,4 +241,5 @@ The folder structure for development purposes is:
 ./web/quotes.xhtml
 ./web/login.xhtml
 ./README.txt
+./.ant-targets-build.xml
 

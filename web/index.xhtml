@@ -145,8 +145,8 @@
 
                 <p:dataTable id="reportsTable" widgetVar="reportsTableWidget"
                      value="#{surveyController.reports}" var="report" 
-                     paginator="true" rows="10"
-                     rowsPerPageTemplate="10,25,50,100"
+                     paginator="true" rows="25"
+                     rowsPerPageTemplate="10,50,{ShowAll|'Unlimited'}"
                      paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
                      currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
                      selectionMode="single" 
