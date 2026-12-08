@@ -3,6 +3,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
       xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
       xmlns:p="http://primefaces.org/ui">
 
 <h:head>
@@ -72,6 +73,63 @@
                     </div>
                 </div>
 
+                <!-- Photograph Management Section -->
+                <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid #e0e0e0;">
+                    <p:outputLabel value="Quote Photographs:" style="font-weight: bold; display: block; margin-bottom: 8px;" />
+
+                    <!-- Message shown for unsaved quotes -->
+                    <h:panelGroup rendered="#{empty quoteController.selectedQuote.quoteId}">
+                        <span style="color: #666; font-style: italic;">
+                            Save this quote first to upload contractor photographs.
+                        </span>
+                    </h:panelGroup>
+
+                    <!-- Upload and existing photos shown once quote exists -->
+                    <h:panelGroup id="quotePhotosPanel" rendered="#{not empty quoteController.selectedQuote.quoteId}">
+                        <p:fileUpload listener="#{quoteController.handlePhotoUpload}"
+                                      mode="advanced"
+                                      multiple="true"
+                                      auto="true"
+                                      dragDropSupport="true"
+                                      accept="image/*"
+                                      label="Add Photos (or Drag &amp; Drop)"
+                                      update="quotePhotosPanel :quotesTableForm:quotesTable :growlMessages"
+                                      rendered="#{loginController.canEdit}">
+                            <p:validateFile sizeLimit="15728640" allowTypes="/(\.|\/)(gif|jpe?g|png|webp)$/i" />
+                        </p:fileUpload>
+
+                        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px;">
+                            <ui:repeat value="#{quoteController.selectedQuote.photographs}" var="photo">
+                                <div style="border: 1px solid #ccc; border-radius: 4px; padding: 6px; text-align: center; background: #fafafa; width: 130px;">
+                                    <p:commandLink process="@this"
+                                                   update=":photoViewerForm"
+                                                   oncomplete="PF('photoViewerDialog').show()">
+                                        <f:setPropertyActionListener target="#{quoteController.selectedPhoto}" value="#{photo}" />
+                                        <img src="#{request.contextPath}/quote-photo/thumb/#{photo.thumbnailFilename}"
+                                             alt="#{photo.originalFilename}"
+                                             style="width: 110px; height: 85px; object-fit: cover; border-radius: 3px; display: block; margin: 0 auto;" />
+                                    </p:commandLink>
+
+                                    <div style="font-size: 11px; color: #444; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                                         title="#{photo.originalFilename}">
+                                        #{photo.originalFilename}
+                                    </div>
+
+                                    <p:commandButton value="Remove"
+                                                     icon="pi pi-trash"
+                                                     action="#{quoteController.deletePhotograph(photo)}"
+                                                     process="@this"
+                                                     update=":quoteForm:quotePhotosPanel :quotesTableForm:quotesTable :growlMessages"
+                                                     styleClass="ui-button-danger ui-button-flat"
+                                                     style="font-size: 11px; margin-top: 4px; width: 100%;"
+                                                     rendered="#{loginController.canEdit}"
+                                                     onclick="return confirm('Remove this photograph?');" />
+                                </div>
+                            </ui:repeat>
+                        </div>
+                    </h:panelGroup>
+                </div>
+
                 <div class="action-container" style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px;">
                     <p:commandButton value="Save Quote" action="#{quoteController.saveQuote()}" 
                                      update="quoteForm :quotesTableForm:quotesTable :quotesTableForm:clipboardHtml :growlMessages" 
@@ -125,6 +183,22 @@
                           filterBy="#{q.quoteTitle}" filterMatchMode="contains" filterPlaceholder="Filter title...">
                     <h:outputText value="#{q.quoteTitle}"/>
                 </p:column>
+                <p:column headerText="Photos" width="160">
+                    <div style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center;">
+                        <ui:repeat value="#{q.photographs}" var="p">
+                            <p:commandLink process="@this"
+                                           update=":photoViewerForm"
+                                           onclick="event.stopPropagation();"
+                                           oncomplete="PF('photoViewerDialog').show()">
+                                <f:setPropertyActionListener target="#{quoteController.selectedPhoto}" value="#{p}" />
+                                <img src="#{request.contextPath}/quote-photo/thumb/#{p.thumbnailFilename}"
+                                     alt="#{p.originalFilename}"
+                                     title="#{p.originalFilename}"
+                                     style="width: 42px; height: 42px; object-fit: cover; border-radius: 3px; border: 1px solid #ccc;" />
+                            </p:commandLink>
+                        </ui:repeat>
+                    </div>
+                </p:column>
                 <p:column headerText="Option" sortBy="#{q.quoteOption}"><h:outputText value="#{q.quoteOption}"/></p:column>
                 <p:column headerText="Price" sortBy="#{q.price}" width="100" style="text-align: right;">
                     <h:outputText value="#{q.price}">
@@ -143,6 +217,30 @@
             </p:dataTable>
         </h:form>
     </div>
+    <!-- Full-Size Photograph Viewer Dialog -->
+    <p:dialog header="Quote Photograph"
+              widgetVar="photoViewerDialog"
+              modal="true"
+              resizable="false"
+              draggable="true"
+              dismissableMask="true"
+              closeOnEscape="true"
+              width="85vw">
+        <p:ajax event="close" listener="#{quoteController.setSelectedPhoto(null)}" update=":photoViewerForm" />
+        <h:form id="photoViewerForm">
+            <h:panelGroup rendered="#{not empty quoteController.selectedPhoto}">
+                <div style="text-align: center;">
+                    <div style="margin-bottom: 8px; font-weight: bold; color: #333;">
+                        #{quoteController.selectedPhoto.originalFilename}
+                    </div>
+                    <img src="#{request.contextPath}/quote-photo/full/#{quoteController.selectedPhoto.storageFilename}"
+                         alt="#{quoteController.selectedPhoto.originalFilename}"
+                         style="max-width: 100%; max-height: 75vh; object-fit: contain; border: 1px solid #ddd;" />
+                </div>
+            </h:panelGroup>
+        </h:form>
+    </p:dialog>
+
     <!-- Bottom Footer Bar -->
     <h:form id="logoutForm">
         <div class="page-footer">

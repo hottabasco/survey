@@ -118,6 +118,34 @@ quote:
         ON UPDATE NO ACTION
         ON DELETE NO ACTION
 
+quote_photograph:
+    quote_photograph_id serial NOT NULL,
+    quote_id integer NOT NULL,
+    organisation_id integer,
+    original_filename character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    storage_filename character varying(100) COLLATE pg_catalog."default" NOT NULL,
+    thumbnail_filename character varying(100) COLLATE pg_catalog."default" NOT NULL,
+    content_type character varying(50) COLLATE pg_catalog."default" NOT NULL,
+    file_size_bytes bigint NOT NULL,
+    caption character varying(255) COLLATE pg_catalog."default",
+    display_order integer NOT NULL DEFAULT 0,
+    uploaded_at timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT quote_photograph_pkey PRIMARY KEY (quote_photograph_id),
+    CONSTRAINT quote_photograph_storage_filename_key UNIQUE (storage_filename),
+    CONSTRAINT quote_photograph_thumbnail_filename_key UNIQUE (thumbnail_filename),
+    CONSTRAINT quote_photograph_quote_id_fkey FOREIGN KEY (quote_id)
+        REFERENCES public.quote (quote_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE CASCADE,
+    CONSTRAINT quote_photograph_organisation_id_fkey FOREIGN KEY (organisation_id)
+        REFERENCES public.organisation (organisation_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+
+CREATE INDEX idx_quote_photograph_quote_id
+    ON public.quote_photograph USING btree (quote_id);
+
 organisation:
     organisation_id serial NOT NULL,
     organisation_name character varying(30) COLLATE pg_catalog."default" NOT NULL,

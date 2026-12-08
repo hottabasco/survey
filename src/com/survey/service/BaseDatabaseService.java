@@ -18,6 +18,7 @@ public abstract class BaseDatabaseService implements Serializable {
     private String dbUrl;
     private String dbUser;
     private String dbPassword;
+    private String photoStorageDir;
 
     static {
         try {
@@ -38,6 +39,7 @@ public abstract class BaseDatabaseService implements Serializable {
             this.dbUrl = props.getProperty("db.url");
             this.dbUser = props.getProperty("db.user");
             this.dbPassword = props.getProperty("db.password");
+            this.photoStorageDir = props.getProperty("quote.photos.dir", "/var/app-data/quote-photos");
         } catch (IOException e) {
             throw new IllegalStateException("Failed to load survey.properties", e);
         }
@@ -49,6 +51,10 @@ public abstract class BaseDatabaseService implements Serializable {
 
     protected String trimOrNull(String s) {
         return (s == null || s.trim().isEmpty()) ? null : s.trim();
+    }
+
+    protected String getPhotoStorageDir() {
+        return photoStorageDir;
     }
 }
 

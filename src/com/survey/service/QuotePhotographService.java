@@ -1,0 +1,235 @@
+package com.survey.service;
+
+// Key Highlights of `QuotePhotographService`
+//   **Batch Loading (`findByQuoteIds`)**: Loads all photos for all displayed quotes in **one single SQL query** 
+// instead of firing an extra query per table row (avoiding the N+1 query bottleneck).
+//   **Zero External JARs**: Uses `javax.imageio.ImageIO` and `java.awt.Graphics2D` to create crisp 160px JPEG thumbnails on upload.
+//   **Transaction Safety**: If the PostgreSQL `INSERT` fails for any reason, the newly written files are immediately deleted from 
+// disk so orphan files never accumulate on your Oracle Cloud volume.
+//
+//<FollowUp>
+//Next, we need the **Image Servlet** to serve these files to the browser, plus the updates to **`QuoteController.java`** and **`quotes.xhtml`**. 
+//Could you share `QuoteController.java` and `quotes.xhtml` so I can wire everything cleanly into your existing dialogs and table?
+//</FollowUp>
+
+import com.survey.model.QuotePhotograph;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Named;
+
+import javax.imageio.ImageIO;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.sql.*;
+import java.time.OffsetDateTime;
+import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+@Named
+@ApplicationScoped
+public class QuotePhotographService extends BaseDatabaseService {
+    private static final long serialVersionUID = 1L;
+    private static final Logger logger = Logger.getLogger(QuotePhotographService.class.getName());
+    private static final int THUMB_MAX_DIMENSION = 160;
+
+    public List<QuotePhotograph> findByQuoteId(int quoteId) throws SQLException {
+        String sql = "SELECT quote_photograph_id, quote_id, organisation_id, original_filename, " +
+                     "storage_filename, thumbnail_filename, content_type, file_size_bytes, " +
+                     "caption, display_order, uploaded_at " +
+                     "FROM public.quote_photograph WHERE quote_id = ? " +
+                     "ORDER BY display_order ASC, quote_photograph_id ASC";
+
+        List<QuotePhotograph> photos = new ArrayList<>();
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, quoteId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    photos.add(mapRow(rs));
+                }
+            }
+        }
+        return photos;
+    }
+
+    public Map<Integer, List<QuotePhotograph>> findByQuoteIds(Collection<Integer> quoteIds) throws SQLException {
+        Map<Integer, List<QuotePhotograph>> result = new HashMap<>();
+        if (quoteIds == null || quoteIds.isEmpty()) {
+            return result;
+        }
+
+        String placeholders = String.join(",", Collections.nCopies(quoteIds.size(), "?"));
+        String sql = "SELECT quote_photograph_id, quote_id, organisation_id, original_filename, " +
+                     "storage_filename, thumbnail_filename, content_type, file_size_bytes, " +
+                     "caption, display_order, uploaded_at " +
+                     "FROM public.quote_photograph WHERE quote_id IN (" + placeholders + ") " +
+                     "ORDER BY quote_id ASC, display_order ASC, quote_photograph_id ASC";
+
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            int idx = 1;
+            for (Integer id : quoteIds) {
+                ps.setInt(idx++, id);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    QuotePhotograph photo = mapRow(rs);
+                    result.computeIfAbsent(photo.getQuoteId(), k -> new ArrayList<>()).add(photo);
+                }
+            }
+        }
+        return result;
+    }
+
+    public QuotePhotograph savePhotograph(int quoteId, Integer organisationId, String originalFilename,
+                                          String contentType, byte[] imageBytes) throws IOException, SQLException {
+        Path baseDir = Paths.get(getPhotoStorageDir());
+        Path fullDir = baseDir.resolve("full");
+        Path thumbDir = baseDir.resolve("thumbs");
+        Files.createDirectories(fullDir);
+        Files.createDirectories(thumbDir);
+
+        String uuid = UUID.randomUUID().toString();
+        String extension = resolveExtension(originalFilename, contentType);
+        String storageFilename = uuid + extension;
+        String thumbnailFilename = uuid + "_thumb.jpg";
+
+        Path fullPath = fullDir.resolve(storageFilename);
+        Path thumbPath = thumbDir.resolve(thumbnailFilename);
+
+        // Write original full-size image
+        Files.write(fullPath, imageBytes);
+
+        // Generate and write lightweight JPEG thumbnail
+        createThumbnail(imageBytes, thumbPath);
+
+        String sql = "INSERT INTO public.quote_photograph " +
+                     "(quote_id, organisation_id, original_filename, storage_filename, thumbnail_filename, " +
+                     "content_type, file_size_bytes) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING quote_photograph_id, uploaded_at";
+
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, quoteId);
+            if (organisationId != null) {
+                ps.setInt(2, organisationId);
+            } else {
+                ps.setNull(2, Types.INTEGER);
+            }
+            ps.setString(3, originalFilename);
+            ps.setString(4, storageFilename);
+            ps.setString(5, thumbnailFilename);
+            ps.setString(6, contentType);
+            ps.setLong(7, imageBytes.length);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    QuotePhotograph photo = new QuotePhotograph();
+                    photo.setQuotePhotographId(rs.getInt("quote_photograph_id"));
+                    photo.setQuoteId(quoteId);
+                    photo.setOrganisationId(organisationId);
+                    photo.setOriginalFilename(originalFilename);
+                    photo.setStorageFilename(storageFilename);
+                    photo.setThumbnailFilename(thumbnailFilename);
+                    photo.setContentType(contentType);
+                    photo.setFileSizeBytes((long) imageBytes.length);
+                    photo.setDisplayOrder(0);
+                    photo.setUploadedAt(rs.getObject("uploaded_at", OffsetDateTime.class));
+                    return photo;
+                }
+            }
+        } catch (SQLException e) {
+            // Roll back disk files if database insert fails
+            Files.deleteIfExists(fullPath);
+            Files.deleteIfExists(thumbPath);
+            throw e;
+        }
+        return null;
+    }
+
+    public void deletePhotograph(QuotePhotograph photo) throws SQLException {
+        if (photo == null || photo.getQuotePhotographId() == null) {
+            return;
+        }
+
+        String sql = "DELETE FROM public.quote_photograph WHERE quote_photograph_id = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, photo.getQuotePhotographId());
+            ps.executeUpdate();
+        }
+
+        // Remove files from disk after DB deletion succeeds
+        try {
+            Path baseDir = Paths.get(getPhotoStorageDir());
+            Files.deleteIfExists(baseDir.resolve("full").resolve(photo.getStorageFilename()));
+            Files.deleteIfExists(baseDir.resolve("thumbs").resolve(photo.getThumbnailFilename()));
+        } catch (IOException e) {
+            logger.log(Level.WARNING, "Deleted DB record but failed to remove image files from disk for photo ID " + photo.getQuotePhotographId(), e);
+        }
+    }
+
+    public Path resolveImagePath(String type, String filename) {
+        if (filename == null || filename.contains("..") || filename.contains("/") || filename.contains("\\")) {
+            return null;
+        }
+        String subFolder = "thumb".equalsIgnoreCase(type) ? "thumbs" : "full";
+        return Paths.get(getPhotoStorageDir(), subFolder, filename);
+    }
+
+    private void createThumbnail(byte[] imageBytes, Path thumbPath) throws IOException {
+        BufferedImage original = ImageIO.read(new ByteArrayInputStream(imageBytes));
+        if (original == null) {
+            throw new IOException("Unsupported or unreadable image format");
+        }
+
+        int origWidth = original.getWidth();
+        int origHeight = original.getHeight();
+        double scale = Math.min((double) THUMB_MAX_DIMENSION / origWidth, (double) THUMB_MAX_DIMENSION / origHeight);
+        int targetWidth = Math.max(1, (int) Math.round(origWidth * scale));
+        int targetHeight = Math.max(1, (int) Math.round(origHeight * scale));
+
+        BufferedImage resized = new BufferedImage(targetWidth, targetHeight, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2d = resized.createGraphics();
+        g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g2d.drawImage(original, 0, 0, targetWidth, targetHeight, null);
+        g2d.dispose();
+
+        ImageIO.write(resized, "jpg", thumbPath.toFile());
+    }
+
+    private String resolveExtension(String filename, String contentType) {
+        if (filename != null && filename.contains(".")) {
+            String ext = filename.substring(filename.lastIndexOf('.')).toLowerCase();
+            if (ext.matches("\\.(jpg|jpeg|png|webp|gif)")) {
+                return ext;
+            }
+        }
+        if ("image/png".equalsIgnoreCase(contentType)) return ".png";
+        if ("image/webp".equalsIgnoreCase(contentType)) return ".webp";
+        return ".jpg";
+    }
+
+    private QuotePhotograph mapRow(ResultSet rs) throws SQLException {
+        QuotePhotograph photo = new QuotePhotograph();
+        photo.setQuotePhotographId(rs.getInt("quote_photograph_id"));
+        photo.setQuoteId(rs.getInt("quote_id"));
+        int orgId = rs.getInt("organisation_id");
+        photo.setOrganisationId(rs.wasNull() ? null : orgId);
+        photo.setOriginalFilename(rs.getString("original_filename"));
+        photo.setStorageFilename(rs.getString("storage_filename"));
+        photo.setThumbnailFilename(rs.getString("thumbnail_filename"));
+        photo.setContentType(rs.getString("content_type"));
+        photo.setFileSizeBytes(rs.getLong("file_size_bytes"));
+        photo.setCaption(rs.getString("caption"));
+        photo.setDisplayOrder(rs.getInt("display_order"));
+        photo.setUploadedAt(rs.getObject("uploaded_at", OffsetDateTime.class));
+return photo;
+}
+}

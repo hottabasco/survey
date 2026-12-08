@@ -6,6 +6,10 @@ import com.survey.model.Quote;
 import com.survey.service.QuoteService;
 import com.survey.service.ContractorService;
 import com.survey.service.DataSetService;
+import com.survey.model.QuotePhotograph;
+import com.survey.service.QuotePhotographService;
+import org.primefaces.event.FileUploadEvent;
+import org.primefaces.model.file.UploadedFile;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -21,6 +25,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.Collections;
 
 @Named("quoteController")
 @ViewScoped
@@ -39,11 +45,15 @@ public class QuoteController implements Serializable {
     @Inject
     private LoginController loginController;
 
+    @Inject
+    private QuotePhotographService photographService;
+
     private List<Quote> quotes;
     private List<Quote> filteredQuotes;
     private Quote selectedQuote;
     private List<Contractor> contractors;
     private List<DataSet> dataSets;
+    private QuotePhotograph selectedPhoto;
 
     @PostConstruct
     public void init() {
@@ -63,6 +73,23 @@ public class QuoteController implements Serializable {
     public void loadQuotes() {
         this.quotes = quoteService.findAllQuotes(getCurrentOrganisationId());
         this.filteredQuotes = null;
+
+        if (this.quotes != null && !this.quotes.isEmpty()) {
+            try {
+                List<Integer> quoteIds = this.quotes.stream()
+                    .map(Quote::getQuoteId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+
+                Map<Integer, List<QuotePhotograph>> photosByQuote = photographService.findByQuoteIds(quoteIds);
+                for (Quote q : this.quotes) {
+                    q.setPhotographs(photosByQuote.getOrDefault(q.getQuoteId(), new ArrayList<>()));
+                }
+            } catch (Exception e) {
+                FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, "Warning", "Could not load quote photographs."));
+            }
+        }
     }
 
     public void prepareNewQuote() {
@@ -88,8 +115,15 @@ public class QuoteController implements Serializable {
         try {
             selectedQuote.setOrganisationId(orgId);
             quoteService.saveQuote(selectedQuote);
+            Integer savedId = selectedQuote.getQuoteId();
             loadQuotes();
-            prepareNewQuote();
+            // Keep the saved quote selected in the form so photographs can be uploaded immediately
+            if (savedId != null && this.quotes != null) {
+                this.quotes.stream()
+                    .filter(q -> savedId.equals(q.getQuoteId()))
+                    .findFirst()
+                    .ifPresent(q -> this.selectedQuote = q);
+            }
             FacesContext.getCurrentInstance().addMessage(null,
                 new FacesMessage(FacesMessage.SEVERITY_INFO, "Saved", "Quote saved successfully."));
         } catch (Exception e) {
@@ -109,6 +143,11 @@ public class QuoteController implements Serializable {
             return;
         }
         try {
+            if (selectedQuote.getPhotographs() != null) {
+                for (QuotePhotograph photo : selectedQuote.getPhotographs()) {
+                    photographService.deletePhotograph(photo);
+                }
+            }
             quoteService.deleteQuote(selectedQuote.getQuoteId(), orgId);
             loadQuotes();
             prepareNewQuote();
@@ -219,5 +258,73 @@ public class QuoteController implements Serializable {
     public List<DataSet> getDataSets() {
         return dataSets;
     }
-}
 
+    public void handlePhotoUpload(FileUploadEvent event) {
+        if (!loginController.isCanEdit()) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to upload photographs."));
+            return;
+        }
+        if (selectedQuote == null || selectedQuote.getQuoteId() == null) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_WARN, "Save Quote First", "Please save the quote before uploading photographs."));
+            return;
+        }
+
+        UploadedFile file = event.getFile();
+        if (file == null || file.getContent() == null) {
+            return;
+        }
+
+        try {
+            QuotePhotograph saved = photographService.savePhotograph(
+                selectedQuote.getQuoteId(),
+                getCurrentOrganisationId(),
+                file.getFileName(),
+                file.getContentType(),
+                file.getContent()
+            );
+            if (saved != null) {
+                if (selectedQuote.getPhotographs() == null) {
+                    selectedQuote.setPhotographs(new ArrayList<>());
+                }
+                selectedQuote.getPhotographs().add(saved);
+                FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_INFO, "Uploaded", file.getFileName() + " added."));
+            }
+        } catch (Exception e) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Upload Failed", e.getMessage()));
+        }
+    }
+
+    public void deletePhotograph(QuotePhotograph photo) {
+        if (!loginController.isCanEdit()) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to remove photographs."));
+            return;
+        }
+        if (photo == null) {
+            return;
+        }
+        try {
+            photographService.deletePhotograph(photo);
+            if (selectedQuote != null && selectedQuote.getPhotographs() != null) {
+                selectedQuote.getPhotographs().remove(photo);
+            }
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_INFO, "Removed", "Photograph removed."));
+        } catch (Exception e) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Delete Failed", e.getMessage()));
+        }
+    }
+
+    public QuotePhotograph getSelectedPhoto() {
+        return selectedPhoto;
+    }
+
+    public void setSelectedPhoto(QuotePhotograph selectedPhoto) {
+        this.selectedPhoto = selectedPhoto;
+    }
+}

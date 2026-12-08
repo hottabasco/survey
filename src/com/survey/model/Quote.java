@@ -3,6 +3,8 @@ package com.survey.model;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.ArrayList;
 
 public class Quote implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -22,7 +24,7 @@ public class Quote implements Serializable {
     private BigDecimal price;
     private Integer organisationId;
     private String organisationName; // Optional: useful if joining with organisation table
-
+    private List<QuotePhotograph> photographs = new ArrayList<>();
 
     public Integer getQuoteId() {
         return quoteId;
@@ -142,6 +144,14 @@ public class Quote implements Serializable {
     
     public void setOrganisationName(String organisationName) {
         this.organisationName = organisationName;
+    }
+
+    public List<QuotePhotograph> getPhotographs() {
+        return photographs;
+    }
+    
+    public void setPhotographs(List<QuotePhotograph> photographs) {
+        this.photographs = photographs;
     }
 }
 

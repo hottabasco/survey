@@ -78,7 +78,6 @@ public class QuoteService extends BaseDatabaseService {
             String resolvedDataSetName = (q.getDataSetId() != null)
                 ? resolveDataSetName(conn, q.getDataSetId(), q.getOrganisationId())
                 : null;
-
             if (q.getQuoteId() == null) {
                 String sql = """
                     INSERT INTO public.quote (
@@ -86,10 +85,15 @@ public class QuoteService extends BaseDatabaseService {
                         quote_option, quote_body, data_set_id, data_set_name,
                         tranche, quote_active, quote_accepted, price, organisation_id
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    RETURNING quote_id
                     """;
                 try (PreparedStatement ps = conn.prepareStatement(sql)) {
                     setQuoteParams(ps, q, resolvedContractorName, resolvedDataSetName);
-                    ps.executeUpdate();
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            q.setQuoteId(rs.getInt("quote_id"));
+                        }
+                    }
                 }
             } else {
                 String sql = """
