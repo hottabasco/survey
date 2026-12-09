@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <!-- Bottom Section: Full-Width Quote List -->
+    <h:form id="quotesTableForm">
+        <div style="margin-bottom: 10px; display: flex; justify-content: flex-end;">
+            <p:commandButton value="Copy for LibreOffice Writer"
+                             type="button"
+                             icon="pi pi-copy"
+                             styleClass="ui-button-help"
+                             onclick="copyQuotesToClipboard()" />
+        </div>
+
+        <h:inputHidden id="clipboardHtml" value="#{quoteController.quotesClipboardHtml}" />
+
+        <p:dataTable id="quotesTable" value="#{quoteController.quotes}" var="q"
+                     filteredValue="#{quoteController.filteredQuotes}"
+                     widgetVar="quotesTableWidget"
+                     paginator="true" rows="10"
+                     selectionMode="single" selection="#{quoteController.selectedQuote}" rowKey="#{q.quoteId}">
+            <p:ajax event="rowSelect" process="@this" update=":quoteForm" resetValues="true" />
+            <p:ajax event="filter" update=":quotesTableForm:clipboardHtml" />
+
+            <p:column headerText="ID" sortBy="#{q.quoteId}" width="55"><h:outputText value="#{q.quoteId}"/></p:column>
+            <p:column headerText="Date" sortBy="#{q.quoteDate}" width="105">
+                <h:outputText value="#{q.quoteDate}">
+                    <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="Contractor" sortBy="#{q.contractorName}"><h:outputText value="#{q.contractorName}"/></p:column>
+            <p:column headerText="Title" sortBy="#{q.quoteTitle}"
+                      filterBy="#{q.quoteTitle}" filterMatchMode="contains" filterPlaceholder="Filter title...">
+                <h:outputText value="#{q.quoteTitle}"/>
+            </p:column>
+            <p:column headerText="Photos" width="160">
+                <div style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center;">
+                    <ui:repeat value="#{q.photographs}" var="p">
+                        <p:commandLink process="@this"
+                                       update=":photoViewerForm"
+                                       onclick="event.stopPropagation();"
+                                       oncomplete="PF('photoViewerDialog').show()">
+                            <f:setPropertyActionListener target="#{quoteController.selectedPhoto}" value="#{p}" />
+                            <img src="#{request.contextPath}/quote-photo/thumb/#{p.thumbnailFilename}?v=#{quoteController.getPhotoVersion('thumb', p.thumbnailFilename)}"
+                                 alt="#{p.originalFilename}"
+                                 title="#{p.originalFilename}"
+                                 style="width: 42px; height: 42px; object-fit: cover; border-radius: 3px; border: 1px solid #ccc;" />
+                        </p:commandLink>
+                    </ui:repeat>
+                </div>
+            </p:column>
+            <p:column headerText="Option" sortBy="#{q.quoteOption}"><h:outputText value="#{q.quoteOption}"/></p:column>
+            <p:column headerText="Price" sortBy="#{q.price}" width="100" style="text-align: right;">
+                <h:outputText value="#{q.price}">
+                    <f:convertNumber type="currency" currencySymbol="£" />
+                </h:outputText>
+            </p:column>
+            <p:column headerText="Data Set" sortBy="#{q.dataSetName}"><h:outputText value="#{q.dataSetName}"/></p:column>
+            <p:column headerText="Tranche" sortBy="#{q.tranche}" width="90"><h:outputText value="#{q.tranche}"/></p:column>
+            <p:column headerText="Active" sortBy="#{q.quoteActive}" width="75">
+                <h:outputText value="#{q.quoteActive ? 'Yes' : 'No'}" />
+            </p:column>
+            <p:column headerText="Accepted" sortBy="#{q.quoteAccepted}" width="85">
+                <h:outputText value="#{q.quoteAccepted ? 'YES' : 'No'}"
+                              style="font-weight: bold; color: #{q.quoteAccepted ? 'green' : '#6c757d'};" />
+            </p:column>
+        </p:dataTable>
+    </h:form>
+
+</ui:composition>
+

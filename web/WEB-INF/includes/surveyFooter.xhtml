@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <!-- Bottom Footer Bar with User Session Controls -->
+    <h:form id="logoutForm">
+        <div class="page-footer">
+            <span>
+                Logged in as: <strong>#{loginController.currentUser.firstName} #{loginController.currentUser.lastName}</strong>
+                <span style="color: #6c757d; font-size: 0.9em;">(#{loginController.currentUser.role})</span>
+                <h:panelGroup rendered="#{not empty loginController.currentUser.organisationName}">
+                    <span style="color: #495057; font-size: 0.9em; margin-left: 6px;">
+                        | Organisation: <strong>#{loginController.currentUser.organisationName}</strong>
+                    </span>
+                </h:panelGroup>
+            </span>
+
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <p:button value="Manage Organisations" 
+                          outcome="organisations" 
+                          icon="pi pi-building" 
+                          styleClass="ui-button-outlined"
+                          rendered="#{loginController.admin}" />
+
+                <p:button value="Manage Quotes" 
+                          outcome="quotes" 
+                          icon="pi pi-file-edit" 
+                          styleClass="ui-button-outlined"
+                          rendered="#{loginController.canEdit}" />
+
+                <p:button value="Manage Contractors" 
+                          outcome="contractors" 
+                          icon="pi pi-briefcase" 
+                          styleClass="ui-button-outlined"
+                          rendered="#{loginController.canEdit}" />
+
+                <p:button value="Import CSV" 
+                          outcome="import" 
+                          icon="pi pi-upload" 
+                          styleClass="ui-button-outlined"
+                          rendered="#{loginController.canEdit}" />
+
+                <p:commandButton value="Copy Table" 
+                                 action="#{surveyController.copyTableToClipboard()}" 
+                                 update=":growlMessages"
+                                 oncomplete="handleClipboardCopy(xhr, status, args);"
+                                 icon="pi pi-copy" 
+                                 styleClass="ui-button-outlined" 
+                                 process="@this" />
+
+                <p:button value="Manage Users" 
+                          outcome="users" 
+                          icon="pi pi-users" 
+                          styleClass="ui-button-outlined"
+                          rendered="#{loginController.admin}" />
+
+                <p:button value="Manage Data Sets" 
+                          outcome="datasets" 
+                          icon="pi pi-database" 
+                          styleClass="ui-button-outlined"
+                          rendered="#{loginController.canEdit}" />
+
+                <p:commandButton value="Logout" 
+                                 action="#{loginController.logout()}" 
+                                 icon="pi pi-sign-out" 
+                                 styleClass="ui-button-secondary ui-button-outlined" 
+                                 process="@this" />
+            </div>
+        </div>
+    </h:form>
+
+</ui:composition>
+

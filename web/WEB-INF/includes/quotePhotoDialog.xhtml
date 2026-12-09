@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <!-- Full-Size Photograph Viewer Dialog -->
+    <p:dialog header="Quote Photograph (Drag bottom-right corner to resize)"
+              widgetVar="photoViewerDialog"
+              modal="true"
+              resizable="true"
+              draggable="true"
+              dismissableMask="true"
+              closeOnEscape="true"
+              width="auto"
+              style="max-width: 95vw; max-height: 95vh;">
+        <p:ajax event="close" listener="#{quoteController.setSelectedPhoto(null)}" update=":photoViewerForm" />
+        <h:form id="photoViewerForm">
+            <h:panelGroup rendered="#{not empty quoteController.selectedPhoto}">
+                <div style="text-align: center;">
+                    <div style="margin-bottom: 8px; font-weight: bold; color: #333;">
+                        #{quoteController.selectedPhoto.originalFilename}
+                    </div>
+
+                    <!-- Resizable image frame -->
+                    <div style="display: inline-block;
+                                resize: both;
+                                overflow: hidden;
+                                width: 70vw;
+                                height: 70vh;
+                                min-width: 220px;
+                                min-height: 180px;
+                                max-width: 90vw;
+                                max-height: 82vh;
+                                border: 1px solid #ccc;
+                                background: #f8f9fa;
+                                padding: 4px;
+                                box-sizing: border-box;">
+                        <img src="#{request.contextPath}/quote-photo/full/#{quoteController.selectedPhoto.storageFilename}?v=#{quoteController.getPhotoVersion('full', quoteController.selectedPhoto.storageFilename)}"
+                             alt="#{quoteController.selectedPhoto.originalFilename}"
+                             style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;" />
+                    </div>
+                </div>
+            </h:panelGroup>
+        </h:form>
+    </p:dialog>
+
+</ui:composition>
+

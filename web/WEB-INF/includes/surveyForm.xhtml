@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <!-- Left Sidebar: Input and Edit Form Area -->
+    <h:form id="surveyForm" styleClass="left-panel" rendered="#{loginController.canEdit}">
+        <p:panel header="Create / Update Survey Report Entry">
+            <p:panelGrid columns="2" layout="flex" styleClass="ui-fluid"
+                         columnClasses="col-12 md:col-4, col-12 md:col-8">
+                <p:outputLabel for="dataSetId" value="Data Set:"/>
+                <p:selectOneMenu id="dataSetId" value="#{surveyController.selectedReport.dataSetId}"
+                                 converter="jakarta.faces.Integer" required="true">
+                    <f:selectItem itemLabel="-- Select Data Set --" itemValue="#{null}" noSelectionOption="true" />
+                    <f:selectItems value="#{surveyController.dataSets}" var="ds"
+                                   itemLabel="#{ds.dataSetName} (ID: #{ds.dataSetId})"
+                                   itemValue="#{ds.dataSetId}" />
+                </p:selectOneMenu>
+
+                <p:outputLabel for="surveyRef" value="Item ID:"/>
+                <p:inputText id="surveyRef" value="#{surveyController.selectedReport.surveyRef}" maxlength="20" required="true"/>
+
+                <p:outputLabel for="type" value="Type:"/>
+                <p:inputText id="type" value="#{surveyController.selectedReport.type}"/>
+
+                <p:outputLabel for="elemType" value="Element Type:"/>
+                <p:inputText id="elemType" value="#{surveyController.selectedReport.elementType}" required="true"/>
+
+                <p:outputLabel for="location" value="Location:"/>
+                <p:inputText id="location" value="#{surveyController.selectedReport.location}" required="true"/>
+
+                <p:outputLabel for="description" value="Description:"/>
+                <p:inputTextarea id="description" value="#{surveyController.selectedReport.description}" required="true" rows="2"/>
+
+                <p:outputLabel for="maint" value="Maintenance Required:"/>
+                <p:inputText id="maint" value="#{surveyController.selectedReport.maintenanceRequired}" required="true"/>
+
+                <p:outputLabel for="tranche" value="Tranche:"/>
+                <p:inputText id="tranche" value="#{surveyController.selectedReport.tranche}"/>
+
+                <p:outputLabel for="priority" value="High Priority:"/>
+                <p:selectBooleanCheckbox id="priority" value="#{surveyController.selectedReport.priority}"/>
+
+                <p:outputLabel for="notes" value="Notes:"/>
+                <p:inputTextarea id="notes" value="#{surveyController.selectedReport.notes}" rows="2"/>
+            </p:panelGrid>
+
+            <div class="action-container" style="margin-top: 15px;">
+                <p:commandButton value="Save / Upsert Record" action="#{surveyController.saveReport()}" 
+                                 update="surveyForm :tableForm:reportsTable :growlMessages" icon="pi pi-check" style="width: auto; margin-right:10px;"/>
+                <p:commandButton value="Clear Form" action="#{surveyController.prepareNewReport()}" 
+                                 update="surveyForm" icon="pi pi-refresh" styleClass="ui-button-secondary" style="width: auto;" process="@this"/>
+            </div>
+        </p:panel>
+    </h:form>
+
+</ui:composition>
+

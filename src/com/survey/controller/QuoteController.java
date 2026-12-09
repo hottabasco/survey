@@ -327,4 +327,20 @@ public class QuoteController implements Serializable {
     public void setSelectedPhoto(QuotePhotograph selectedPhoto) {
         this.selectedPhoto = selectedPhoto;
     }
+
+    public long getPhotoVersion(String type, String filename) {
+        if (filename == null || filename.isBlank()) {
+            return 0L;
+        }
+        try {
+            java.nio.file.Path path = photographService.resolveImagePath(type, filename);
+            if (path != null && java.nio.file.Files.exists(path)) {
+                return java.nio.file.Files.getLastModifiedTime(path).toMillis();
+            }
+        } catch (Exception ignored) {
+
+    	}
+    	return 0L;
+    }
+
 }

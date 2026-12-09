@@ -49,6 +49,18 @@ public class QuotePhotoServlet extends HttpServlet {
             return;
         }
 
+        // Truncate milliseconds to whole seconds to match HTTP-date header precision
+        long lastModified = (Files.getLastModifiedTime(imagePath).toMillis() / 1000L) * 1000L;
+        long ifModifiedSince = req.getDateHeader("If-Modified-Since");
+
+        resp.setHeader("Cache-Control", "private, no-cache");
+        resp.setDateHeader("Last-Modified", lastModified);
+
+        if (ifModifiedSince != -1 && lastModified <= ifModifiedSince) {
+            resp.setStatus(HttpServletResponse.SC_NOT_MODIFIED);
+            return;
+        }
+
         String contentType = Files.probeContentType(imagePath);
         if (contentType == null) {
             contentType = "image/jpeg";
@@ -56,8 +68,6 @@ public class QuotePhotoServlet extends HttpServlet {
 
         resp.setContentType(contentType);
         resp.setContentLengthLong(Files.size(imagePath));
-        // Cache immutable UUID filenames in browser for 7 days to save Oracle Cloud bandwidth
-        resp.setHeader("Cache-Control", "private, max-age=604800");
 
         Files.copy(imagePath, resp.getOutputStream());
     }
