@@ -175,12 +175,77 @@ public class QuotePhotographService extends BaseDatabaseService {
         }
     }
 
+    public void updateCaption(int quotePhotographId, Integer organisationId, String caption) throws SQLException {
+        String trimmed = (caption != null && !caption.isBlank()) ? caption.trim() : null;
+        String sql = "UPDATE public.quote_photograph SET caption = ? " +
+                     "WHERE quote_photograph_id = ? AND organisation_id = ?";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            if (trimmed != null) {
+                ps.setString(1, trimmed);
+            } else {
+                ps.setNull(1, Types.VARCHAR);
+            }
+            ps.setInt(2, quotePhotographId);
+            if (organisationId != null) {
+                ps.setInt(3, organisationId);
+            } else {
+                ps.setNull(3, Types.INTEGER);
+            }
+            ps.executeUpdate();
+        }
+    }
+
     public Path resolveImagePath(String type, String filename) {
         if (filename == null || filename.contains("..") || filename.contains("/") || filename.contains("\\")) {
             return null;
         }
         String subFolder = "thumb".equalsIgnoreCase(type) ? "thumbs" : "full";
         return Paths.get(getPhotoStorageDir(), subFolder, filename);
+    }
+
+    public String buildClipboardDataUri(QuotePhotograph photo) {
+        if (photo == null || photo.getStorageFilename() == null) {
+            return null;
+        }
+        Path imagePath = resolveImagePath("full", photo.getStorageFilename());
+        if (imagePath == null || !Files.exists(imagePath)) {
+            return null;
+        }
+        try {
+            BufferedImage original = ImageIO.read(imagePath.toFile());
+            if (original == null) {
+                byte[] raw = Files.readAllBytes(imagePath);
+                String mime = (photo.getContentType() != null) ? photo.getContentType() : "image/jpeg";
+                return "data:" + mime + ";base64," + Base64.getEncoder().encodeToString(raw);
+            }
+
+            int maxWidth = 650;
+            BufferedImage output = original;
+            if (original.getWidth() > maxWidth) {
+                int newHeight = (int) Math.round((double) original.getHeight() * maxWidth / original.getWidth());
+                BufferedImage scaled = new BufferedImage(maxWidth, newHeight, BufferedImage.TYPE_INT_RGB);
+                Graphics2D g2d = scaled.createGraphics();
+                g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                g2d.drawImage(original, 0, 0, maxWidth, newHeight, null);
+                g2d.dispose();
+                output = scaled;
+            } else if (original.getType() != BufferedImage.TYPE_INT_RGB) {
+                BufferedImage rgb = new BufferedImage(original.getWidth(), original.getHeight(), BufferedImage.TYPE_INT_RGB);
+                Graphics2D g2d = rgb.createGraphics();
+                g2d.drawImage(original, 0, 0, null);
+                g2d.dispose();
+                output = rgb;
+            }
+
+            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+            ImageIO.write(output, "jpg", baos);
+            String base64 = Base64.getEncoder().encodeToString(baos.toByteArray());
+            return "data:image/jpeg;base64," + base64;
+        } catch (IOException e) {
+            logger.log(Level.WARNING, "Failed to encode photo for clipboard: " + photo.getStorageFilename(), e);
+            return null;
+        }
     }
 
     private void createThumbnail(byte[] imageBytes, Path thumbPath) throws IOException {

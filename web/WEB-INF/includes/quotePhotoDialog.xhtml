@@ -18,8 +18,20 @@
         <h:form id="photoViewerForm">
             <h:panelGroup rendered="#{not empty quoteController.selectedPhoto}">
                 <div style="text-align: center;">
-                    <div style="margin-bottom: 8px; font-weight: bold; color: #333;">
-                        #{quoteController.selectedPhoto.originalFilename}
+                    <div style="margin-bottom: 8px;">
+                        <h:panelGroup rendered="#{not empty quoteController.selectedPhoto.caption}">
+                            <div style="font-weight: bold; font-size: 1.05em; color: #222;">
+                                #{quoteController.selectedPhoto.caption}
+                            </div>
+                            <div style="font-size: 0.85em; color: #666;">
+                                #{quoteController.selectedPhoto.originalFilename}
+                            </div>
+                        </h:panelGroup>
+                        <h:panelGroup rendered="#{empty quoteController.selectedPhoto.caption}">
+                            <div style="font-weight: bold; color: #333;">
+                                #{quoteController.selectedPhoto.originalFilename}
+                            </div>
+                        </h:panelGroup>
                     </div>
 
                     <!-- Resizable image frame -->

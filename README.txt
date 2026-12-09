@@ -179,6 +179,7 @@ The Application implements the following functionality:
 10. Button on the quotes page that copies quote information to a copy/paste buffer, such that the copied quote information can be pasted into a LibreOffice writer document. 
 
 The folder structure for development purposes is:
+./.gitignore
 ./src
 ./src/survey.properties.example
 ./src/com
@@ -227,7 +228,18 @@ The folder structure for development purposes is:
 ./web/resources
 ./web/resources/css
 ./web/resources/css/style.css
+./web/resources/js
+./web/resources/js/clipboard.js
+./web/resources/js/quoteClipboard.js
 ./web/WEB-INF
+./web/WEB-INF/includes
+./web/WEB-INF/includes/quoteForm.xhtml
+./web/WEB-INF/includes/subPageFooter.xhtml
+./web/WEB-INF/includes/surveyForm.xhtml
+./web/WEB-INF/includes/surveyFooter.xhtml
+./web/WEB-INF/includes/surveyTable.xhtml
+./web/WEB-INF/includes/quoteTable.xhtml
+./web/WEB-INF/includes/quotePhotoDialog.xhtml
 ./web/WEB-INF/lib
 ./web/WEB-INF/lib/primefaces-16.0.3.jar
 ./web/WEB-INF/lib/postgresql-42.7.15.jar

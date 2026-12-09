@@ -115,6 +115,14 @@ public class QuoteController implements Serializable {
         try {
             selectedQuote.setOrganisationId(orgId);
             quoteService.saveQuote(selectedQuote);
+            if (selectedQuote.getPhotographs() != null) {
+                for (QuotePhotograph photo : selectedQuote.getPhotographs()) {
+                    if (photo.getQuotePhotographId() != null) {
+                        photographService.updateCaption(photo.getQuotePhotographId(), orgId, photo.getCaption());
+                    }
+                }
+            }
+
             Integer savedId = selectedQuote.getQuoteId();
             loadQuotes();
             // Keep the saved quote selected in the form so photographs can be uploaded immediately
@@ -211,6 +219,28 @@ public class QuoteController implements Serializable {
                 if (!details.isEmpty()) {
                     html.append("<p>").append(details).append("</p>\n");
                 }
+
+                if (q.getPhotographs() != null && !q.getPhotographs().isEmpty()) {
+                    for (QuotePhotograph photo : q.getPhotographs()) {
+                        String dataUri = photographService.buildClipboardDataUri(photo);
+                        if (dataUri != null) {
+                            String captionText = (photo.getCaption() != null && !photo.getCaption().isBlank())
+                                ? photo.getCaption().trim()
+                                : Objects.toString(photo.getOriginalFilename(), "");
+
+                            html.append("<p style=\"margin: 8px 0 14px 0;\">")
+                                .append("<img src=\"").append(dataUri).append("\" ")
+                                .append("alt=\"").append(escapeHtml(captionText)).append("\" ")
+                                .append("style=\"max-width: 100%; height: auto; display: block;\" />");
+
+                            if (!captionText.isEmpty()) {
+                                html.append("<br/><em>").append(escapeHtml(captionText)).append("</em>");
+                            }
+                            html.append("</p>\n");
+                        }
+                    }
+                }
+
             }
         }
         return html.toString();
@@ -317,6 +347,26 @@ public class QuoteController implements Serializable {
         } catch (Exception e) {
             FacesContext.getCurrentInstance().addMessage(null,
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, "Delete Failed", e.getMessage()));
+        }
+    }
+
+    public void savePhotoCaption(QuotePhotograph photo) {
+        if (!loginController.isCanEdit()) {
+            FacesContext.getCurrentInstance().addMessage(null,
+               new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to edit captions."));
+            return;
+        }
+        Integer orgId = getCurrentOrganisationId();
+        if (photo == null || photo.getQuotePhotographId() == null || orgId == null) {
+            return;
+        }
+        try {
+            photographService.updateCaption(photo.getQuotePhotographId(), orgId, photo.getCaption());
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_INFO, "Caption Saved", "Photograph caption updated."));
+        } catch (Exception e) {
+            FacesContext.getCurrentInstance().addMessage(null,
+               new FacesMessage(FacesMessage.SEVERITY_ERROR, "Caption Save Failed", e.getMessage()));
         }
     }
 

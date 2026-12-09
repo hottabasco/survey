@@ -46,7 +46,7 @@
                             <f:setPropertyActionListener target="#{quoteController.selectedPhoto}" value="#{p}" />
                             <img src="#{request.contextPath}/quote-photo/thumb/#{p.thumbnailFilename}?v=#{quoteController.getPhotoVersion('thumb', p.thumbnailFilename)}"
                                  alt="#{p.originalFilename}"
-                                 title="#{p.originalFilename}"
+                                 title="#{not empty p.caption ? p.caption.concat(' (').concat(p.originalFilename).concat(')') : p.originalFilename}"
                                  style="width: 42px; height: 42px; object-fit: cover; border-radius: 3px; border: 1px solid #ccc;" />
                         </p:commandLink>
                     </ui:repeat>
