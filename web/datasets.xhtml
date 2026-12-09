@@ -3,7 +3,8 @@
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
       xmlns:f="jakarta.faces.core"
-      xmlns:p="http://primefaces.org/ui">
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="jakarta.faces.facelets">
 
 <h:head>
     <title>Data Set Management</title>
@@ -82,19 +83,7 @@
         </h:form>
     </div>
 
-    <!-- Bottom Footer Bar -->
-    <h:form id="logoutForm">
-        <div class="page-footer">
-            <span>
-                Logged in as: <strong>#{loginController.currentUser.firstName} #{loginController.currentUser.lastName}</strong>
-                <span style="color: #6c757d; font-size: 0.9em;">(#{loginController.currentUser.role})</span>
-            </span>
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <p:button value="Back to Survey Reports" outcome="index" icon="pi pi-arrow-left" styleClass="ui-button-outlined" />
-                <p:commandButton value="Logout" action="#{loginController.logout()}" icon="pi pi-sign-out" styleClass="ui-button-secondary ui-button-outlined" process="@this" />
-            </div>
-        </div>
-    </h:form>
+    <ui:include src="/WEB-INF/includes/subPageFooter.xhtml" />
 </h:body>
 </html>
 
