@@ -81,7 +81,7 @@
                                   dragDropSupport="true"
                                   accept="image/*"
                                   label="Add Photos (or Drag &amp; Drop)"
-                                  update="quotePhotosPanel :quotesTableForm:quotesTable :quotesTableForm:clipboardHtml :growlMessages"
+                                  update="quotePhotosPanel :quotesTableForm:quotesTable :growlMessages"
                                   rendered="#{loginController.canEdit}">
                         <p:validateFile sizeLimit="15728640" allowTypes="/(\.|\/)(gif|jpe?g|png|webp)$/i" />
                     </p:fileUpload>
@@ -89,14 +89,12 @@
                     <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px;">
                         <ui:repeat value="#{quoteController.selectedQuote.photographs}" var="photo">
                             <div style="border: 1px solid #ccc; border-radius: 4px; padding: 8px; text-align: center; background: #fafafa; width: 180px;">
-                                <p:commandLink process="@this"
-                                               update=":photoViewerForm"
-                                               oncomplete="PF('photoViewerDialog').show()">
-                                    <f:setPropertyActionListener target="#{quoteController.selectedPhoto}" value="#{photo}" />
+                                <a href="javascript:void(0);"
+                                   onclick="openQuotePhoto([{name: 'photoId', value: '#{photo.quotePhotographId}'}]);">
                                     <img src="#{request.contextPath}/quote-photo/thumb/#{photo.thumbnailFilename}?v=#{quoteController.getPhotoVersion('thumb', photo.thumbnailFilename)}"
                                          alt="#{not empty photo.caption ? photo.caption : photo.originalFilename}"
-                                         style="width: 150px; height: 105px; object-fit: cover; border-radius: 3px; display: block; margin: 0 auto;" />
-                                </p:commandLink>
+                                         style="width: 150px; height: 105px; object-fit: cover; border-radius: 3px; display: block; margin: 0 auto; cursor: pointer;" />
+                                </a>
 
                                 <div style="font-size: 11px; color: #666; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
                                      title="#{photo.originalFilename}">
@@ -111,7 +109,7 @@
                                                  style="width: 100%; font-size: 12px; padding: 4px 6px;">
                                         <p:ajax event="blur"
                                                 listener="#{quoteController.savePhotoCaption(photo)}"
-                                                update=":quotesTableForm:quotesTable :quotesTableForm:clipboardHtml :growlMessages" />
+                                                update=":quotesTableForm:quotesTable :growlMessages" />
                                     </p:inputText>
                                 </div>
 
@@ -119,7 +117,7 @@
                                                  icon="pi pi-trash"
                                                  action="#{quoteController.deletePhotograph(photo)}"
                                                  process="@this"
-                                                 update=":quoteForm:quotePhotosPanel :quotesTableForm:quotesTable :quotesTableForm:clipboardHtml :growlMessages"
+                                                 update=":quoteForm:quotePhotosPanel :quotesTableForm:quotesTable :growlMessages"
                                                  rendered="#{loginController.canEdit}"
                                                  onclick="return confirm('Remove this photograph?');" />
                             </div>
@@ -130,16 +128,16 @@
 
             <div class="action-container" style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px;">
                 <p:commandButton value="Save Quote" action="#{quoteController.saveQuote()}" 
-                                 update="quoteForm :quotesTableForm:quotesTable :quotesTableForm:clipboardHtml :growlMessages" 
+                                 update="quoteForm :quotesTableForm:quotesTable :growlMessages" 
                                  oncomplete="if (!args.validationFailed) { PF('quotesTableWidget').clearFilters(); }"
                                  icon="pi pi-check" style="width: auto;"/>
                 <p:commandButton value="New / Clear" action="#{quoteController.prepareNewQuote()}" 
-                                 update="quoteForm :quotesTableForm:quotesTable :quotesTableForm:clipboardHtml" 
+                                 update="quoteForm :quotesTableForm:quotesTable" 
                                  oncomplete="PF('quotesTableWidget').unselectAllRows(); PF('quotesTableWidget').clearFilters();"
                                  resetValues="true"
                                  icon="pi pi-refresh" styleClass="ui-button-secondary" style="width: auto;" process="@this"/>
                 <p:commandButton value="Delete" action="#{quoteController.deleteQuote()}" 
-                                 update="quoteForm :quotesTableForm:quotesTable :quotesTableForm:clipboardHtml :growlMessages" 
+                                 update="quoteForm :quotesTableForm:quotesTable :growlMessages" 
                                  oncomplete="PF('quotesTableWidget').clearFilters()"
                                  resetValues="true"
                                  icon="pi pi-trash" 

@@ -16,6 +16,12 @@
               style="max-width: 95vw; max-height: 95vh;">
         <p:ajax event="close" listener="#{quoteController.setSelectedPhoto(null)}" update=":photoViewerForm" />
         <h:form id="photoViewerForm">
+            <p:remoteCommand name="openQuotePhoto"
+                             action="#{quoteController.selectPhotoById(null)}"
+                             process="@this"
+                             update=":photoViewerForm"
+                             oncomplete="PF('photoViewerDialog').show()" />
+
             <h:panelGroup rendered="#{not empty quoteController.selectedPhoto}">
                 <div style="text-align: center;">
                     <div style="margin-bottom: 8px;">

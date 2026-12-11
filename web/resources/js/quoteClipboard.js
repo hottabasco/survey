@@ -1,6 +1,5 @@
-async function copyQuotesToClipboard() {
-    const hiddenInput = document.getElementById('quotesTableForm:clipboardHtml');
-    const htmlContent = hiddenInput ? hiddenInput.value : '';
+async function copyQuotesToClipboard(xhr, status, args) {
+    const htmlContent = (args && args.clipboardHtml) ? args.clipboardHtml : '';
 
     if (!htmlContent || htmlContent.trim() === '') {
         alert('No quotes available to copy.');

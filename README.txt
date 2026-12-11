@@ -36,7 +36,7 @@ survey_report:
 
 usr:
     usr_id serial NOT NULL,
-    account_name character varying COLLATE pg_catalog."default",
+    account_name character varying COLLATE pg_catalog."default" NOT NULL,
     first_name character varying COLLATE pg_catalog."default" NOT NULL,
     last_name character varying COLLATE pg_catalog."default" NOT NULL,
     role character varying COLLATE pg_catalog."default" NOT NULL,
@@ -45,11 +45,16 @@ usr:
     end_date date,
     organisation_id integer NOT NULL,
     CONSTRAINT usr_pkey PRIMARY KEY (usr_id),
+    CONSTRAINT usr_account_name_organisation_id_key UNIQUE (account_name, organisation_id),
     CONSTRAINT usr_organisation_id_fkey FOREIGN KEY (organisation_id)
         REFERENCES public.organisation (organisation_id) MATCH SIMPLE
         ON UPDATE NO ACTION
         ON DELETE NO ACTION,
-    CONSTRAINT usr_role_check CHECK (role::text = ANY (ARRAY['ADMIN'::character varying, 'EDITOR'::character varying, 'VIEWER'::character varying]::text[]))
+    CONSTRAINT usr_role_check CHECK (role::text = ANY (ARRAY['ADMIN'::character varying::text, 'EDITOR'::character varying::text, 'VIEWER'::character varying::text]))
+--
+-- because this already includes CONSTRAINT usr_account_name_organisation_id_key UNIQUE (account_name, organisation_id), PostgreSQL will
+-- automatically creates an identical B-tree index on (account_name, organisation_id)
+--
 
 survey_data_set:
     data_set_id serial NOT NULL,
@@ -254,4 +259,29 @@ The folder structure for development purposes is:
 ./web/login.xhtml
 ./README.txt
 ./.ant-targets-build.xml
+
+
+Disk Space usage monitoring
+This important for the Oracle Cloud Instance, to stay within the free tier
+
+# 
+ssh oci
+
+# List filesystem usage for photographs:
+sudo du -h -d 1 /opt/survey-data/quote-photos
+
+# list the top 15 largest image files
+sudo find /opt/survey-data/quote-photos/full -type f -exec du -h {} + | sort -rh | head -n 15
+
+# List database space usage, for photos:
+PGPASSWORD='<replace with database password>' psql -h 127.0.0.1 -U appuser -d ntm -c "
+SELECT o.organisation_name,
+       COUNT(qp.quote_photograph_id) AS photo_count,
+       pg_size_pretty(COALESCE(SUM(qp.file_size_bytes), 0)) AS full_size_total
+FROM public.organisation o
+LEFT JOIN public.quote_photograph qp ON o.organisation_id = qp.organisation_id
+GROUP BY o.organisation_name
+ORDER BY SUM(qp.file_size_bytes) DESC NULLS LAST;
+"
+
 

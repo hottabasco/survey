@@ -246,6 +246,11 @@ public class QuoteController implements Serializable {
         return html.toString();
     }
 
+    public void prepareQuotesClipboard() {
+        String html = getQuotesClipboardHtml();
+        org.primefaces.PrimeFaces.current().ajax().addCallbackParam("clipboardHtml", html);
+    }
+
     private String escapeHtml(String input) {
         if (input == null) {
             return "";
@@ -376,6 +381,35 @@ public class QuoteController implements Serializable {
 
     public void setSelectedPhoto(QuotePhotograph selectedPhoto) {
         this.selectedPhoto = selectedPhoto;
+    }
+
+    public void selectPhotoById(Integer photoId) {
+        this.selectedPhoto = null;
+        if (photoId == null) {
+            String param = FacesContext.getCurrentInstance()
+                .getExternalContext()
+                .getRequestParameterMap()
+                .get("photoId");
+            if (param != null && !param.isBlank()) {
+                try {
+                    photoId = Integer.valueOf(param);
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        if (photoId == null || this.quotes == null) {
+            return;
+        }
+        for (Quote q : this.quotes) {
+            if (q.getPhotographs() != null) {
+                for (QuotePhotograph p : q.getPhotographs()) {
+                    if (photoId.equals(p.getQuotePhotographId())) {
+                        this.selectedPhoto = p;
+                        return;
+                    }
+                }
+            }
+        }
     }
 
     public long getPhotoVersion(String type, String filename) {

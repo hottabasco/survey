@@ -9,13 +9,12 @@
     <h:form id="quotesTableForm">
         <div style="margin-bottom: 10px; display: flex; justify-content: flex-end;">
             <p:commandButton value="Copy for LibreOffice Writer"
-                             type="button"
+                             action="#{quoteController.prepareQuotesClipboard()}"
+                             process="@this"
                              icon="pi pi-copy"
                              styleClass="ui-button-help"
-                             onclick="copyQuotesToClipboard()" />
+                             oncomplete="copyQuotesToClipboard(xhr, status, args)" />
         </div>
-
-        <h:inputHidden id="clipboardHtml" value="#{quoteController.quotesClipboardHtml}" />
 
         <p:dataTable id="quotesTable" value="#{quoteController.quotes}" var="q"
                      filteredValue="#{quoteController.filteredQuotes}"
@@ -23,7 +22,6 @@
                      paginator="true" rows="10"
                      selectionMode="single" selection="#{quoteController.selectedQuote}" rowKey="#{q.quoteId}">
             <p:ajax event="rowSelect" process="@this" update=":quoteForm" resetValues="true" />
-            <p:ajax event="filter" update=":quotesTableForm:clipboardHtml" />
 
             <p:column headerText="ID" sortBy="#{q.quoteId}" width="55"><h:outputText value="#{q.quoteId}"/></p:column>
             <p:column headerText="Date" sortBy="#{q.quoteDate}" width="105">
@@ -38,17 +36,15 @@
             </p:column>
             <p:column headerText="Photos" width="160">
                 <div style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center;">
-                    <ui:repeat value="#{q.photographs}" var="p">
-                        <p:commandLink process="@this"
-                                       update=":photoViewerForm"
-                                       onclick="event.stopPropagation();"
-                                       oncomplete="PF('photoViewerDialog').show()">
-                            <f:setPropertyActionListener target="#{quoteController.selectedPhoto}" value="#{p}" />
-                            <img src="#{request.contextPath}/quote-photo/thumb/#{p.thumbnailFilename}?v=#{quoteController.getPhotoVersion('thumb', p.thumbnailFilename)}"
-                                 alt="#{p.originalFilename}"
-                                 title="#{not empty p.caption ? p.caption.concat(' (').concat(p.originalFilename).concat(')') : p.originalFilename}"
-                                 style="width: 42px; height: 42px; object-fit: cover; border-radius: 3px; border: 1px solid #ccc;" />
-                        </p:commandLink>
+                    <ui:repeat id="photoRepeat" value="#{q.photographs}" var="photo">
+                        <a href="javascript:void(0);"
+                           onmousedown="event.stopPropagation();"
+                           onclick="event.stopPropagation(); openQuotePhoto([{name: 'photoId', value: '#{photo.quotePhotographId}'}]);">
+                            <img src="#{request.contextPath}/quote-photo/thumb/#{photo.thumbnailFilename}?v=#{quoteController.getPhotoVersion('thumb', photo.thumbnailFilename)}"
+                                 alt="#{photo.originalFilename}"
+                                 title="#{not empty photo.caption ? photo.caption.concat(' (').concat(photo.originalFilename).concat(')') : photo.originalFilename}"
+                                 style="width: 42px; height: 42px; object-fit: cover; border-radius: 3px; border: 1px solid #ccc; cursor: pointer;" />
+                        </a>
                     </ui:repeat>
                 </div>
             </p:column>
