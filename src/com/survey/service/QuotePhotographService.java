@@ -348,4 +348,24 @@ public class QuotePhotographService extends BaseDatabaseService {
         photo.setUploadedAt(rs.getObject("uploaded_at", OffsetDateTime.class));
         return photo;
     }
+
+    public int getClipboardMaxPhotos() {
+        try (java.io.InputStream in = Thread.currentThread()
+                .getContextClassLoader()
+                .getResourceAsStream("survey.properties")) {
+            if (in != null) {
+                Properties props = new Properties();
+                props.load(in);
+                String val = props.getProperty("quote.clipboard.max.photos");
+                if (val != null && !val.isBlank()) {
+                    int parsed = Integer.parseInt(val.trim());
+                    if (parsed > 0) {
+                        return parsed;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return 5;
+    }
 }

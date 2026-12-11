@@ -174,6 +174,7 @@ public class QuoteController implements Serializable {
         }
 
         NumberFormat currencyFmt = NumberFormat.getCurrencyInstance(Locale.UK);
+        int maxPhotos = photographService.getClipboardMaxPhotos();
         StringBuilder html = new StringBuilder();
 
         Map<String, List<Quote>> byTitle = source.stream()
@@ -220,8 +221,11 @@ public class QuoteController implements Serializable {
                     html.append("<p>").append(details).append("</p>\n");
                 }
 
-                if (q.getPhotographs() != null && !q.getPhotographs().isEmpty()) {
-                    for (QuotePhotograph photo : q.getPhotographs()) {
+                List<QuotePhotograph> photos = q.getPhotographs();
+                if (photos != null && !photos.isEmpty()) {
+                    List<QuotePhotograph> subset = photos.subList(0, Math.min(maxPhotos, photos.size()));
+
+                    for (QuotePhotograph photo : subset) {
                         String dataUri = photographService.buildClipboardDataUri(photo);
                         if (dataUri != null) {
                             String captionText = (photo.getCaption() != null && !photo.getCaption().isBlank())
@@ -239,8 +243,15 @@ public class QuoteController implements Serializable {
                             html.append("</p>\n");
                         }
                     }
-                }
 
+                    if (photos.size() > maxPhotos) {
+                        html.append("<p><em>(Showing first ")
+                            .append(maxPhotos)
+                            .append(" of ")
+                            .append(photos.size())
+                            .append(" photographs.)</em></p>\n");
+                    }
+                }
             }
         }
         return html.toString();
