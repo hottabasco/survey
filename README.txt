@@ -267,13 +267,16 @@ This important for the Oracle Cloud Instance, to stay within the free tier
 # 
 ssh oci
 
+# Total number of stored images (full + thumbnails)
+sudo find /opt/survey-data/quote-photos -type f | wc -l
+
 # List filesystem usage for photographs:
 sudo du -h -d 1 /opt/survey-data/quote-photos
 
 # list the top 15 largest image files
 sudo find /opt/survey-data/quote-photos/full -type f -exec du -h {} + | sort -rh | head -n 15
 
-# List database space usage, for photos:
+# List database space usage, for photos, listed by organisation:
 PGPASSWORD='<replace with database password>' psql -h 127.0.0.1 -U appuser -d ntm -c "
 SELECT o.organisation_name,
        COUNT(qp.quote_photograph_id) AS photo_count,
@@ -283,5 +286,8 @@ LEFT JOIN public.quote_photograph qp ON o.organisation_id = qp.organisation_id
 GROUP BY o.organisation_name
 ORDER BY SUM(qp.file_size_bytes) DESC NULLS LAST;
 "
+
+# Free space remaining on the disk/partition hosting /opt/survey-data
+sudo df -h /opt/survey-data
 
 
