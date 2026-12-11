@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict vTj2fqaUMKhSybNAl9eRmeKgIs4f0WsVGYAQHol6Nsjesbrbi2VorQPGp0AVsOk
+\restrict KFEQJsMnk4BpCrCe7xuyEIOLInPKCq7W1NE7nHhtkpSbXPG8D7g6ZGBlcs1PCYj
 
 -- Dumped from database version 19.0 (Ubuntu 19.0-2.pgdg24.04+1)
 -- Dumped by pg_dump version 19.0 (Ubuntu 19.0-2.pgdg24.04+1)
@@ -29,9 +29,13 @@ ALTER TABLE IF EXISTS ONLY public.quote DROP CONSTRAINT IF EXISTS quote_organisa
 ALTER TABLE IF EXISTS ONLY public.quote DROP CONSTRAINT IF EXISTS quote_contractor_name_fkey;
 ALTER TABLE IF EXISTS ONLY public.quote DROP CONSTRAINT IF EXISTS quote_contractor_id_fkey;
 ALTER TABLE IF EXISTS ONLY public.contractor DROP CONSTRAINT IF EXISTS contractor_organisation_id_fkey;
+DROP INDEX IF EXISTS public.usr_account_name_organisation_id_idx;
+DROP INDEX IF EXISTS public.idx_system_storage_log_recorded_at;
 DROP INDEX IF EXISTS public.idx_quote_photograph_quote_id;
 DROP INDEX IF EXISTS public.idx_contractor_organisation_id;
 ALTER TABLE IF EXISTS ONLY public.usr DROP CONSTRAINT IF EXISTS usr_pkey;
+ALTER TABLE IF EXISTS ONLY public.usr DROP CONSTRAINT IF EXISTS usr_account_name_organisation_id_key;
+ALTER TABLE IF EXISTS ONLY public.system_storage_log DROP CONSTRAINT IF EXISTS system_storage_log_pkey;
 ALTER TABLE IF EXISTS ONLY public.survey_report DROP CONSTRAINT IF EXISTS survey_report_pkey;
 ALTER TABLE IF EXISTS ONLY public.survey_data_set DROP CONSTRAINT IF EXISTS survey_data_set_pkey;
 ALTER TABLE IF EXISTS ONLY public.quote DROP CONSTRAINT IF EXISTS quote_pkey;
@@ -42,6 +46,7 @@ ALTER TABLE IF EXISTS ONLY public.organisation DROP CONSTRAINT IF EXISTS organis
 ALTER TABLE IF EXISTS ONLY public.contractor DROP CONSTRAINT IF EXISTS contractor_pkey;
 ALTER TABLE IF EXISTS ONLY public.contractor DROP CONSTRAINT IF EXISTS contractor_business_name_key;
 ALTER TABLE IF EXISTS public.usr ALTER COLUMN usr_id DROP DEFAULT;
+ALTER TABLE IF EXISTS public.system_storage_log ALTER COLUMN log_id DROP DEFAULT;
 ALTER TABLE IF EXISTS public.survey_report ALTER COLUMN item_id DROP DEFAULT;
 ALTER TABLE IF EXISTS public.survey_data_set ALTER COLUMN data_set_id DROP DEFAULT;
 ALTER TABLE IF EXISTS public.quote_photograph ALTER COLUMN quote_photograph_id DROP DEFAULT;
@@ -50,6 +55,8 @@ ALTER TABLE IF EXISTS public.organisation ALTER COLUMN organisation_id DROP DEFA
 ALTER TABLE IF EXISTS public.contractor ALTER COLUMN contractor_id DROP DEFAULT;
 DROP SEQUENCE IF EXISTS public.usr_usr_id_seq;
 DROP TABLE IF EXISTS public.usr;
+DROP SEQUENCE IF EXISTS public.system_storage_log_log_id_seq;
+DROP TABLE IF EXISTS public.system_storage_log;
 DROP SEQUENCE IF EXISTS public.survey_report_item_id_seq;
 DROP TABLE IF EXISTS public.survey_report;
 DROP SEQUENCE IF EXISTS public.survey_data_set_data_set_id_seq;
@@ -310,12 +317,51 @@ ALTER SEQUENCE public.survey_report_item_id_seq OWNED BY public.survey_report.it
 
 
 --
+-- Name: system_storage_log; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.system_storage_log (
+    log_id integer NOT NULL,
+    recorded_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    total_file_count integer NOT NULL,
+    full_dir_bytes bigint NOT NULL,
+    thumbs_dir_bytes bigint NOT NULL,
+    total_photos_bytes bigint NOT NULL,
+    partition_total_bytes bigint NOT NULL,
+    partition_usable_bytes bigint NOT NULL,
+    partition_used_bytes bigint NOT NULL,
+    org_usage_json jsonb NOT NULL,
+    top_files_json jsonb NOT NULL
+);
+
+
+--
+-- Name: system_storage_log_log_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.system_storage_log_log_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: system_storage_log_log_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.system_storage_log_log_id_seq OWNED BY public.system_storage_log.log_id;
+
+
+--
 -- Name: usr; Type: TABLE; Schema: public; Owner: -
 --
 
 CREATE TABLE public.usr (
     usr_id integer NOT NULL,
-    account_name character varying,
+    account_name character varying NOT NULL,
     first_name character varying NOT NULL,
     last_name character varying NOT NULL,
     role character varying NOT NULL,
@@ -390,6 +436,13 @@ ALTER TABLE ONLY public.survey_report ALTER COLUMN item_id SET DEFAULT nextval('
 
 
 --
+-- Name: system_storage_log log_id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.system_storage_log ALTER COLUMN log_id SET DEFAULT nextval('public.system_storage_log_log_id_seq'::regclass);
+
+
+--
 -- Name: usr usr_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -420,10 +473,10 @@ COPY public.organisation (organisation_id, organisation_name, organisation_code,
 --
 
 COPY public.quote (quote_id, contractor_id, contractor_name, quote_title, quote_date, quote_option, quote_body, data_set_id, data_set_name, tranche, quote_active, quote_accepted, price, organisation_id) FROM stdin;
-1	1	Ranson Roofing	ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON	2026-11-28	OPTION 1- MAIN HALL ROOF & GUTTER REPAIRS	* Erect tube and fitting scaffolding to front & rear elevations of main hall to health & safety standards.\n* Carefully lift all original clay ridge tiles, cleaning down and setting aside. Some replacements may be required. Top slates may need re-bedding.\n* Re-bed original ridge tiles using architectural white cement mortar mix. 3:1 yellow sand/ white cement.\n* Carefully replace broken/ damaged roof slates using reclaimed Welsh slates. Fixed using alloy nails and copper wire tingles. 40 slates provisionally allowed for. Highlighted in RED in attached drone images.\n* Clean and wire brush existing original eave guttering to car park elevation. Inspecting for decay.\n* Re-seal gutter joints in-situ using traditional Black Jack bitumen.\n* Supply and apply primer and black gloss paints in 2 coats.\n* Licensed rubbish disposal included.	1	Default Data Set	\N	t	f	6125.01	1
 3	1	Ranson Roofing	ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON	2026-11-28	OPTION 3- TUNNEL ASBESTOS TESTING	Provide asbestos sample test to tunnel 	1	Dafault Data Set	\N	t	f	120.00	1
 2	1	Ranson Roofing	ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON	2026-11-28	OPTION 2- SKINNERGATE ELEVATION ROOF & CHIMNEY WORKS	* Erect tube and fitting tower and chimney access scaffolding to health and safety standards. Highlighted in RED. Pavement license included.\n* Carefully remove existing failed mortar flaunching around chimney pots.\n* Inspect pots and brick tops.\n* Re-flaunch using architectural white cement mortar.\n* Inspect all chimney flashings.\n* Carefully replace broken/ damaged roof slates using reclaimed Welsh slates. Fixed using alloy nails and copper wire tingles. 40no slates provisionally allowed for.\n* Clean all gutters.\n* Cart away all rubbish	1	Initial Survey	\N	t	f	3426.00	1
 4	2	Barclay Roofing Ltd.	Darlington Quaker Meeting – Quotes for 2025 Quinquennial work	2026-12-07	Yellow	As highlighted in Yellow on the attached photograph\n• Scaffolding – Supply and erect scaffolding in accordance with applicable HSE guidance.\n• Slate Repairs – Refix slipped slates and replace broken slates.\n• Mortar Repairs – Remove loose mortar and make good the affected areas using Remix cement.\n• Leadwork Repairs – Refix any loose leadwork.	1	2025 QQ Survey	\N	t	f	3024.00	1
+1	1	Ranson Roofing	ESTIMATES FOR WORKS, QUAKER MEETING ROOMS, SKINNERGATE, DARLINGTON	2026-11-28	OPTION 1- MAIN HALL ROOF & GUTTER REPAIRS	* Erect tube and fitting scaffolding to front & rear elevations of main hall to health & safety standards.\n* Carefully lift all original clay ridge tiles, cleaning down and setting aside. Some replacements may be required. Top slates may need re-bedding.\n* Re-bed original ridge tiles using architectural white cement mortar mix. 3:1 yellow sand/ white cement.\n* Carefully replace broken/ damaged roof slates using reclaimed Welsh slates. Fixed using alloy nails and copper wire tingles. 40 slates provisionally allowed for. Highlighted in RED in attached drone images.\n* Clean and wire brush existing original eave guttering to car park elevation. Inspecting for decay.\n* Re-seal gutter joints in-situ using traditional Black Jack bitumen.\n* Supply and apply primer and black gloss paints in 2 coats.\n* Licensed rubbish disposal included.	1	2025 QQ Survey	\N	t	f	6125.01	1
 \.
 
 
@@ -433,6 +486,8 @@ COPY public.quote (quote_id, contractor_id, contractor_name, quote_title, quote_
 
 COPY public.quote_photograph (quote_photograph_id, quote_id, organisation_id, original_filename, storage_filename, thumbnail_filename, content_type, file_size_bytes, caption, display_order, uploaded_at) FROM stdin;
 1	4	1	Barclays Quote - Yellow.jpg	e4154475-cd55-4fe6-8231-12572ca00d53.jpg	e4154475-cd55-4fe6-8231-12572ca00d53_thumb.jpg	image/jpeg	165372	Yellow work	0	2026-12-08 10:19:53.176714+00
+2	1	1	Ranson roofing image of flat roof & skylights october 2026.jpeg	bf94364f-be31-4e3a-a013-5ded7dca29b5.jpeg	bf94364f-be31-4e3a-a013-5ded7dca29b5_thumb.jpg	image/jpeg	317163	\N	0	2026-12-11 11:07:02.822386+00
+3	1	1	Ranson roofing image of front meeting house pillars base october 2026.jpeg	77738a77-73e2-4475-af8d-41db6e5dec7c.jpeg	77738a77-73e2-4475-af8d-41db6e5dec7c_thumb.jpg	image/jpeg	272807	\N	0	2026-12-11 11:07:11.182156+00
 \.
 
 
@@ -693,6 +748,14 @@ COPY public.survey_report (item_id, data_set_id, survey_ref, "Type", "Element Ty
 
 
 --
+-- Data for Name: system_storage_log; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+COPY public.system_storage_log (log_id, recorded_at, total_file_count, full_dir_bytes, thumbs_dir_bytes, total_photos_bytes, partition_total_bytes, partition_usable_bytes, partition_used_bytes, org_usage_json, top_files_json) FROM stdin;
+\.
+
+
+--
 -- Data for Name: usr; Type: TABLE DATA; Schema: public; Owner: -
 --
 
@@ -721,7 +784,7 @@ SELECT pg_catalog.setval('public.organisation_organisation_id_seq', 1, true);
 -- Name: quote_photograph_quote_photograph_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.quote_photograph_quote_photograph_id_seq', 1, true);
+SELECT pg_catalog.setval('public.quote_photograph_quote_photograph_id_seq', 3, true);
 
 
 --
@@ -743,6 +806,13 @@ SELECT pg_catalog.setval('public.survey_data_set_data_set_id_seq', 1, true);
 --
 
 SELECT pg_catalog.setval('public.survey_report_item_id_seq', 478, true);
+
+
+--
+-- Name: system_storage_log_log_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.system_storage_log_log_id_seq', 1, false);
 
 
 --
@@ -825,6 +895,22 @@ ALTER TABLE ONLY public.survey_report
 
 
 --
+-- Name: system_storage_log system_storage_log_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.system_storage_log
+    ADD CONSTRAINT system_storage_log_pkey PRIMARY KEY (log_id);
+
+
+--
+-- Name: usr usr_account_name_organisation_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.usr
+    ADD CONSTRAINT usr_account_name_organisation_id_key UNIQUE (account_name, organisation_id);
+
+
+--
 -- Name: usr usr_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -844,6 +930,20 @@ CREATE INDEX idx_contractor_organisation_id ON public.contractor USING btree (or
 --
 
 CREATE INDEX idx_quote_photograph_quote_id ON public.quote_photograph USING btree (quote_id);
+
+
+--
+-- Name: idx_system_storage_log_recorded_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_system_storage_log_recorded_at ON public.system_storage_log USING btree (recorded_at DESC);
+
+
+--
+-- Name: usr_account_name_organisation_id_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX usr_account_name_organisation_id_idx ON public.usr USING btree (account_name, organisation_id);
 
 
 --
@@ -930,5 +1030,5 @@ ALTER TABLE ONLY public.usr
 -- PostgreSQL database dump complete
 --
 
-\unrestrict vTj2fqaUMKhSybNAl9eRmeKgIs4f0WsVGYAQHol6Nsjesbrbi2VorQPGp0AVsOk
+\unrestrict KFEQJsMnk4BpCrCe7xuyEIOLInPKCq7W1NE7nHhtkpSbXPG8D7g6ZGBlcs1PCYj
 
