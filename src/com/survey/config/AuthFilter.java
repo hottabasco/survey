@@ -47,9 +47,8 @@ public class AuthFilter implements Filter {
                 response.sendRedirect(contextPath + "/index.xhtml");
                 return;
             }
-
-            // Restrict users.xhtml strictly to ADMIN role
-            if (path.startsWith("/users.xhtml")) {
+            // Restrict users.xhtml and storage.xhtml strictly to ADMIN role
+            if (path.startsWith("/users.xhtml") || path.startsWith("/storage.xhtml")) {
                 String role = (loginController.getCurrentUser() != null)
                     ? loginController.getCurrentUser().getRole()
                     : null;
@@ -58,6 +57,7 @@ public class AuthFilter implements Filter {
                     return;
                 }
             }
+
         }
 
         if (!isResource && !isQuotePhoto) {

@@ -173,5 +173,78 @@ public class StorageMonitoringService extends BaseDatabaseService {
         }
         return val.replace("\\", "\\\\").replace("\"", "\\\"");
     }
+
+    public List<com.survey.model.StorageLogEntry> findRecentLogs(int limit) throws SQLException {
+        String sql = "SELECT log_id, recorded_at, total_file_count, full_dir_bytes, thumbs_dir_bytes, " +
+                     "total_photos_bytes, partition_total_bytes, partition_usable_bytes, partition_used_bytes, " +
+                     "org_usage_json::text, top_files_json::text " +
+                     "FROM public.system_storage_log " +
+                     "ORDER BY recorded_at DESC LIMIT ?";
+
+        List<com.survey.model.StorageLogEntry> logs = new ArrayList<>();
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, limit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    com.survey.model.StorageLogEntry entry = new com.survey.model.StorageLogEntry();
+                    entry.setLogId(rs.getInt("log_id"));
+                    entry.setRecordedAt(rs.getObject("recorded_at", java.time.OffsetDateTime.class));
+                    entry.setTotalFileCount(rs.getInt("total_file_count"));
+                    entry.setFullDirBytes(rs.getLong("full_dir_bytes"));
+                    entry.setThumbsDirBytes(rs.getLong("thumbs_dir_bytes"));
+                    entry.setTotalPhotosBytes(rs.getLong("total_photos_bytes"));
+                    entry.setPartitionTotalBytes(rs.getLong("partition_total_bytes"));
+                    entry.setPartitionUsableBytes(rs.getLong("partition_usable_bytes"));
+                    entry.setPartitionUsedBytes(rs.getLong("partition_used_bytes"));
+                    entry.setOrgStats(parseOrgJson(rs.getString("org_usage_json")));
+                    entry.setTopFiles(parseTopFilesJson(rs.getString("top_files_json")));
+                    logs.add(entry);
+                }
+            }
+        }
+        return logs;
+    }
+
+    private List<com.survey.model.StorageLogEntry.OrgStat> parseOrgJson(String jsonText) {
+        List<com.survey.model.StorageLogEntry.OrgStat> list = new ArrayList<>();
+        if (jsonText == null || jsonText.isBlank()) {
+            return list;
+        }
+        try (jakarta.json.JsonReader reader = jakarta.json.Json.createReader(new java.io.StringReader(jsonText))) {
+            jakarta.json.JsonArray arr = reader.readArray();
+            for (jakarta.json.JsonValue val : arr) {
+                jakarta.json.JsonObject obj = val.asJsonObject();
+                list.add(new com.survey.model.StorageLogEntry.OrgStat(
+                    obj.getString("organisation", "Unknown"),
+                    obj.getInt("photo_count", 0),
+                    obj.getJsonNumber("full_size_bytes").longValue()
+                ));
+            }
+        } catch (Exception e) {
+            logger.log(Level.WARNING, "Failed to parse org_usage_json", e);
+        }
+        return list;
+    }
+
+    private List<com.survey.model.StorageLogEntry.FileStat> parseTopFilesJson(String jsonText) {
+        List<com.survey.model.StorageLogEntry.FileStat> list = new ArrayList<>();
+        if (jsonText == null || jsonText.isBlank()) {
+            return list;
+        }
+        try (jakarta.json.JsonReader reader = jakarta.json.Json.createReader(new java.io.StringReader(jsonText))) {
+            jakarta.json.JsonArray arr = reader.readArray();
+            for (jakarta.json.JsonValue val : arr) {
+                jakarta.json.JsonObject obj = val.asJsonObject();
+                list.add(new com.survey.model.StorageLogEntry.FileStat(
+                    obj.getString("filename", ""),
+                    obj.getJsonNumber("bytes").longValue()
+                ));
+            }
+        } catch (Exception e) {
+            logger.log(Level.WARNING, "Failed to parse top_files_json", e);
+        }
+        return list;
+    }
 }
 
