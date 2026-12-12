@@ -85,7 +85,7 @@
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 18px;">
                     <div>
                         <h4 style="margin: 0 0 8px 0;">Database Photo Usage by Organisation</h4>
-                        <p:dataTable value="#{storageMonitoringController.selectedLog.orgStats}" var="orgStat">
+                        <p:dataTable value="#{storageMonitoringController.selectedLog.orgStats}" var="orgStat" resizableColumns="true" liveResize="true">
                             <p:column headerText="Organisation">
                                 <h:outputText value="#{orgStat.organisation}" />
                             </p:column>
@@ -100,7 +100,7 @@
 
                     <div>
                         <h4 style="margin: 0 0 8px 0;">Top 15 Largest Image Files</h4>
-                        <p:dataTable value="#{storageMonitoringController.selectedLog.topFiles}" var="f">
+                        <p:dataTable value="#{storageMonitoringController.selectedLog.topFiles}" var="f" resizableColumns="true" liveResize="true">
                             <p:column headerText="Filename">
                                 <h:outputText value="#{f.filename}" style="font-family: monospace; font-size: 0.9em;" />
                             </p:column>
@@ -112,7 +112,7 @@
 
                     <div>
                         <h4 style="margin: 0 0 8px 0;">Top 10 Largest TomEE Log Files</h4>
-                        <p:dataTable value="#{storageMonitoringController.selectedLog.topLogFiles}" var="lf">
+                        <p:dataTable value="#{storageMonitoringController.selectedLog.topLogFiles}" var="lf" resizableColumns="true" liveResize="true">
                             <p:column headerText="Log Filename">
                                 <h:outputText value="#{lf.filename}" style="font-family: monospace; font-size: 0.9em;" />
                             </p:column>
@@ -127,7 +127,7 @@
             <!-- Historical Runs Table -->
             <p:dataTable id="logsTable" value="#{storageMonitoringController.logs}" var="log"
                          selectionMode="single" selection="#{storageMonitoringController.selectedLog}" rowKey="#{log.logId}"
-                         paginator="true" rows="15">
+                         paginator="true" rows="15" resizableColumns="true" liveResize="true">
                 <p:ajax event="rowSelect" process="@this" update=":storageForm" />
 
                 <p:column headerText="ID" width="60" sortBy="#{log.logId}">

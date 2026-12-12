@@ -126,7 +126,7 @@
         <!-- Right Table: User List -->
         <h:form id="usersTableForm" styleClass="right-panel">
             <p:dataTable id="usersTable" value="#{userController.users}" var="u"
-                         selectionMode="single" selection="#{userController.selectedUser}" rowKey="#{u.usrId}">
+                         selectionMode="single" selection="#{userController.selectedUser}" rowKey="#{u.usrId}" resizableColumns="true" liveResize="true">
                 <p:ajax event="rowSelect" update=":userForm" />
 
                 <p:column headerText="ID" width="60"><h:outputText value="#{u.usrId}"/></p:column>

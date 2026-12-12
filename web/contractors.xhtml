@@ -83,7 +83,7 @@
             <p:dataTable id="contractorsTable" value="#{contractorController.contractors}" var="c"
                          widgetVar="contractorsTableWidget"
                          paginator="true" rows="10"
-                         selectionMode="single" selection="#{contractorController.selectedContractor}" rowKey="#{c.contractorId}">
+                         selectionMode="single" selection="#{contractorController.selectedContractor}" rowKey="#{c.contractorId}" resizableColumns="true" liveResize="true">
                 <p:ajax event="rowSelect" process="@this" update=":contractorForm" resetValues="true" />
 
                 <p:column headerText="ID" sortBy="#{c.contractorId}" width="55"><h:outputText value="#{c.contractorId}"/></p:column>

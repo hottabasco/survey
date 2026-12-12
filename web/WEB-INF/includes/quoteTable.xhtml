@@ -20,16 +20,16 @@
                      filteredValue="#{quoteController.filteredQuotes}"
                      widgetVar="quotesTableWidget"
                      paginator="true" rows="10"
-                     selectionMode="single" selection="#{quoteController.selectedQuote}" rowKey="#{q.quoteId}">
+                     selectionMode="single" selection="#{quoteController.selectedQuote}" rowKey="#{q.quoteId}"
+                     resizableColumns="true" liveResize="true">
             <p:ajax event="rowSelect" process="@this" update=":quoteForm" resetValues="true" />
 
-            <p:column headerText="ID" sortBy="#{q.quoteId}" width="55"><h:outputText value="#{q.quoteId}"/></p:column>
-            <p:column headerText="Date" sortBy="#{q.quoteDate}" width="105">
+            <p:column headerText="Date" sortBy="#{q.quoteDate}" width="80">
                 <h:outputText value="#{q.quoteDate}">
                     <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
                 </h:outputText>
             </p:column>
-            <p:column headerText="Contractor" sortBy="#{q.contractorName}"><h:outputText value="#{q.contractorName}"/></p:column>
+            <p:column headerText="Contractor" sortBy="#{q.contractorName}" width="100"><h:outputText value="#{q.contractorName}"/></p:column>
             <p:column headerText="Title" sortBy="#{q.quoteTitle}"
                       filterBy="#{q.quoteTitle}" filterMatchMode="contains" filterPlaceholder="Filter title...">
                 <h:outputText value="#{q.quoteTitle}"/>
@@ -55,7 +55,6 @@
                 </h:outputText>
             </p:column>
             <p:column headerText="Data Set" sortBy="#{q.dataSetName}"><h:outputText value="#{q.dataSetName}"/></p:column>
-            <p:column headerText="Tranche" sortBy="#{q.tranche}" width="90"><h:outputText value="#{q.tranche}"/></p:column>
             <p:column headerText="Active" sortBy="#{q.quoteActive}" width="75">
                 <h:outputText value="#{q.quoteActive ? 'Yes' : 'No'}" />
             </p:column>

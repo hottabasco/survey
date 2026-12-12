@@ -174,7 +174,7 @@ The Application implements the following functionality:
     e. If the file cannot be read, display an error message then abandon the data load.
     f. Create a new record in the survey_data_set database table, using the name and description input by the user. 
     g. Load CSV data into the survey_report table, setting survey_report.data_set_id to the id from survey_data_set table
-5. Display, Filter, Search, Sort, Edit and Add survey records
+5. Display, Filter, Search, Sort, Edit and Add Survey Records
 6. Copy button, makes survey data available for pasting into LibreOffice Writer document.
 7. Contractor Management, CRUD for contractors
 8. Organisations: CRUD for organisations. The intention is for multiple organisations to be able to use the application,
@@ -182,9 +182,43 @@ The Application implements the following functionality:
 9. Quote management: CRUD for quotes, with the ability to filter on quote title.
     default sort is by Contractor, Quote Title and Option. Copy data for pasting into LibreOffice Writer document
 10. Button on the quotes page that copies quote information to a copy/paste buffer, such that the copied quote information can be pasted into a LibreOffice writer document. 
+11. Image handling within the quotes page, to enable uploading & management of photographs that may accompany quotes.
+    Supports unlimited number of photos, is only limited by server dis space.
+12. Disk Space usage monitoring, important for the Oracle Cloud Instance, to stay within the free tier.
+    Monitoring includes:
+    - Total number of stored images (full + thumbnails)
+    - Filesystem usage for photographs:
+    - list the top 15 largest image files
+    - List database space usage, for photos, listed by organisation:
+    - Free space remaining on the disk/partition hosting /opt/survey-data
+      The application itself automatically runs monitoring each day at 2:00am, and logs the results of each monitoring run to a database table, system_storage_log, so that you can query disk space usage using SQL, and you can do that for the Oracle Cloud Instance from the local machine, 
+
+SQL Query to check the daily summary row(s):
+PGPASSWORD='<database password>' psql -h 127.0.0.1 -U appuser -d ntm -c "
+SELECT log_id,
+       recorded_at,
+       total_file_count,
+       pg_size_pretty(full_dir_bytes) AS full_size,
+       pg_size_pretty(thumbs_dir_bytes) AS thumbs_size,
+       pg_size_pretty(total_photos_bytes) AS total_photos,
+       pg_size_pretty(partition_usable_bytes) AS disk_free,
+       ROUND((partition_used_bytes::numeric / NULLIF(partition_total_bytes, 0)) * 100, 1) AS disk_used_pct
+FROM public.system_storage_log
+ORDER BY recorded_at DESC
+LIMIT 10;
+"
+
+SQL Query to check  the per-organisation breakdown from the latest run:
+PGPASSWORD='<database password>' psql -h 127.0.0.1 -U appuser -d ntm -c "
+SELECT elem->>'organisation' AS organisation,
+       (elem->>'photo_count')::int AS photo_count,
+       pg_size_pretty((elem->>'full_size_bytes')::bigint) AS full_size
+FROM public.system_storage_log,
+     jsonb_array_elements(org_usage_json) AS elem
+WHERE log_id = (SELECT MAX(log_id) FROM public.system_storage_log);
+"
 
 The folder structure for development purposes is:
-./.gitignore
 ./src
 ./src/survey.properties.example
 ./src/com
@@ -209,10 +243,12 @@ The folder structure for development purposes is:
 ./src/com/survey/model/DataSet.java
 ./src/com/survey/model/Quote.java
 ./src/com/survey/config
+./src/com/survey/config/StorageMonitoringScheduler.java
 ./src/com/survey/config/LoggingInitializer.java
 ./src/com/survey/config/QuotePhotoServlet.java
 ./src/com/survey/config/AuthFilter.java
 ./src/com/survey/service
+./src/com/survey/service/StorageMonitoringService.java
 ./src/com/survey/service/SurveyReportService.java
 ./src/com/survey/service/ContractorService.java
 ./src/com/survey/service/UserService.java
@@ -259,35 +295,4 @@ The folder structure for development purposes is:
 ./web/login.xhtml
 ./README.txt
 ./.ant-targets-build.xml
-
-
-Disk Space usage monitoring
-This important for the Oracle Cloud Instance, to stay within the free tier
-
-# 
-ssh oci
-
-# Total number of stored images (full + thumbnails)
-sudo find /opt/survey-data/quote-photos -type f | wc -l
-
-# List filesystem usage for photographs:
-sudo du -h -d 1 /opt/survey-data/quote-photos
-
-# list the top 15 largest image files
-sudo find /opt/survey-data/quote-photos/full -type f -exec du -h {} + | sort -rh | head -n 15
-
-# List database space usage, for photos, listed by organisation:
-PGPASSWORD='<replace with database password>' psql -h 127.0.0.1 -U appuser -d ntm -c "
-SELECT o.organisation_name,
-       COUNT(qp.quote_photograph_id) AS photo_count,
-       pg_size_pretty(COALESCE(SUM(qp.file_size_bytes), 0)) AS full_size_total
-FROM public.organisation o
-LEFT JOIN public.quote_photograph qp ON o.organisation_id = qp.organisation_id
-GROUP BY o.organisation_name
-ORDER BY SUM(qp.file_size_bytes) DESC NULLS LAST;
-"
-
-# Free space remaining on the disk/partition hosting /opt/survey-data
-sudo df -h /opt/survey-data
-
 

@@ -70,7 +70,7 @@
         <h:form id="orgTableForm" styleClass="right-panel">
             <p:dataTable id="orgTable" value="#{organisationController.organisations}" var="o"
                          paginator="true" rows="10"
-                         selectionMode="single" selection="#{organisationController.selectedOrganisation}" rowKey="#{o.organisationId}">
+                         selectionMode="single" selection="#{organisationController.selectedOrganisation}" rowKey="#{o.organisationId}" resizableColumns="true" liveResize="true">
                 <p:ajax event="rowSelect" update=":orgForm" />
 
                 <p:column headerText="ID" sortBy="#{o.organisationId}" width="55"><h:outputText value="#{o.organisationId}"/></p:column>

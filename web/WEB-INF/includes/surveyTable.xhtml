@@ -11,14 +11,14 @@
 
         <p:dataTable id="reportsTable" widgetVar="reportsTableWidget"
              value="#{surveyController.reports}" var="report" 
-             paginator="true" rows="25"
-             rowsPerPageTemplate="10,50,{ShowAll|'Unlimited'}"
+             paginator="true" rows="10"
+             rowsPerPageTemplate="10,25,50,{ShowAll|'Unlimited'}"
              paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
              currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
              selectionMode="single" 
              disabledSelection="#{!loginController.canEdit}"
              selection="#{surveyController.selectedReport}" 
-             rowKey="#{report.dataSetId}-#{report.itemId}">
+             rowKey="#{report.dataSetId}-#{report.itemId}" resizableColumns="true" liveResize="true">
 
             <f:facet name="header">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">

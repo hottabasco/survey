@@ -10,10 +10,6 @@
         <p:panel header="Create / Update Quote">
             <div class="ui-fluid" style="display: grid; grid-template-columns: max-content 1fr max-content 1fr max-content 1fr; gap: 10px 14px; align-items: center;">
 
-                <p:outputLabel value="Quote ID:"/>
-                <h:outputText value="#{quoteController.selectedQuote.quoteId != null ? quoteController.selectedQuote.quoteId : 'Auto-generated (New)'}"
-                              style="font-weight: bold; color: #555;" />
-
                 <p:outputLabel for="contractorId" value="Contractor:"/>
                 <p:selectOneMenu id="contractorId" value="#{quoteController.selectedQuote.contractorId}"
                                  converter="jakarta.faces.Integer"
@@ -46,8 +42,6 @@
                                    itemValue="#{ds.dataSetId}" />
                 </p:selectOneMenu>
 
-                <p:outputLabel for="tranche" value="Tranche:"/>
-                <p:inputText id="tranche" value="#{quoteController.selectedQuote.tranche}" maxlength="20" placeholder="Max 20 chars"/>
 
                 <p:outputLabel value="Status:"/>
                 <div style="display: flex; align-items: center; gap: 16px;">

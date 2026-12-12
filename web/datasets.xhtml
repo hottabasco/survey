@@ -61,7 +61,7 @@
         <!-- Right Table: Data Set List -->
         <h:form id="dsTableForm" styleClass="right-panel">
             <p:dataTable id="dsTable" value="#{dataSetController.dataSets}" var="ds"
-                         selectionMode="single" selection="#{dataSetController.selectedDataSet}" rowKey="#{ds.dataSetId}">
+                         selectionMode="single" selection="#{dataSetController.selectedDataSet}" rowKey="#{ds.dataSetId}" resizableColumns="true" liveResize="true">
                 <p:ajax event="rowSelect" update=":dsForm" />
 
                 <p:column headerText="ID" width="60"><h:outputText value="#{ds.dataSetId}"/></p:column>
