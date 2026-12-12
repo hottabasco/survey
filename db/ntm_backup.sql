@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict KFEQJsMnk4BpCrCe7xuyEIOLInPKCq7W1NE7nHhtkpSbXPG8D7g6ZGBlcs1PCYj
+\restrict FuU1vUUeXPSuTevqtUzStGnqFiRkHzzftr1mMA3dsxKNW3eyTxSX1wPvUTs3ny6
 
 -- Dumped from database version 19.0 (Ubuntu 19.0-2.pgdg24.04+1)
 -- Dumped by pg_dump version 19.0 (Ubuntu 19.0-2.pgdg24.04+1)
@@ -331,7 +331,10 @@ CREATE TABLE public.system_storage_log (
     partition_usable_bytes bigint NOT NULL,
     partition_used_bytes bigint NOT NULL,
     org_usage_json jsonb NOT NULL,
-    top_files_json jsonb NOT NULL
+    top_files_json jsonb NOT NULL,
+    tomee_logs_file_count integer DEFAULT 0 NOT NULL,
+    tomee_logs_dir_bytes bigint DEFAULT 0 NOT NULL,
+    top_log_files_json jsonb DEFAULT '[]'::jsonb NOT NULL
 );
 
 
@@ -751,7 +754,9 @@ COPY public.survey_report (item_id, data_set_id, survey_ref, "Type", "Element Ty
 -- Data for Name: system_storage_log; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.system_storage_log (log_id, recorded_at, total_file_count, full_dir_bytes, thumbs_dir_bytes, total_photos_bytes, partition_total_bytes, partition_usable_bytes, partition_used_bytes, org_usage_json, top_files_json) FROM stdin;
+COPY public.system_storage_log (log_id, recorded_at, total_file_count, full_dir_bytes, thumbs_dir_bytes, total_photos_bytes, partition_total_bytes, partition_usable_bytes, partition_used_bytes, org_usage_json, top_files_json, tomee_logs_file_count, tomee_logs_dir_bytes, top_log_files_json) FROM stdin;
+1	2026-12-12 02:00:00.054775+00	6	629002	30581	659583	982820896768	283146063872	649674747904	[{"photo_count": 3, "organisation": "Darlington Quaker Meeting", "full_size_bytes": 755342}]	[{"bytes": 317163, "filename": "bf94364f-be31-4e3a-a013-5ded7dca29b5.jpeg"}, {"bytes": 272807, "filename": "77738a77-73e2-4475-af8d-41db6e5dec7c.jpeg"}, {"bytes": 39032, "filename": "e4154475-cd55-4fe6-8231-12572ca00d53.jpg"}]	0	0	[]
+2	2026-12-12 11:17:55.839426+00	6	629002	30581	659583	982820896768	289033932800	643786878976	[{"photo_count": 3, "organisation": "Darlington Quaker Meeting", "full_size_bytes": 755342}]	[{"bytes": 317163, "filename": "bf94364f-be31-4e3a-a013-5ded7dca29b5.jpeg"}, {"bytes": 272807, "filename": "77738a77-73e2-4475-af8d-41db6e5dec7c.jpeg"}, {"bytes": 39032, "filename": "e4154475-cd55-4fe6-8231-12572ca00d53.jpg"}]	78	4918921	[{"bytes": 1812717, "filename": "catalina.out"}, {"bytes": 561402, "filename": "catalina.2026-12-08.log"}, {"bytes": 401532, "filename": "catalina.2026-12-11.log"}, {"bytes": 223165, "filename": "catalina.2026-12-09.log"}, {"bytes": 182672, "filename": "catalina.2026-12-12.log"}, {"bytes": 176614, "filename": "catalina.2026-12-07.log"}, {"bytes": 154086, "filename": "catalina.2026-12-06.log"}, {"bytes": 150192, "filename": "survey-application-0.log.9"}, {"bytes": 114634, "filename": "survey-application-0.log"}, {"bytes": 107431, "filename": "localhost_access_log.2026-12-08.txt"}]
 \.
 
 
@@ -812,7 +817,7 @@ SELECT pg_catalog.setval('public.survey_report_item_id_seq', 478, true);
 -- Name: system_storage_log_log_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.system_storage_log_log_id_seq', 1, false);
+SELECT pg_catalog.setval('public.system_storage_log_log_id_seq', 2, true);
 
 
 --
@@ -1030,5 +1035,5 @@ ALTER TABLE ONLY public.usr
 -- PostgreSQL database dump complete
 --
 
-\unrestrict KFEQJsMnk4BpCrCe7xuyEIOLInPKCq7W1NE7nHhtkpSbXPG8D7g6ZGBlcs1PCYj
+\unrestrict FuU1vUUeXPSuTevqtUzStGnqFiRkHzzftr1mMA3dsxKNW3eyTxSX1wPvUTs3ny6
 

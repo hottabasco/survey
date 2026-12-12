@@ -64,6 +64,15 @@
                         <div style="font-weight: bold; font-size: 1.1em; color: #0275d8;">#{storageMonitoringController.selectedLog.formattedTotalPhotosSize}</div>
                     </div>
                     <div style="padding: 10px; border: 1px solid #ddd; border-radius: 4px; background: #fafafa;">
+                        <div style="font-size: 0.85em; color: #666;">TomEE Logs Storage</div>
+                        <div style="font-weight: bold; font-size: 1.05em;">
+                            #{storageMonitoringController.selectedLog.formattedTomeeLogsDirSize}
+                            <span style="font-weight: normal; font-size: 0.85em; color: #555;">
+                                (#{storageMonitoringController.selectedLog.tomeeLogsFileCount} files)
+                            </span>
+                        </div>
+                    </div>
+                    <div style="padding: 10px; border: 1px solid #ddd; border-radius: 4px; background: #fafafa;">
                         <div style="font-size: 0.85em; color: #666;">Partition Free / Total</div>
                         <div style="font-weight: bold; font-size: 1.05em;">
                             #{storageMonitoringController.selectedLog.formattedPartitionUsable} free of #{storageMonitoringController.selectedLog.formattedPartitionTotal}
@@ -72,8 +81,8 @@
                     </div>
                 </div>
 
-                <!-- Two-Column Breakdown: Per-Organisation & Top 15 Largest Files -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px;">
+                <!-- Breakdown: Per-Organisation, Top 15 Image Files & Top 10 TomEE Log Files -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 18px;">
                     <div>
                         <h4 style="margin: 0 0 8px 0;">Database Photo Usage by Organisation</h4>
                         <p:dataTable value="#{storageMonitoringController.selectedLog.orgStats}" var="orgStat">
@@ -97,6 +106,18 @@
                             </p:column>
                             <p:column headerText="Size" width="110" style="text-align: right;">
                                 <h:outputText value="#{f.formattedSize}" />
+                            </p:column>
+                        </p:dataTable>
+                    </div>
+
+                    <div>
+                        <h4 style="margin: 0 0 8px 0;">Top 10 Largest TomEE Log Files</h4>
+                        <p:dataTable value="#{storageMonitoringController.selectedLog.topLogFiles}" var="lf">
+                            <p:column headerText="Log Filename">
+                                <h:outputText value="#{lf.filename}" style="font-family: monospace; font-size: 0.9em;" />
+                            </p:column>
+                            <p:column headerText="Size" width="110" style="text-align: right;">
+                                <h:outputText value="#{lf.formattedSize}" />
                             </p:column>
                         </p:dataTable>
                     </div>
@@ -128,6 +149,9 @@
                 </p:column>
                 <p:column headerText="Total Photos" width="120" style="text-align: right;" sortBy="#{log.totalPhotosBytes}">
                     <h:outputText value="#{log.formattedTotalPhotosSize}" />
+                </p:column>
+                <p:column headerText="TomEE Logs" width="120" style="text-align: right;" sortBy="#{log.tomeeLogsDirBytes}">
+                    <h:outputText value="#{log.formattedTomeeLogsDirSize}" />
                 </p:column>
                 <p:column headerText="Disk Free" width="120" style="text-align: right;" sortBy="#{log.partitionUsableBytes}">
                     <h:outputText value="#{log.formattedPartitionUsable}" />

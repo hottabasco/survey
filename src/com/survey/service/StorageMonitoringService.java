@@ -55,11 +55,17 @@ public class StorageMonitoringService extends BaseDatabaseService {
             String topFilesJson = buildTopFilesJson(fullDir, 15);
             String orgUsageJson = buildOrgUsageJson();
 
+            Path tomeeLogsDir = resolveTomeeLogsDir();
+            long tomeeLogsBytes = calculateDirectorySize(tomeeLogsDir);
+            int tomeeLogsFileCount = countFiles(tomeeLogsDir);
+            String topLogFilesJson = buildTopFilesJson(tomeeLogsDir, 10);
+
             String sql = "INSERT INTO public.system_storage_log (" +
                          "total_file_count, full_dir_bytes, thumbs_dir_bytes, total_photos_bytes, " +
                          "partition_total_bytes, partition_usable_bytes, partition_used_bytes, " +
-                         "org_usage_json, top_files_json) " +
-                         "VALUES (?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb)";
+                         "tomee_logs_file_count, tomee_logs_dir_bytes, " +
+                         "org_usage_json, top_files_json, top_log_files_json) " +
+                         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?::jsonb)";
 
             try (Connection conn = getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -70,8 +76,11 @@ public class StorageMonitoringService extends BaseDatabaseService {
                 ps.setLong(5, partitionTotal);
                 ps.setLong(6, partitionUsable);
                 ps.setLong(7, partitionUsed);
-                ps.setString(8, orgUsageJson);
-                ps.setString(9, topFilesJson);
+                ps.setInt(8, tomeeLogsFileCount);
+                ps.setLong(9, tomeeLogsBytes);
+                ps.setString(10, orgUsageJson);
+                ps.setString(11, topFilesJson);
+                ps.setString(12, topLogFilesJson);
                 ps.executeUpdate();
             }
 
@@ -177,7 +186,8 @@ public class StorageMonitoringService extends BaseDatabaseService {
     public List<com.survey.model.StorageLogEntry> findRecentLogs(int limit) throws SQLException {
         String sql = "SELECT log_id, recorded_at, total_file_count, full_dir_bytes, thumbs_dir_bytes, " +
                      "total_photos_bytes, partition_total_bytes, partition_usable_bytes, partition_used_bytes, " +
-                     "org_usage_json::text, top_files_json::text " +
+                     "tomee_logs_file_count, tomee_logs_dir_bytes, " +
+                     "org_usage_json::text, top_files_json::text, top_log_files_json::text " +
                      "FROM public.system_storage_log " +
                      "ORDER BY recorded_at DESC LIMIT ?";
 
@@ -199,6 +209,9 @@ public class StorageMonitoringService extends BaseDatabaseService {
                     entry.setPartitionUsedBytes(rs.getLong("partition_used_bytes"));
                     entry.setOrgStats(parseOrgJson(rs.getString("org_usage_json")));
                     entry.setTopFiles(parseTopFilesJson(rs.getString("top_files_json")));
+                    entry.setTomeeLogsFileCount(rs.getInt("tomee_logs_file_count"));
+                    entry.setTomeeLogsDirBytes(rs.getLong("tomee_logs_dir_bytes"));
+                    entry.setTopLogFiles(parseTopFilesJson(rs.getString("top_log_files_json")));
                     logs.add(entry);
                 }
             }
@@ -245,6 +258,17 @@ public class StorageMonitoringService extends BaseDatabaseService {
             logger.log(Level.WARNING, "Failed to parse top_files_json", e);
         }
         return list;
+    }
+
+    private Path resolveTomeeLogsDir() {
+        String catalinaBase = System.getProperty("catalina.base");
+        if (catalinaBase == null || catalinaBase.isBlank()) {
+            catalinaBase = System.getProperty("catalina.home");
+        }
+        if (catalinaBase == null || catalinaBase.isBlank()) {
+            return Paths.get("/opt/tomee/logs");
+        }
+        return Paths.get(catalinaBase, "logs");
     }
 }
 
