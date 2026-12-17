@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Survey System - Login</title>
+    <meta charset="UTF-8"/>
+    <h:outputStylesheet library="css" name="style.css" />
+</h:head>
+<h:body>
+    <div class="login-container">
+        <p:card styleClass="login-card">
+            <f:facet name="title">Sign In</f:facet>
+            
+            <h:form id="loginForm">
+                <p:messages id="messages" showDetail="true" closable="true" />
+                
+                <div class="ui-fluid">
+                    <div class="p-field" style="margin-bottom: 1rem;">
+                        <p:outputLabel for="loginOrg" value="Organisation" />
+                        <!-- In loginForm -->
+                        <p:selectOneMenu id="loginOrg"
+                                         value="#{loginController.selectedOrganisationId}"
+                                         converter="jakarta.faces.Integer"
+                                         required="true"
+                                         requiredMessage="Please select your Organisation.">
+                               <f:selectItems value="#{passwordResetController.activeOrganisations}" var="item"
+                                              itemLabel="#{item.organisationName}#{not empty item.organisationCode ? ' ('.concat(item.organisationCode).concat(')') : ''}"
+                                              itemValue="#{item.organisationId}" />
+                        </p:selectOneMenu>
+                    </div>
+
+                    <div class="p-field" style="margin-bottom: 1rem;">
+                        <p:outputLabel for="username" value="Account Name" />
+                        <p:inputText id="username" value="#{loginController.username}" required="true" />
+                    </div>
+                    
+                    <div class="p-field" style="margin-bottom: 1.5rem;">
+                        <p:outputLabel for="password" value="Password" />
+                        <p:password id="password" value="#{loginController.password}" required="true" feedback="false" />
+                    </div>
+                    
+                    <p:commandButton value="Log In" action="#{loginController.login()}" update="messages" icon="pi pi-sign-in" />
+
+                    <div style="margin-top: 1rem; text-align: center;">
+                        <p:commandLink value="Forgot Password?"
+                                       type="button"
+                                       onclick="PF('forgotPwdDlg').show();" />
+                    </div>
+                </div>
+            </h:form>
+        </p:card>
+    </div>
+
+    <!-- Self-Service Password Reset Request Dialog -->
+    <p:dialog header="Reset Password" widgetVar="forgotPwdDlg" modal="true" resizable="false" width="420">
+        <h:form id="forgotPwdForm">
+            <p style="margin-top: 0; font-size: 0.9em; color: #555;">
+                Select your Organisation and enter your Account Name. A password reset link will be sent to your registered email address.
+            </p>
+            <div class="ui-fluid">
+                <div class="p-field" style="margin-bottom: 1rem;">
+                    <p:outputLabel for="resetOrg" value="Organisation" />
+                    <p:selectOneMenu id="resetOrg"
+                                     value="#{passwordResetController.selectedOrganisationId}"
+                                     converter="jakarta.faces.Integer"
+                                     required="true"
+                                     requiredMessage="Please select your Organisation.">
+                        <f:selectItem itemLabel="-- Select Organisation --" itemValue="#{null}" noSelectionOption="true" />
+                        <f:selectItems value="#{passwordResetController.activeOrganisations}" var="item"
+                                       itemLabel="#{item.organisationName}#{not empty item.organisationCode ? ' ('.concat(item.organisationCode).concat(')') : ''}"
+                                       itemValue="#{item.organisationId}" />
+                    </p:selectOneMenu>
+                </div>
+
+                <div class="p-field" style="margin-bottom: 1.25rem;">
+                    <p:outputLabel for="resetAcct" value="Account Name" />
+                    <p:inputText id="resetAcct"
+                                 value="#{passwordResetController.accountName}"
+                                 required="true"
+                                 requiredMessage="Please enter your Account Name." />
+                </div>
+
+                <p:messages id="forgotMessages" showDetail="true" closable="true" />
+
+                <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 1rem;">
+                    <p:commandButton value="Cancel"
+                                     type="button"
+                                     onclick="PF('forgotPwdDlg').hide();"
+                                     styleClass="ui-button-secondary"
+                                     style="width: auto;" />
+                    <p:commandButton value="Send Reset Link"
+                                     action="#{passwordResetController.submitForgotPassword()}"
+                                     update="forgotMessages :loginForm:messages"
+                                     oncomplete="if (!args.validationFailed) { PF('forgotPwdDlg').hide(); }"
+                                     icon="pi pi-envelope"
+                                     style="width: auto;" />
+                </div>
+            </div>
+        </h:form>
+    </p:dialog>
+</h:body>
+</html>
+
