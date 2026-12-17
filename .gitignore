@@ -1,0 +1,10 @@
+build/
+dist/
+.ant-targets-build.xml
+*.war
+*.class
+.DS_Store
+src/survey.properties
+*.bak
+jakarta.*
+docs/Credentials.txt

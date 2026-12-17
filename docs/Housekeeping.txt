@@ -1,0 +1,49 @@
+Oracle Cloud Instance Housekeeping
+
+• Schedule:
+  Daily at 02:30 UTC via root's crontab (30 2 * * * /usr/local/bin/backup-survey.sh).
+
+• Token Cleanup:
+  Purges rows from public.password_reset_token where expires_at or used_at is older than 24 hours before taking the database dump.
+
+• Database Backup:
+  Custom-format compressed pg_dump of ntm saved to /var/backups/survey/ntm_db_YYYY-MM-DD_HH-MM.dump.
+
+• Application & Config Backup:
+  Tarball (/var/backups/survey/survey_app_YYYY-MM-DD_HH-MM.tar.gz) containing:
+	• /opt/tomee/conf
+	• /opt/tomee/webapps/survey.war
+	• /etc/default/tomee (SMTP credentials)
+	• /etc/systemd/system/tomee.service.d (systemd EnvironmentFile drop-in)
+	• /etc/nginx/sites-available
+	• /etc/letsencrypt
+
+• Retention & Security:
+  Files are locked down with chmod 600 (readable only by root), keeping the 3 most recent .dump files and 3 most recent .tar.gz archives.
+
+
+--SQL Query to check the daily summary row(s) for disk space usage:
+PGPASSWORD='<database password>' psql -h 127.0.0.1 -U appuser -d ntm -c "
+SELECT log_id,
+       recorded_at,
+       total_file_count,
+       pg_size_pretty(full_dir_bytes) AS full_size,
+       pg_size_pretty(thumbs_dir_bytes) AS thumbs_size,
+       pg_size_pretty(total_photos_bytes) AS total_photos,
+       pg_size_pretty(partition_usable_bytes) AS disk_free,
+       ROUND((partition_used_bytes::numeric / NULLIF(partition_total_bytes, 0)) * 100, 1) AS disk_used_pct
+FROM public.system_storage_log
+ORDER BY recorded_at DESC
+LIMIT 10;
+"
+
+--SQL Query to check  the per-organisation breakdown from the latest run, for disk space usage:
+PGPASSWORD='<database password>' psql -h 127.0.0.1 -U appuser -d ntm -c "
+SELECT elem->>'organisation' AS organisation,
+       (elem->>'photo_count')::int AS photo_count,
+       pg_size_pretty((elem->>'full_size_bytes')::bigint) AS full_size
+FROM public.system_storage_log,
+     jsonb_array_elements(org_usage_json) AS elem
+WHERE log_id = (SELECT MAX(log_id) FROM public.system_storage_log);
+"
+

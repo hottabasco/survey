@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Quote Management</title>
+    <meta charset="UTF-8"/>
+    <h:outputStylesheet library="css" name="style.css" />
+    <h:outputScript library="js" name="quoteClipboard.js" />
+</h:head>
+
+<h:body>
+    <p:growl id="growlMessages" showDetail="true" life="4000" />
+
+    <h2>Contractor Quotes Management</h2>
+
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+        <ui:include src="/WEB-INF/includes/quoteForm.xhtml" />
+        <ui:include src="/WEB-INF/includes/quoteTable.xhtml" />
+    </div>
+
+    <ui:include src="/WEB-INF/includes/quotePhotoDialog.xhtml" />
+    <ui:include src="/WEB-INF/includes/subPageFooter.xhtml" />
+</h:body>
+</html>
+

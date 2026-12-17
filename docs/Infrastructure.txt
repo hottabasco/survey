@@ -1,0 +1,35 @@
+Infrastructure for the Survey Application:
+ 
+The 'Survey' application manages Building Survey data, Contractors, Quotes and Application users.
+The application uses:
+    a Postgresql v16.15 database in production
+    a Postgresql v19    database in the development environment
+    JDBC (PgJDBC) v42.7.15
+The application build stack is Jakarta Faces 4, Primefaces v16.0.3 and Java jdk-25.0.5.1 (LTS)
+The application is deployed to TomEE v10.2.0 in both development and production environments.
+The application is built using ant v1.10.17, all development is from the command line rather than using an IDE.
+The Development environment exists on a local PC running Linux Mint 22.3, where Tomcat is configured to serve https directly.
+The Production environment is an Oracle Cloud Instance, running Ubuntu 24 LTS, where Tomcat is proxied via ngx to deal with https and SSL certificates.
+The Oracle Cloud Instance has DNS provided via duckdns.
+
+Oracle Cloud Instance:
+  Instance public IP address:  <intentionally blanked out>
+  Console URL: https://cloud.oracle.com/compute/instances?region=uk-london-1
+  Cloud account name: <intentionally blanked out> 
+  User name:  <intentionally blanked out>
+  Password: <intentionally blanked out>
+
+Oracle Cloud Instance: SSL certificates provided via LetsEncrypt
+$ sudo certbot certificates 2>/dev/null || sudo ls -l /etc/letsencrypt/live/ 2>/dev/null
+Found the following certs:
+  Certificate Name: quaker-surveys.duckdns.org
+    Serial Number: 50777b29d39eb6c8edd1324bf8c41c0dac3
+    Key Type: ECDSA
+    Domains: quaker-surveys.duckdns.org
+    Expiry Date: 2027-03-06 15:42:42+00:00 (VALID: 80 days)
+    Certificate Path: /etc/letsencrypt/live/quaker-surveys.duckdns.org/fullchain.pem
+    Private Key Path: /etc/letsencrypt/live/quaker-surveys.duckdns.org/privkey.pem
+
+Self Service Password Resets
+  Oracle Cloud Instance uses Gmail SMTP (dqm.quakers@gmail.com) to handle password reset self service functionality
+

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:ui="jakarta.faces.facelets">
+
+    <h:head>
+        <title>Survey Management System</title>
+        <meta charset="UTF-8"/>
+        <h:outputStylesheet library="css" name="style.css" />
+        <h:outputScript library="js" name="clipboard.js" />
+    </h:head>
+
+    <h:body>
+        <p:growl id="growlMessages" widgetVar="growlWidget" showDetail="true" life="4000" />
+
+        <h2>Survey Records Control Panel</h2>
+
+        <div class="main-layout">
+            <ui:include src="/WEB-INF/includes/surveyForm.xhtml" />
+            <ui:include src="/WEB-INF/includes/surveyTable.xhtml" />
+        </div>
+
+        <ui:include src="/WEB-INF/includes/surveyFooter.xhtml" />
+    </h:body>
+</html>
+

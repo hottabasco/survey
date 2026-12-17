@@ -1,0 +1,50 @@
+.main-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.left-panel {
+    flex: 0 0 380px; /* Fixed sidebar width; adjust as needed */
+    max-width: 100%;
+}
+
+.right-panel {
+    flex: 1;
+    min-width: 0; /* Prevents PrimeFaces dataTable from overflowing horizontally */
+}
+
+/* Stack vertically on smaller screens */
+@media (max-width: 900px) {
+    .main-layout {
+        flex-direction: column;
+    }
+    .left-panel {
+        flex: 1 1 auto;
+        width: 100%;
+    }
+}
+
+/* Login Page Layout */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 90vh;
+}
+
+.login-card {
+    width: 350px;
+}
+
+/* Bottom Footer Bar */
+.page-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid #dee2e6;
+}
+

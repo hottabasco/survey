@@ -1,0 +1,188 @@
+The 'Survey' application database contains the following tables:
+
+organisation:
+    organisation_id serial NOT NULL,
+    organisation_name character varying(30) COLLATE pg_catalog."default" NOT NULL,
+    organisation_code character varying(4) COLLATE pg_catalog."default",
+    address character varying(100) COLLATE pg_catalog."default",
+    start_date date NOT NULL DEFAULT CURRENT_DATE,
+    organisation_active boolean DEFAULT true,
+    CONSTRAINT organisation_pkey PRIMARY KEY (organisation_id)
+
+survey_report:
+    item_id numeric NOT NULL,
+    data_set_id integer NOT NULL,
+    "Type" character varying COLLATE pg_catalog."default",
+    "Element Type" character varying COLLATE pg_catalog."default" NOT NULL,
+    "Location" character varying COLLATE pg_catalog."default" NOT NULL,
+    "Description" character varying COLLATE pg_catalog."default" NOT NULL,
+    "Maintenance Required" character varying COLLATE pg_catalog."default" NOT NULL,
+    "Priority" boolean,
+    "Tranche" character varying COLLATE pg_catalog."default",
+    "Notes" character varying COLLATE pg_catalog."default",
+    terms character varying COLLATE pg_catalog."default",
+    organisation_id integer NOT NULL,
+    CONSTRAINT survey_report_pkey PRIMARY KEY (data_set_id, item_id),
+    CONSTRAINT survey_report_organisation_id_fkey FOREIGN KEY (organisation_id)
+        REFERENCES public.organisation (organisation_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION,
+    CONSTRAINT survey_report_survey_data_set_id_fkey FOREIGN KEY (data_set_id)
+        REFERENCES public.survey_data_set (data_set_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+
+usr:
+    usr_id serial NOT NULL,
+    account_name character varying COLLATE pg_catalog."default" NOT NULL,
+    first_name character varying COLLATE pg_catalog."default" NOT NULL,
+    last_name character varying COLLATE pg_catalog."default" NOT NULL,
+    role character varying COLLATE pg_catalog."default" NOT NULL,
+    password character varying COLLATE pg_catalog."default" NOT NULL,
+    start_date date NOT NULL DEFAULT CURRENT_DATE,
+    end_date date,
+    organisation_id integer NOT NULL,
+    email_address character varying(255) COLLATE pg_catalog."default",
+    CONSTRAINT usr_pkey PRIMARY KEY (usr_id),
+    CONSTRAINT usr_account_name_organisation_id_key UNIQUE (account_name, organisation_id),
+    CONSTRAINT usr_organisation_id_fkey FOREIGN KEY (organisation_id)
+        REFERENCES public.organisation (organisation_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION,
+    CONSTRAINT usr_role_check CHECK (role::text = ANY (ARRAY['ADMIN'::character varying::text, 'EDITOR'::character varying::text, 'VIEWER'::character varying::text]))
+--
+-- because this already includes CONSTRAINT usr_account_name_organisation_id_key UNIQUE (account_name, organisation_id), PostgreSQL will
+-- automatically creates an identical B-tree index on (account_name, organisation_id)
+--
+
+survey_data_set:
+    data_set_id serial NOT NULL,
+    data_set_name character varying(20) COLLATE pg_catalog."default",
+    data_set_description text COLLATE pg_catalog."default" NOT NULL,
+    start_date date NOT NULL DEFAULT CURRENT_DATE,
+    end_date date,
+    organisation_id integer,
+    CONSTRAINT survey_data_set_pkey PRIMARY KEY (data_set_id),
+    CONSTRAINT survey_data_set_organisation_id_fkey FOREIGN KEY (organisation_id)
+        REFERENCES public.organisation (organisation_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+
+contractor:
+    contractor_id serial NOT NULL,
+    business_name character varying(20) COLLATE pg_catalog."default" NOT NULL,
+    contact_name character varying(20) COLLATE pg_catalog."default",
+    trade character varying(20) COLLATE pg_catalog."default",
+    email_address character varying(100) COLLATE pg_catalog."default",
+    phone character varying(20) COLLATE pg_catalog."default",
+    address character varying(200) COLLATE pg_catalog."default",
+    notes text COLLATE pg_catalog."default",
+    start_date date NOT NULL DEFAULT CURRENT_DATE,
+    end_date date,
+    sort_code character(8) COLLATE pg_catalog."default",
+    account_number character(12) COLLATE pg_catalog."default",
+    bank_account_name character varying(40) COLLATE pg_catalog."default",
+    company_number character varying(10) COLLATE pg_catalog."default",
+    mobile character varying(20) COLLATE pg_catalog."default",
+    terms character varying(200) COLLATE pg_catalog."default",
+    organisation_id integer,
+    CONSTRAINT contractor_pkey PRIMARY KEY (contractor_id),
+    CONSTRAINT contractor_business_name_key UNIQUE (business_name),
+    CONSTRAINT contractor_organisation_id_fkey FOREIGN KEY (organisation_id)
+        REFERENCES public.organisation (organisation_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+
+quote:
+    quote_id serial NOT NULL,
+    contractor_id integer NOT NULL,
+    contractor_name character varying(20) COLLATE pg_catalog."default" NOT NULL,
+    quote_title character varying COLLATE pg_catalog."default",
+    qoute_date date NOT NULL DEFAULT CURRENT_DATE,
+    quote_option character varying COLLATE pg_catalog."default",
+    quote_body character varying COLLATE pg_catalog."default",
+    data_set_id integer,
+    data_set_name character varying(20) COLLATE pg_catalog."default",
+    tranche character varying(20) COLLATE pg_catalog."default",
+    quote_active boolean DEFAULT true,
+    quote_accepted boolean DEFAULT false,
+    price numeric(10,2),
+    organisation_id integer,
+    CONSTRAINT quote_pkey PRIMARY KEY (quote_id),
+    CONSTRAINT quote_contractor_id_fkey FOREIGN KEY (contractor_id)
+        REFERENCES public.contractor (contractor_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION,
+    CONSTRAINT quote_contractor_name_fkey FOREIGN KEY (contractor_name)
+        REFERENCES public.contractor (business_name) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION,
+    CONSTRAINT quote_organisation_id_fkey FOREIGN KEY (organisation_id)
+        REFERENCES public.organisation (organisation_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+
+quote_photograph:
+    quote_photograph_id serial NOT NULL,
+    quote_id integer NOT NULL,
+    organisation_id integer,
+    original_filename character varying(255) COLLATE pg_catalog."default" NOT NULL,
+    storage_filename character varying(100) COLLATE pg_catalog."default" NOT NULL,
+    thumbnail_filename character varying(100) COLLATE pg_catalog."default" NOT NULL,
+    content_type character varying(50) COLLATE pg_catalog."default" NOT NULL,
+    file_size_bytes bigint NOT NULL,
+    caption character varying(255) COLLATE pg_catalog."default",
+    display_order integer NOT NULL DEFAULT 0,
+    uploaded_at timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT quote_photograph_pkey PRIMARY KEY (quote_photograph_id),
+    CONSTRAINT quote_photograph_storage_filename_key UNIQUE (storage_filename),
+    CONSTRAINT quote_photograph_thumbnail_filename_key UNIQUE (thumbnail_filename),
+    CONSTRAINT quote_photograph_quote_id_fkey FOREIGN KEY (quote_id)
+        REFERENCES public.quote (quote_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE CASCADE,
+    CONSTRAINT quote_photograph_organisation_id_fkey FOREIGN KEY (organisation_id)
+        REFERENCES public.organisation (organisation_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE NO ACTION
+
+CREATE INDEX idx_quote_photograph_quote_id
+    ON public.quote_photograph USING btree (quote_id);
+
+password_reset_token:
+    token_id serial NOT NULL,
+    usr_id integer NOT NULL,
+    token_hash character varying(64) COLLATE pg_catalog."default" NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    used_at timestamp with time zone,
+    created_at timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT password_reset_token_pkey PRIMARY KEY (token_id),
+    CONSTRAINT password_reset_token_hash_key UNIQUE (token_hash),
+    CONSTRAINT password_reset_token_usr_id_fkey FOREIGN KEY (usr_id)
+        REFERENCES public.usr (usr_id) MATCH SIMPLE
+        ON UPDATE NO ACTION
+        ON DELETE CASCADE
+
+system_storage_log:
+    log_id serial NOT NULL,
+    recorded_at timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    total_file_count integer NOT NULL,
+    full_dir_bytes bigint NOT NULL,
+    thumbs_dir_bytes bigint NOT NULL,
+    total_photos_bytes bigint NOT NULL,
+    partition_total_bytes bigint NOT NULL,
+    partition_usable_bytes bigint NOT NULL,
+    partition_used_bytes bigint NOT NULL,
+    org_usage_json jsonb NOT NULL,
+    top_files_json jsonb NOT NULL,
+    tomee_logs_file_count integer NOT NULL DEFAULT 0,
+    tomee_logs_dir_bytes bigint NOT NULL DEFAULT 0,
+    top_log_files_json jsonb NOT NULL DEFAULT '[]'::jsonb,
+    CONSTRAINT system_storage_log_pkey PRIMARY KEY (log_id)
+
+ALTER TABLE IF EXISTS public.system_storage_log OWNER to appuser;
+
+CREATE INDEX IF NOT EXISTS idx_system_storage_log_recorded_at
+    ON public.system_storage_log USING btree
+    (recorded_at DESC NULLS FIRST)
