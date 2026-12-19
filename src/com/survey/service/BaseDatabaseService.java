@@ -31,19 +31,34 @@ public abstract class BaseDatabaseService implements Serializable {
 
     @PostConstruct
     public void init() {
+        String rawEnv = System.getenv("SURVEY_ENV");
+        String env = (rawEnv != null && !rawEnv.isBlank()) ? rawEnv.trim().toLowerCase() : "dev";
+        String propsFilename = "survey-" + env + ".properties";
+
         Properties props = new Properties();
-        try (InputStream input = Thread.currentThread().getContextClassLoader().getResourceAsStream("survey.properties")) {
-            if (input == null) {
-                throw new IllegalStateException("Missing survey.properties on classpath");
-            }
-            props.load(input);
+        ClassLoader cl = Thread.currentThread().getContextClassLoader();
+        InputStream input = cl.getResourceAsStream(propsFilename);
+
+        if (input == null) {
+            logger.log(Level.WARNING, "{0} not found on classpath; falling back to survey.properties", propsFilename);
+            propsFilename = "survey.properties";
+            input = cl.getResourceAsStream(propsFilename);
+        }
+
+        if (input == null) {
+            throw new IllegalStateException("Missing " + propsFilename + " on classpath");
+        }
+
+        try (InputStream stream = input) {
+            props.load(stream);
             this.appProperties = props;
-            this.dbUrl = props.getProperty("db.url");
-            this.dbUser = props.getProperty("db.user");
-            this.dbPassword = props.getProperty("db.password");
-            this.photoStorageDir = props.getProperty("quote.photos.dir", "/var/app-data/quote-photos");
+            this.dbUrl = getProperty("db.url", null);
+            this.dbUser = getProperty("db.user", null);
+            this.dbPassword = getProperty("db.password", null);
+            this.photoStorageDir = getProperty("quote.photos.dir", "/var/app-data/quote-photos");
+            logger.log(Level.INFO, "Loaded configuration from {0} (SURVEY_ENV={1})", new Object[]{propsFilename, env});
         } catch (IOException e) {
-            throw new IllegalStateException("Failed to load survey.properties", e);
+            throw new IllegalStateException("Failed to load " + propsFilename, e);
         }
     }
 

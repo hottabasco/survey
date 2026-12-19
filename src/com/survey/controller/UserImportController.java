@@ -104,7 +104,7 @@ public class UserImportController {
                 }
 
                 String emailStr = requireNonEmpty(cols.get(8), "Email Address", lineNum);
-                if (emailStr != null && !emailStr.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+                if (emailStr != null && !emailStr.matches("^[^@\\s]+@([^@\\s.]+\\.)+[^@\\s.]+$")) {
                     throw new IllegalArgumentException("Line " + lineNum + ": 'Email Address' is not a valid email format.");
                 }
                 u.setEmailAddress(emailStr);

@@ -51,7 +51,7 @@
                                      required="true"
                                      requiredMessage="Email Address is required."
                                      validatorMessage="Please enter a valid email address.">
-                            <f:validateRegex pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" />
+                            <f:validateRegex pattern="^[^@\s]+@([^@\s.]+\.)+[^@\s.]+$" />
                         </p:inputText>
                         
                         <p:outputLabel for="role" value="Role:"/>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Survey System - Request Account</title>
+    <meta charset="UTF-8"/>
+    <h:outputStylesheet library="css" name="style.css" />
+</h:head>
+<h:body>
+    <div class="login-container">
+        <p:card styleClass="login-card" style="max-width: 500px; width: 100%;">
+            <f:facet name="title">Request New Account</f:facet>
+
+            <h:form id="requestAccountForm">
+                <p:messages id="messages" showDetail="true" closable="true" />
+
+                <h:panelGroup rendered="#{!requestAccountController.submitted}">
+                    <div class="ui-fluid">
+                        <div class="p-field" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="reqOrg" value="Organisation:" />
+                            <p:selectOneMenu id="reqOrg"
+                                             value="#{requestAccountController.newUser.organisationId}"
+                                             converter="jakarta.faces.Integer"
+                                             required="true"
+                                             requiredMessage="Please select an Organisation.">
+                                <f:selectItem itemLabel="-- Select Organisation --" itemValue="" noSelectionOption="true" />
+                                <f:selectItems value="#{requestAccountController.activeOrganisations}" var="item"
+                                               itemLabel="#{item.organisationName}#{not empty item.organisationCode ? ' ('.concat(item.organisationCode).concat(')') : ''}"
+                                               itemValue="#{item.organisationId}" />
+                            </p:selectOneMenu>
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="reqAcct" value="Account Name:" />
+                            <p:inputText id="reqAcct"
+                                         value="#{requestAccountController.newUser.accountName}"
+                                         required="true"
+                                         requiredMessage="Account Name is required." />
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="reqFname" value="First Name:" />
+                            <p:inputText id="reqFname"
+                                         value="#{requestAccountController.newUser.firstName}"
+                                         required="true"
+                                         requiredMessage="First Name is required." />
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="reqLname" value="Last Name:" />
+                            <p:inputText id="reqLname"
+                                         value="#{requestAccountController.newUser.lastName}"
+                                         required="true"
+                                         requiredMessage="Last Name is required." />
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="reqEmail" value="Email Address:" />
+                            <p:inputText id="reqEmail"
+                                         value="#{requestAccountController.newUser.emailAddress}"
+                                         placeholder="user@example.com"
+                                         required="true"
+                                         requiredMessage="Email Address is required."
+                                         validatorMessage="Please enter a valid email address.">
+                                <f:validateRegex pattern="^[^@\s]+@([^@\s.]+\.)+[^@\s.]+$" />
+                            </p:inputText>
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="reqRole" value="Requested Role:" />
+                            <p:selectOneMenu id="reqRole"
+                                             value="#{requestAccountController.newUser.role}"
+                                             required="true"
+                                             requiredMessage="Role is required.">
+                                <f:selectItem itemLabel="VIEWER" itemValue="VIEWER" />
+                                <f:selectItem itemLabel="EDITOR" itemValue="EDITOR" />
+                                <f:selectItem itemLabel="ADMIN" itemValue="ADMIN" />
+                            </p:selectOneMenu>
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1rem;">
+                            <p:outputLabel for="reqPwd" value="Password (min 8 characters):" />
+                            <p:password id="reqPwd"
+                                        value="#{requestAccountController.newUser.plainPassword}"
+                                        feedback="true"
+                                        required="true"
+                                        requiredMessage="Password is required." />
+                        </div>
+
+                        <div class="p-field" style="margin-bottom: 1.5rem;">
+                            <p:outputLabel for="reqConfirmPwd" value="Confirm Password:" />
+                            <p:password id="reqConfirmPwd"
+                                        value="#{requestAccountController.confirmPassword}"
+                                        feedback="false"
+                                        required="true"
+                                        requiredMessage="Please confirm your password." />
+                        </div>
+
+                        <p:commandButton value="Submit Account Request"
+                                         action="#{requestAccountController.submitRequest()}"
+                                         update="requestAccountForm"
+                                         icon="pi pi-user-plus" />
+                    </div>
+                </h:panelGroup>
+
+                <div style="margin-top: 1.25rem; text-align: center;">
+                    <p:link outcome="login" value="Back to Sign In" />
+                </div>
+            </h:form>
+        </p:card>
+    </div>
+</h:body>
+</html>
+

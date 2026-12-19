@@ -413,4 +413,98 @@ public class UserService extends BaseDatabaseService {
             throw new IllegalStateException("SHA-256 algorithm unavailable", e);
         }
     }
+    public void requestNewAccount(User u, String baseUrl) throws SQLException {
+        if (u.getPlainPassword() == null || u.getPlainPassword().trim().length() < 8) {
+            throw new SQLException("Password must be at least 8 characters long.");
+        }
+
+        String hashed = BCrypt.hashpw(u.getPlainPassword().trim(), BCrypt.gensalt());
+        String insertSql = "INSERT INTO public.usr " +
+            "(account_name, first_name, last_name, role, password, start_date, end_date, organisation_id, email_address, status) " +
+            "VALUES (?, ?, ?, ?, ?, CURRENT_DATE, NULL, ?, ?, 'REQUESTED')";
+
+        try (Connection conn = getConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
+                ps.setString(1, u.getAccountName().trim());
+                ps.setString(2, u.getFirstName().trim());
+                ps.setString(3, u.getLastName().trim());
+                ps.setString(4, u.getRole().trim());
+                ps.setString(5, hashed);
+                ps.setInt(6, u.getOrganisationId());
+                ps.setString(7, trimOrNull(u.getEmailAddress()));
+                ps.executeUpdate();
+            } catch (SQLException e) {
+                if ("23505".equals(e.getSQLState())) {
+                    throw new SQLException("That Account Name is already registered for the selected Organisation.");
+                }
+                throw e;
+            }
+
+            // Notify active ADMIN users for this organisation
+            String adminLookupSql = "SELECT u.first_name, u.email_address, o.organisation_name " +
+                "FROM public.usr u " +
+                "LEFT JOIN public.organisation o ON u.organisation_id = o.organisation_id " +
+                "WHERE u.organisation_id = ? " +
+                "AND u.role = 'ADMIN' " +
+                "AND u.status = 'ACTIVE' " +
+                "AND u.start_date <= CURRENT_DATE " +
+                "AND (u.end_date IS NULL OR u.end_date >= CURRENT_DATE) " +
+                "AND u.email_address IS NOT NULL " +
+                "AND TRIM(u.email_address) <> ''";
+
+            try (PreparedStatement adminPs = conn.prepareStatement(adminLookupSql)) {
+                adminPs.setInt(1, u.getOrganisationId());
+                try (ResultSet rs = adminPs.executeQuery()) {
+                    while (rs.next()) {
+                        String adminFirstName = rs.getString("first_name");
+                        String adminEmail = rs.getString("email_address");
+                        String orgName = rs.getString("organisation_name");
+                        try {
+                            emailService.sendAccountRequestNotification(adminEmail, adminFirstName, u, orgName, baseUrl);
+                        } catch (Exception mailEx) {
+                            logger.log(Level.WARNING, "Failed to send account request notification to " + adminEmail, mailEx);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public boolean changePassword(BigDecimal usrId, String currentPlainPassword, String newPlainPassword) throws SQLException {
+        if (usrId == null || currentPlainPassword == null || newPlainPassword == null) {
+            return false;
+        }
+        String trimmedCurrent = currentPlainPassword.trim();
+        String trimmedNew = newPlainPassword.trim();
+
+        if (trimmedNew.length() < 8) {
+            throw new SQLException("New password must be at least 8 characters long.");
+        }
+
+        String selectSql = "SELECT password FROM public.usr WHERE usr_id = ? AND status = 'ACTIVE'";
+        String updateSql = "UPDATE public.usr SET password = ? WHERE usr_id = ?";
+
+        try (Connection conn = getConnection()) {
+            String storedHash = null;
+            try (PreparedStatement ps = conn.prepareStatement(selectSql)) {
+                ps.setBigDecimal(1, usrId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        storedHash = rs.getString("password");
+                    }
+                }
+            }
+
+            if (storedHash == null || !BCrypt.checkpw(trimmedCurrent, storedHash)) {
+                return false;
+            }
+
+            String newHash = BCrypt.hashpw(trimmedNew, BCrypt.gensalt());
+            try (PreparedStatement updatePs = conn.prepareStatement(updateSql)) {
+                updatePs.setString(1, newHash);
+                updatePs.setBigDecimal(2, usrId);
+                return updatePs.executeUpdate() == 1;
+            }
+        }
+    }
 }

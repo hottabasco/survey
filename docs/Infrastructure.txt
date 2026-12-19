@@ -33,3 +33,7 @@ Found the following certs:
 Self Service Password Resets
   Oracle Cloud Instance uses Gmail SMTP (dqm.quakers@gmail.com) to handle password reset self service functionality
 
+
+Email / SMTP 
+The Production system gets its SMTP configuration from the tomcat sentenv.sh and the development environment gets its SMTP from survey.properties
+Its don this way so that the survey.properties can stay the same for both environments. Unhappy with this arrangement.
