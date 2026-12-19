@@ -38,15 +38,35 @@ public class LoginController implements Serializable {
     public String login() {
         User authenticatedUser = userService.authenticate(selectedOrganisationId, username, password);
 
-        if (authenticatedUser != null) {
-            this.currentUser = authenticatedUser;
-            this.password = null; // Clear password from memory
-            return "/index.xhtml?faces-redirect=true";
-        } else {
+        if (authenticatedUser == null) {
             FacesContext.getCurrentInstance().addMessage(null,
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, "Login Failed", "Invalid organisation, credentials, or inactive account."));
             return null;
         }
+
+        String status = authenticatedUser.getStatus();
+
+        if ("DEACTIVATED".equalsIgnoreCase(status)) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Login Failed", "Your account is Inactive"));
+            return null;
+        }
+
+        if ("REQUESTED".equalsIgnoreCase(status)) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Login Failed", "Account is waiting for Authorization"));
+            return null;
+        }
+
+        if (!"ACTIVE".equalsIgnoreCase(status)) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Login Failed", "Invalid organisation, credentials, or inactive account."));
+            return null;
+        }
+
+        this.currentUser = authenticatedUser;
+        this.password = null; // Clear password from memory
+        return "/index.xhtml?faces-redirect=true";
     }
 
     public String logout() {

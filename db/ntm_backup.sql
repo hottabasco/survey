@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict FuU1vUUeXPSuTevqtUzStGnqFiRkHzzftr1mMA3dsxKNW3eyTxSX1wPvUTs3ny6
+\restrict KYo2OR3NNwjo19J7cxWwdGNnBc0dgkS5haXI2CbedTcfkSYRbuazgSEBUYd1ZMn
 
 -- Dumped from database version 19.0 (Ubuntu 19.0-2.pgdg24.04+1)
 -- Dumped by pg_dump version 19.0 (Ubuntu 19.0-2.pgdg24.04+1)
@@ -19,70 +19,21 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
-ALTER TABLE IF EXISTS ONLY public.usr DROP CONSTRAINT IF EXISTS usr_organisation_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.survey_report DROP CONSTRAINT IF EXISTS survey_report_survey_data_set_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.survey_report DROP CONSTRAINT IF EXISTS survey_report_organisation_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.survey_data_set DROP CONSTRAINT IF EXISTS survey_data_set_organisation_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.quote_photograph DROP CONSTRAINT IF EXISTS quote_photograph_quote_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.quote_photograph DROP CONSTRAINT IF EXISTS quote_photograph_organisation_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.quote DROP CONSTRAINT IF EXISTS quote_organisation_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.quote DROP CONSTRAINT IF EXISTS quote_contractor_name_fkey;
-ALTER TABLE IF EXISTS ONLY public.quote DROP CONSTRAINT IF EXISTS quote_contractor_id_fkey;
-ALTER TABLE IF EXISTS ONLY public.contractor DROP CONSTRAINT IF EXISTS contractor_organisation_id_fkey;
-DROP INDEX IF EXISTS public.usr_account_name_organisation_id_idx;
-DROP INDEX IF EXISTS public.idx_system_storage_log_recorded_at;
-DROP INDEX IF EXISTS public.idx_quote_photograph_quote_id;
-DROP INDEX IF EXISTS public.idx_contractor_organisation_id;
-ALTER TABLE IF EXISTS ONLY public.usr DROP CONSTRAINT IF EXISTS usr_pkey;
-ALTER TABLE IF EXISTS ONLY public.usr DROP CONSTRAINT IF EXISTS usr_account_name_organisation_id_key;
-ALTER TABLE IF EXISTS ONLY public.system_storage_log DROP CONSTRAINT IF EXISTS system_storage_log_pkey;
-ALTER TABLE IF EXISTS ONLY public.survey_report DROP CONSTRAINT IF EXISTS survey_report_pkey;
-ALTER TABLE IF EXISTS ONLY public.survey_data_set DROP CONSTRAINT IF EXISTS survey_data_set_pkey;
-ALTER TABLE IF EXISTS ONLY public.quote DROP CONSTRAINT IF EXISTS quote_pkey;
-ALTER TABLE IF EXISTS ONLY public.quote_photograph DROP CONSTRAINT IF EXISTS quote_photograph_thumbnail_filename_key;
-ALTER TABLE IF EXISTS ONLY public.quote_photograph DROP CONSTRAINT IF EXISTS quote_photograph_storage_filename_key;
-ALTER TABLE IF EXISTS ONLY public.quote_photograph DROP CONSTRAINT IF EXISTS quote_photograph_pkey;
-ALTER TABLE IF EXISTS ONLY public.organisation DROP CONSTRAINT IF EXISTS organisation_pkey;
-ALTER TABLE IF EXISTS ONLY public.contractor DROP CONSTRAINT IF EXISTS contractor_pkey;
-ALTER TABLE IF EXISTS ONLY public.contractor DROP CONSTRAINT IF EXISTS contractor_business_name_key;
-ALTER TABLE IF EXISTS public.usr ALTER COLUMN usr_id DROP DEFAULT;
-ALTER TABLE IF EXISTS public.system_storage_log ALTER COLUMN log_id DROP DEFAULT;
-ALTER TABLE IF EXISTS public.survey_report ALTER COLUMN item_id DROP DEFAULT;
-ALTER TABLE IF EXISTS public.survey_data_set ALTER COLUMN data_set_id DROP DEFAULT;
-ALTER TABLE IF EXISTS public.quote_photograph ALTER COLUMN quote_photograph_id DROP DEFAULT;
-ALTER TABLE IF EXISTS public.quote ALTER COLUMN quote_id DROP DEFAULT;
-ALTER TABLE IF EXISTS public.organisation ALTER COLUMN organisation_id DROP DEFAULT;
-ALTER TABLE IF EXISTS public.contractor ALTER COLUMN contractor_id DROP DEFAULT;
-DROP SEQUENCE IF EXISTS public.usr_usr_id_seq;
-DROP TABLE IF EXISTS public.usr;
-DROP SEQUENCE IF EXISTS public.system_storage_log_log_id_seq;
-DROP TABLE IF EXISTS public.system_storage_log;
-DROP SEQUENCE IF EXISTS public.survey_report_item_id_seq;
-DROP TABLE IF EXISTS public.survey_report;
-DROP SEQUENCE IF EXISTS public.survey_data_set_data_set_id_seq;
-DROP TABLE IF EXISTS public.survey_data_set;
-DROP SEQUENCE IF EXISTS public.quote_quote_id_seq;
-DROP SEQUENCE IF EXISTS public.quote_photograph_quote_photograph_id_seq;
-DROP TABLE IF EXISTS public.quote_photograph;
-DROP TABLE IF EXISTS public.quote;
-DROP SEQUENCE IF EXISTS public.organisation_organisation_id_seq;
-DROP TABLE IF EXISTS public.organisation;
-DROP SEQUENCE IF EXISTS public.contractor_contractor_id_seq;
-DROP TABLE IF EXISTS public.contractor;
--- *not* dropping schema, since initdb creates it
 --
--- Name: public; Type: SCHEMA; Schema: -; Owner: -
+-- Name: public; Type: SCHEMA; Schema: -; Owner: appuser
 --
 
 -- *not* creating schema, since initdb creates it
 
+
+ALTER SCHEMA public OWNER TO appuser;
 
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
 
 --
--- Name: contractor; Type: TABLE; Schema: public; Owner: -
+-- Name: contractor; Type: TABLE; Schema: public; Owner: appuser
 --
 
 CREATE TABLE public.contractor (
@@ -106,8 +57,10 @@ CREATE TABLE public.contractor (
 );
 
 
+ALTER TABLE public.contractor OWNER TO appuser;
+
 --
--- Name: contractor_contractor_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: contractor_contractor_id_seq; Type: SEQUENCE; Schema: public; Owner: appuser
 --
 
 CREATE SEQUENCE public.contractor_contractor_id_seq
@@ -119,15 +72,17 @@ CREATE SEQUENCE public.contractor_contractor_id_seq
     CACHE 1;
 
 
+ALTER SEQUENCE public.contractor_contractor_id_seq OWNER TO appuser;
+
 --
--- Name: contractor_contractor_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: contractor_contractor_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: appuser
 --
 
 ALTER SEQUENCE public.contractor_contractor_id_seq OWNED BY public.contractor.contractor_id;
 
 
 --
--- Name: organisation; Type: TABLE; Schema: public; Owner: -
+-- Name: organisation; Type: TABLE; Schema: public; Owner: appuser
 --
 
 CREATE TABLE public.organisation (
@@ -140,8 +95,10 @@ CREATE TABLE public.organisation (
 );
 
 
+ALTER TABLE public.organisation OWNER TO appuser;
+
 --
--- Name: organisation_organisation_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: organisation_organisation_id_seq; Type: SEQUENCE; Schema: public; Owner: appuser
 --
 
 CREATE SEQUENCE public.organisation_organisation_id_seq
@@ -153,15 +110,55 @@ CREATE SEQUENCE public.organisation_organisation_id_seq
     CACHE 1;
 
 
+ALTER SEQUENCE public.organisation_organisation_id_seq OWNER TO appuser;
+
 --
--- Name: organisation_organisation_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: organisation_organisation_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: appuser
 --
 
 ALTER SEQUENCE public.organisation_organisation_id_seq OWNED BY public.organisation.organisation_id;
 
 
 --
--- Name: quote; Type: TABLE; Schema: public; Owner: -
+-- Name: password_reset_token; Type: TABLE; Schema: public; Owner: appuser
+--
+
+CREATE TABLE public.password_reset_token (
+    token_id integer NOT NULL,
+    usr_id integer NOT NULL,
+    token_hash character varying(64) NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    used_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+
+ALTER TABLE public.password_reset_token OWNER TO appuser;
+
+--
+-- Name: password_reset_token_token_id_seq; Type: SEQUENCE; Schema: public; Owner: appuser
+--
+
+CREATE SEQUENCE public.password_reset_token_token_id_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.password_reset_token_token_id_seq OWNER TO appuser;
+
+--
+-- Name: password_reset_token_token_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: appuser
+--
+
+ALTER SEQUENCE public.password_reset_token_token_id_seq OWNED BY public.password_reset_token.token_id;
+
+
+--
+-- Name: quote; Type: TABLE; Schema: public; Owner: appuser
 --
 
 CREATE TABLE public.quote (
@@ -182,8 +179,10 @@ CREATE TABLE public.quote (
 );
 
 
+ALTER TABLE public.quote OWNER TO appuser;
+
 --
--- Name: quote_photograph; Type: TABLE; Schema: public; Owner: -
+-- Name: quote_photograph; Type: TABLE; Schema: public; Owner: appuser
 --
 
 CREATE TABLE public.quote_photograph (
@@ -201,8 +200,10 @@ CREATE TABLE public.quote_photograph (
 );
 
 
+ALTER TABLE public.quote_photograph OWNER TO appuser;
+
 --
--- Name: quote_photograph_quote_photograph_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: quote_photograph_quote_photograph_id_seq; Type: SEQUENCE; Schema: public; Owner: appuser
 --
 
 CREATE SEQUENCE public.quote_photograph_quote_photograph_id_seq
@@ -214,15 +215,17 @@ CREATE SEQUENCE public.quote_photograph_quote_photograph_id_seq
     CACHE 1;
 
 
+ALTER SEQUENCE public.quote_photograph_quote_photograph_id_seq OWNER TO appuser;
+
 --
--- Name: quote_photograph_quote_photograph_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: quote_photograph_quote_photograph_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: appuser
 --
 
 ALTER SEQUENCE public.quote_photograph_quote_photograph_id_seq OWNED BY public.quote_photograph.quote_photograph_id;
 
 
 --
--- Name: quote_quote_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: quote_quote_id_seq; Type: SEQUENCE; Schema: public; Owner: appuser
 --
 
 CREATE SEQUENCE public.quote_quote_id_seq
@@ -234,15 +237,17 @@ CREATE SEQUENCE public.quote_quote_id_seq
     CACHE 1;
 
 
+ALTER SEQUENCE public.quote_quote_id_seq OWNER TO appuser;
+
 --
--- Name: quote_quote_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: quote_quote_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: appuser
 --
 
 ALTER SEQUENCE public.quote_quote_id_seq OWNED BY public.quote.quote_id;
 
 
 --
--- Name: survey_data_set; Type: TABLE; Schema: public; Owner: -
+-- Name: survey_data_set; Type: TABLE; Schema: public; Owner: appuser
 --
 
 CREATE TABLE public.survey_data_set (
@@ -255,8 +260,10 @@ CREATE TABLE public.survey_data_set (
 );
 
 
+ALTER TABLE public.survey_data_set OWNER TO appuser;
+
 --
--- Name: survey_data_set_data_set_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: survey_data_set_data_set_id_seq; Type: SEQUENCE; Schema: public; Owner: appuser
 --
 
 CREATE SEQUENCE public.survey_data_set_data_set_id_seq
@@ -268,15 +275,17 @@ CREATE SEQUENCE public.survey_data_set_data_set_id_seq
     CACHE 1;
 
 
+ALTER SEQUENCE public.survey_data_set_data_set_id_seq OWNER TO appuser;
+
 --
--- Name: survey_data_set_data_set_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: survey_data_set_data_set_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: appuser
 --
 
 ALTER SEQUENCE public.survey_data_set_data_set_id_seq OWNED BY public.survey_data_set.data_set_id;
 
 
 --
--- Name: survey_report; Type: TABLE; Schema: public; Owner: -
+-- Name: survey_report; Type: TABLE; Schema: public; Owner: appuser
 --
 
 CREATE TABLE public.survey_report (
@@ -296,8 +305,10 @@ CREATE TABLE public.survey_report (
 );
 
 
+ALTER TABLE public.survey_report OWNER TO appuser;
+
 --
--- Name: survey_report_item_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: survey_report_item_id_seq; Type: SEQUENCE; Schema: public; Owner: appuser
 --
 
 CREATE SEQUENCE public.survey_report_item_id_seq
@@ -309,15 +320,17 @@ CREATE SEQUENCE public.survey_report_item_id_seq
     CACHE 1;
 
 
+ALTER SEQUENCE public.survey_report_item_id_seq OWNER TO appuser;
+
 --
--- Name: survey_report_item_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: survey_report_item_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: appuser
 --
 
 ALTER SEQUENCE public.survey_report_item_id_seq OWNED BY public.survey_report.item_id;
 
 
 --
--- Name: system_storage_log; Type: TABLE; Schema: public; Owner: -
+-- Name: system_storage_log; Type: TABLE; Schema: public; Owner: appuser
 --
 
 CREATE TABLE public.system_storage_log (
@@ -338,8 +351,10 @@ CREATE TABLE public.system_storage_log (
 );
 
 
+ALTER TABLE public.system_storage_log OWNER TO appuser;
+
 --
--- Name: system_storage_log_log_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: system_storage_log_log_id_seq; Type: SEQUENCE; Schema: public; Owner: appuser
 --
 
 CREATE SEQUENCE public.system_storage_log_log_id_seq
@@ -351,15 +366,17 @@ CREATE SEQUENCE public.system_storage_log_log_id_seq
     CACHE 1;
 
 
+ALTER SEQUENCE public.system_storage_log_log_id_seq OWNER TO appuser;
+
 --
--- Name: system_storage_log_log_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: system_storage_log_log_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: appuser
 --
 
 ALTER SEQUENCE public.system_storage_log_log_id_seq OWNED BY public.system_storage_log.log_id;
 
 
 --
--- Name: usr; Type: TABLE; Schema: public; Owner: -
+-- Name: usr; Type: TABLE; Schema: public; Owner: appuser
 --
 
 CREATE TABLE public.usr (
@@ -372,12 +389,17 @@ CREATE TABLE public.usr (
     start_date date DEFAULT CURRENT_DATE NOT NULL,
     end_date date,
     organisation_id integer NOT NULL,
-    CONSTRAINT usr_role_check CHECK (((role)::text = ANY (ARRAY[('ADMIN'::character varying)::text, ('EDITOR'::character varying)::text, ('VIEWER'::character varying)::text])))
+    email_address character varying(255),
+    status character varying DEFAULT 'ACTIVE'::character varying NOT NULL,
+    CONSTRAINT usr_role_check CHECK (((role)::text = ANY (ARRAY[('ADMIN'::character varying)::text, ('EDITOR'::character varying)::text, ('VIEWER'::character varying)::text]))),
+    CONSTRAINT usr_status_check CHECK (((status)::text = ANY (ARRAY[('REQUESTED'::character varying)::text, ('ACTIVE'::character varying)::text, ('DEACTIVATED'::character varying)::text])))
 );
 
 
+ALTER TABLE public.usr OWNER TO appuser;
+
 --
--- Name: usr_usr_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: usr_usr_id_seq; Type: SEQUENCE; Schema: public; Owner: appuser
 --
 
 CREATE SEQUENCE public.usr_usr_id_seq
@@ -389,71 +411,80 @@ CREATE SEQUENCE public.usr_usr_id_seq
     CACHE 1;
 
 
+ALTER SEQUENCE public.usr_usr_id_seq OWNER TO appuser;
+
 --
--- Name: usr_usr_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+-- Name: usr_usr_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: appuser
 --
 
 ALTER SEQUENCE public.usr_usr_id_seq OWNED BY public.usr.usr_id;
 
 
 --
--- Name: contractor contractor_id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: contractor contractor_id; Type: DEFAULT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.contractor ALTER COLUMN contractor_id SET DEFAULT nextval('public.contractor_contractor_id_seq'::regclass);
 
 
 --
--- Name: organisation organisation_id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: organisation organisation_id; Type: DEFAULT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.organisation ALTER COLUMN organisation_id SET DEFAULT nextval('public.organisation_organisation_id_seq'::regclass);
 
 
 --
--- Name: quote quote_id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: password_reset_token token_id; Type: DEFAULT; Schema: public; Owner: appuser
+--
+
+ALTER TABLE ONLY public.password_reset_token ALTER COLUMN token_id SET DEFAULT nextval('public.password_reset_token_token_id_seq'::regclass);
+
+
+--
+-- Name: quote quote_id; Type: DEFAULT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.quote ALTER COLUMN quote_id SET DEFAULT nextval('public.quote_quote_id_seq'::regclass);
 
 
 --
--- Name: quote_photograph quote_photograph_id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: quote_photograph quote_photograph_id; Type: DEFAULT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.quote_photograph ALTER COLUMN quote_photograph_id SET DEFAULT nextval('public.quote_photograph_quote_photograph_id_seq'::regclass);
 
 
 --
--- Name: survey_data_set data_set_id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: survey_data_set data_set_id; Type: DEFAULT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.survey_data_set ALTER COLUMN data_set_id SET DEFAULT nextval('public.survey_data_set_data_set_id_seq'::regclass);
 
 
 --
--- Name: survey_report item_id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: survey_report item_id; Type: DEFAULT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.survey_report ALTER COLUMN item_id SET DEFAULT nextval('public.survey_report_item_id_seq'::regclass);
 
 
 --
--- Name: system_storage_log log_id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: system_storage_log log_id; Type: DEFAULT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.system_storage_log ALTER COLUMN log_id SET DEFAULT nextval('public.system_storage_log_log_id_seq'::regclass);
 
 
 --
--- Name: usr usr_id; Type: DEFAULT; Schema: public; Owner: -
+-- Name: usr usr_id; Type: DEFAULT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.usr ALTER COLUMN usr_id SET DEFAULT nextval('public.usr_usr_id_seq'::regclass);
 
 
 --
--- Data for Name: contractor; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: contractor; Type: TABLE DATA; Schema: public; Owner: appuser
 --
 
 COPY public.contractor (contractor_id, business_name, contact_name, trade, email_address, phone, address, notes, start_date, end_date, sort_code, account_number, bank_account_name, company_number, mobile, terms, organisation_id) FROM stdin;
@@ -463,7 +494,7 @@ COPY public.contractor (contractor_id, business_name, contact_name, trade, email
 
 
 --
--- Data for Name: organisation; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: organisation; Type: TABLE DATA; Schema: public; Owner: appuser
 --
 
 COPY public.organisation (organisation_id, organisation_name, organisation_code, address, start_date, organisation_active) FROM stdin;
@@ -472,7 +503,19 @@ COPY public.organisation (organisation_id, organisation_name, organisation_code,
 
 
 --
--- Data for Name: quote; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: password_reset_token; Type: TABLE DATA; Schema: public; Owner: appuser
+--
+
+COPY public.password_reset_token (token_id, usr_id, token_hash, expires_at, used_at, created_at) FROM stdin;
+1	2	193909709dcbbd6067e96c4c67ee5adf0ca2c745abcde784866f2c9a2917b6f6	2026-12-16 17:07:14.710943+00	2026-12-16 16:42:29.427786+00	2026-12-16 16:37:14.713391+00
+2	2	da60d45c45a0032c39e05db3fe2b939850b412ce8fb1559d47342a05f2fcc68a	2026-12-16 17:12:29.427701+00	2026-12-16 16:46:04.501713+00	2026-12-16 16:42:29.429585+00
+3	2	d621f026e093fe5b3886f525440f22f4fd82886b5b862f7cefb730944a80ca43	2026-12-16 17:16:04.501647+00	2026-12-16 16:47:10.242667+00	2026-12-16 16:46:04.503684+00
+4	2	39e56ee4db85b830583a1ff8a92c0c0a9b954687136db3bb8659a53a4d58d29d	2026-12-16 17:17:10.242345+00	2026-12-16 16:53:43.524012+00	2026-12-16 16:47:10.245192+00
+\.
+
+
+--
+-- Data for Name: quote; Type: TABLE DATA; Schema: public; Owner: appuser
 --
 
 COPY public.quote (quote_id, contractor_id, contractor_name, quote_title, quote_date, quote_option, quote_body, data_set_id, data_set_name, tranche, quote_active, quote_accepted, price, organisation_id) FROM stdin;
@@ -484,7 +527,7 @@ COPY public.quote (quote_id, contractor_id, contractor_name, quote_title, quote_
 
 
 --
--- Data for Name: quote_photograph; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: quote_photograph; Type: TABLE DATA; Schema: public; Owner: appuser
 --
 
 COPY public.quote_photograph (quote_photograph_id, quote_id, organisation_id, original_filename, storage_filename, thumbnail_filename, content_type, file_size_bytes, caption, display_order, uploaded_at) FROM stdin;
@@ -495,7 +538,7 @@ COPY public.quote_photograph (quote_photograph_id, quote_id, organisation_id, or
 
 
 --
--- Data for Name: survey_data_set; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: survey_data_set; Type: TABLE DATA; Schema: public; Owner: appuser
 --
 
 COPY public.survey_data_set (data_set_id, data_set_name, data_set_description, start_date, end_date, organisation_id) FROM stdin;
@@ -504,7 +547,7 @@ COPY public.survey_data_set (data_set_id, data_set_name, data_set_description, s
 
 
 --
--- Data for Name: survey_report; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: survey_report; Type: TABLE DATA; Schema: public; Owner: appuser
 --
 
 COPY public.survey_report (item_id, data_set_id, survey_ref, "Type", "Element Type", "Location", "Description", "Maintenance Required", "Priority", "Tranche", "Notes", terms, organisation_id) FROM stdin;
@@ -751,84 +794,93 @@ COPY public.survey_report (item_id, data_set_id, survey_ref, "Type", "Element Ty
 
 
 --
--- Data for Name: system_storage_log; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: system_storage_log; Type: TABLE DATA; Schema: public; Owner: appuser
 --
 
 COPY public.system_storage_log (log_id, recorded_at, total_file_count, full_dir_bytes, thumbs_dir_bytes, total_photos_bytes, partition_total_bytes, partition_usable_bytes, partition_used_bytes, org_usage_json, top_files_json, tomee_logs_file_count, tomee_logs_dir_bytes, top_log_files_json) FROM stdin;
 1	2026-12-12 02:00:00.054775+00	6	629002	30581	659583	982820896768	283146063872	649674747904	[{"photo_count": 3, "organisation": "Darlington Quaker Meeting", "full_size_bytes": 755342}]	[{"bytes": 317163, "filename": "bf94364f-be31-4e3a-a013-5ded7dca29b5.jpeg"}, {"bytes": 272807, "filename": "77738a77-73e2-4475-af8d-41db6e5dec7c.jpeg"}, {"bytes": 39032, "filename": "e4154475-cd55-4fe6-8231-12572ca00d53.jpg"}]	0	0	[]
 2	2026-12-12 11:17:55.839426+00	6	629002	30581	659583	982820896768	289033932800	643786878976	[{"photo_count": 3, "organisation": "Darlington Quaker Meeting", "full_size_bytes": 755342}]	[{"bytes": 317163, "filename": "bf94364f-be31-4e3a-a013-5ded7dca29b5.jpeg"}, {"bytes": 272807, "filename": "77738a77-73e2-4475-af8d-41db6e5dec7c.jpeg"}, {"bytes": 39032, "filename": "e4154475-cd55-4fe6-8231-12572ca00d53.jpg"}]	78	4918921	[{"bytes": 1812717, "filename": "catalina.out"}, {"bytes": 561402, "filename": "catalina.2026-12-08.log"}, {"bytes": 401532, "filename": "catalina.2026-12-11.log"}, {"bytes": 223165, "filename": "catalina.2026-12-09.log"}, {"bytes": 182672, "filename": "catalina.2026-12-12.log"}, {"bytes": 176614, "filename": "catalina.2026-12-07.log"}, {"bytes": 154086, "filename": "catalina.2026-12-06.log"}, {"bytes": 150192, "filename": "survey-application-0.log.9"}, {"bytes": 114634, "filename": "survey-application-0.log"}, {"bytes": 107431, "filename": "localhost_access_log.2026-12-08.txt"}]
+3	2026-12-16 02:00:00.228399+00	6	629002	30581	659583	982820896768	150500048896	782320762880	[{"photo_count": 3, "organisation": "Darlington Quaker Meeting", "full_size_bytes": 755342}]	[{"bytes": 317163, "filename": "bf94364f-be31-4e3a-a013-5ded7dca29b5.jpeg"}, {"bytes": 272807, "filename": "77738a77-73e2-4475-af8d-41db6e5dec7c.jpeg"}, {"bytes": 39032, "filename": "e4154475-cd55-4fe6-8231-12572ca00d53.jpg"}]	80	5048700	[{"bytes": 1877538, "filename": "catalina.out"}, {"bytes": 561402, "filename": "catalina.2026-12-08.log"}, {"bytes": 401532, "filename": "catalina.2026-12-11.log"}, {"bytes": 223165, "filename": "catalina.2026-12-09.log"}, {"bytes": 182672, "filename": "catalina.2026-12-12.log"}, {"bytes": 176614, "filename": "catalina.2026-12-07.log"}, {"bytes": 154086, "filename": "catalina.2026-12-06.log"}, {"bytes": 150192, "filename": "survey-application-0.log.9"}, {"bytes": 114634, "filename": "survey-application-0.log"}, {"bytes": 107431, "filename": "localhost_access_log.2026-12-08.txt"}]
+4	2026-12-17 02:00:00.072637+00	6	629002	30581	659583	982820896768	148105728000	784715083776	[{"photo_count": 3, "organisation": "Darlington Quaker Meeting", "full_size_bytes": 755342}]	[{"bytes": 317163, "filename": "bf94364f-be31-4e3a-a013-5ded7dca29b5.jpeg"}, {"bytes": 272807, "filename": "77738a77-73e2-4475-af8d-41db6e5dec7c.jpeg"}, {"bytes": 39032, "filename": "e4154475-cd55-4fe6-8231-12572ca00d53.jpg"}]	12	449759	[{"bytes": 207686, "filename": "catalina.out"}, {"bytes": 207198, "filename": "catalina.2026-12-16.log"}, {"bytes": 21456, "filename": "survey-application-0.log.1"}, {"bytes": 7708, "filename": "localhost_access_log.2026-12-16.txt"}, {"bytes": 5563, "filename": "localhost.2026-12-16.log"}, {"bytes": 148, "filename": "survey-application-0.log"}, {"bytes": 0, "filename": "survey-application-0.log.1.lck"}, {"bytes": 0, "filename": "survey-application-0.log.3"}, {"bytes": 0, "filename": "survey-application-0.log.lck"}, {"bytes": 0, "filename": "survey-application-0.log.2.lck"}]
 \.
 
 
 --
--- Data for Name: usr; Type: TABLE DATA; Schema: public; Owner: -
+-- Data for Name: usr; Type: TABLE DATA; Schema: public; Owner: appuser
 --
 
-COPY public.usr (usr_id, account_name, first_name, last_name, role, password, start_date, end_date, organisation_id) FROM stdin;
-1	nwilson	Nicholas	Wilson	ADMIN	$2a$10$B9Qk4YY3GP2Vtc1sh/i9w.Lg7gRW41zWcgGTbpaaRIJzMwBYvBbBq	2026-11-21	\N	1
-2	guest	Guest	guest	VIEWER	$2a$10$pjRglVeJAwT73blpbm4aq.97GZQSZJZWn/Z046.AIsYPyWQyUZePi	2026-11-21	\N	1
-3	hwhittington	Helen	Whittington	EDITOR	$2a$10$dM4OONktE5swCjzcGRNdie9KhmoFz10kTbbRQ1v3JH1PBA87Ea83G	2026-12-05	\N	1
+COPY public.usr (usr_id, account_name, first_name, last_name, role, password, start_date, end_date, organisation_id, email_address, status) FROM stdin;
+1	nwilson	Nicholas	Wilson	ADMIN	$2a$10$B9Qk4YY3GP2Vtc1sh/i9w.Lg7gRW41zWcgGTbpaaRIJzMwBYvBbBq	2026-11-21	\N	1	nicholas_wils84@hotmail..com	ACTIVE
+3	hwhittington	Helen	Whittington	EDITOR	$2a$10$dM4OONktE5swCjzcGRNdie9KhmoFz10kTbbRQ1v3JH1PBA87Ea83G	2026-12-05	\N	1	hellsbells344@hotmail.com	ACTIVE
+2	guest	Guest	guest	VIEWER	$2a$10$lXDqTGPc4.1swbugwO/co.KZYvpa/CZQ.qSGX1SxiFHw8dY8YhFoK	2026-11-21	\N	1	nicholas_wils84@hotmail.com	REQUESTED
 \.
 
 
 --
--- Name: contractor_contractor_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: contractor_contractor_id_seq; Type: SEQUENCE SET; Schema: public; Owner: appuser
 --
 
 SELECT pg_catalog.setval('public.contractor_contractor_id_seq', 2, true);
 
 
 --
--- Name: organisation_organisation_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: organisation_organisation_id_seq; Type: SEQUENCE SET; Schema: public; Owner: appuser
 --
 
 SELECT pg_catalog.setval('public.organisation_organisation_id_seq', 1, true);
 
 
 --
--- Name: quote_photograph_quote_photograph_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: password_reset_token_token_id_seq; Type: SEQUENCE SET; Schema: public; Owner: appuser
+--
+
+SELECT pg_catalog.setval('public.password_reset_token_token_id_seq', 4, true);
+
+
+--
+-- Name: quote_photograph_quote_photograph_id_seq; Type: SEQUENCE SET; Schema: public; Owner: appuser
 --
 
 SELECT pg_catalog.setval('public.quote_photograph_quote_photograph_id_seq', 3, true);
 
 
 --
--- Name: quote_quote_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: quote_quote_id_seq; Type: SEQUENCE SET; Schema: public; Owner: appuser
 --
 
 SELECT pg_catalog.setval('public.quote_quote_id_seq', 4, true);
 
 
 --
--- Name: survey_data_set_data_set_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: survey_data_set_data_set_id_seq; Type: SEQUENCE SET; Schema: public; Owner: appuser
 --
 
 SELECT pg_catalog.setval('public.survey_data_set_data_set_id_seq', 1, true);
 
 
 --
--- Name: survey_report_item_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: survey_report_item_id_seq; Type: SEQUENCE SET; Schema: public; Owner: appuser
 --
 
 SELECT pg_catalog.setval('public.survey_report_item_id_seq', 478, true);
 
 
 --
--- Name: system_storage_log_log_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: system_storage_log_log_id_seq; Type: SEQUENCE SET; Schema: public; Owner: appuser
 --
 
-SELECT pg_catalog.setval('public.system_storage_log_log_id_seq', 2, true);
+SELECT pg_catalog.setval('public.system_storage_log_log_id_seq', 4, true);
 
 
 --
--- Name: usr_usr_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: usr_usr_id_seq; Type: SEQUENCE SET; Schema: public; Owner: appuser
 --
 
 SELECT pg_catalog.setval('public.usr_usr_id_seq', 3, true);
 
 
 --
--- Name: contractor contractor_business_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: contractor contractor_business_name_key; Type: CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.contractor
@@ -836,7 +888,7 @@ ALTER TABLE ONLY public.contractor
 
 
 --
--- Name: contractor contractor_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: contractor contractor_pkey; Type: CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.contractor
@@ -844,7 +896,7 @@ ALTER TABLE ONLY public.contractor
 
 
 --
--- Name: organisation organisation_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: organisation organisation_pkey; Type: CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.organisation
@@ -852,7 +904,23 @@ ALTER TABLE ONLY public.organisation
 
 
 --
--- Name: quote_photograph quote_photograph_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: password_reset_token password_reset_token_hash_key; Type: CONSTRAINT; Schema: public; Owner: appuser
+--
+
+ALTER TABLE ONLY public.password_reset_token
+    ADD CONSTRAINT password_reset_token_hash_key UNIQUE (token_hash);
+
+
+--
+-- Name: password_reset_token password_reset_token_pkey; Type: CONSTRAINT; Schema: public; Owner: appuser
+--
+
+ALTER TABLE ONLY public.password_reset_token
+    ADD CONSTRAINT password_reset_token_pkey PRIMARY KEY (token_id);
+
+
+--
+-- Name: quote_photograph quote_photograph_pkey; Type: CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.quote_photograph
@@ -860,7 +928,7 @@ ALTER TABLE ONLY public.quote_photograph
 
 
 --
--- Name: quote_photograph quote_photograph_storage_filename_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: quote_photograph quote_photograph_storage_filename_key; Type: CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.quote_photograph
@@ -868,7 +936,7 @@ ALTER TABLE ONLY public.quote_photograph
 
 
 --
--- Name: quote_photograph quote_photograph_thumbnail_filename_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: quote_photograph quote_photograph_thumbnail_filename_key; Type: CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.quote_photograph
@@ -876,7 +944,7 @@ ALTER TABLE ONLY public.quote_photograph
 
 
 --
--- Name: quote quote_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: quote quote_pkey; Type: CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.quote
@@ -884,7 +952,7 @@ ALTER TABLE ONLY public.quote
 
 
 --
--- Name: survey_data_set survey_data_set_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: survey_data_set survey_data_set_pkey; Type: CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.survey_data_set
@@ -892,7 +960,7 @@ ALTER TABLE ONLY public.survey_data_set
 
 
 --
--- Name: survey_report survey_report_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: survey_report survey_report_pkey; Type: CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.survey_report
@@ -900,7 +968,7 @@ ALTER TABLE ONLY public.survey_report
 
 
 --
--- Name: system_storage_log system_storage_log_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: system_storage_log system_storage_log_pkey; Type: CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.system_storage_log
@@ -908,7 +976,7 @@ ALTER TABLE ONLY public.system_storage_log
 
 
 --
--- Name: usr usr_account_name_organisation_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: usr usr_account_name_organisation_id_key; Type: CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.usr
@@ -916,7 +984,7 @@ ALTER TABLE ONLY public.usr
 
 
 --
--- Name: usr usr_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: usr usr_pkey; Type: CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.usr
@@ -924,35 +992,42 @@ ALTER TABLE ONLY public.usr
 
 
 --
--- Name: idx_contractor_organisation_id; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_contractor_organisation_id; Type: INDEX; Schema: public; Owner: appuser
 --
 
 CREATE INDEX idx_contractor_organisation_id ON public.contractor USING btree (organisation_id);
 
 
 --
--- Name: idx_quote_photograph_quote_id; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_password_reset_token_usr_id; Type: INDEX; Schema: public; Owner: appuser
+--
+
+CREATE INDEX idx_password_reset_token_usr_id ON public.password_reset_token USING btree (usr_id);
+
+
+--
+-- Name: idx_quote_photograph_quote_id; Type: INDEX; Schema: public; Owner: appuser
 --
 
 CREATE INDEX idx_quote_photograph_quote_id ON public.quote_photograph USING btree (quote_id);
 
 
 --
--- Name: idx_system_storage_log_recorded_at; Type: INDEX; Schema: public; Owner: -
+-- Name: idx_system_storage_log_recorded_at; Type: INDEX; Schema: public; Owner: appuser
 --
 
 CREATE INDEX idx_system_storage_log_recorded_at ON public.system_storage_log USING btree (recorded_at DESC);
 
 
 --
--- Name: usr_account_name_organisation_id_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: usr_account_name_organisation_id_idx; Type: INDEX; Schema: public; Owner: appuser
 --
 
 CREATE INDEX usr_account_name_organisation_id_idx ON public.usr USING btree (account_name, organisation_id);
 
 
 --
--- Name: contractor contractor_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: contractor contractor_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.contractor
@@ -960,7 +1035,15 @@ ALTER TABLE ONLY public.contractor
 
 
 --
--- Name: quote quote_contractor_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: password_reset_token password_reset_token_usr_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: appuser
+--
+
+ALTER TABLE ONLY public.password_reset_token
+    ADD CONSTRAINT password_reset_token_usr_id_fkey FOREIGN KEY (usr_id) REFERENCES public.usr(usr_id) ON DELETE CASCADE;
+
+
+--
+-- Name: quote quote_contractor_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.quote
@@ -968,7 +1051,7 @@ ALTER TABLE ONLY public.quote
 
 
 --
--- Name: quote quote_contractor_name_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: quote quote_contractor_name_fkey; Type: FK CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.quote
@@ -976,7 +1059,7 @@ ALTER TABLE ONLY public.quote
 
 
 --
--- Name: quote quote_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: quote quote_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.quote
@@ -984,7 +1067,7 @@ ALTER TABLE ONLY public.quote
 
 
 --
--- Name: quote_photograph quote_photograph_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: quote_photograph quote_photograph_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.quote_photograph
@@ -992,7 +1075,7 @@ ALTER TABLE ONLY public.quote_photograph
 
 
 --
--- Name: quote_photograph quote_photograph_quote_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: quote_photograph quote_photograph_quote_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.quote_photograph
@@ -1000,7 +1083,7 @@ ALTER TABLE ONLY public.quote_photograph
 
 
 --
--- Name: survey_data_set survey_data_set_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: survey_data_set survey_data_set_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.survey_data_set
@@ -1008,7 +1091,7 @@ ALTER TABLE ONLY public.survey_data_set
 
 
 --
--- Name: survey_report survey_report_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: survey_report survey_report_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.survey_report
@@ -1016,7 +1099,7 @@ ALTER TABLE ONLY public.survey_report
 
 
 --
--- Name: survey_report survey_report_survey_data_set_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: survey_report survey_report_survey_data_set_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.survey_report
@@ -1024,7 +1107,7 @@ ALTER TABLE ONLY public.survey_report
 
 
 --
--- Name: usr usr_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: usr usr_organisation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: appuser
 --
 
 ALTER TABLE ONLY public.usr
@@ -1032,8 +1115,22 @@ ALTER TABLE ONLY public.usr
 
 
 --
+-- Name: DEFAULT PRIVILEGES FOR SEQUENCES; Type: DEFAULT ACL; Schema: public; Owner: postgres
+--
+
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT ALL ON SEQUENCES TO appuser;
+
+
+--
+-- Name: DEFAULT PRIVILEGES FOR TABLES; Type: DEFAULT ACL; Schema: public; Owner: postgres
+--
+
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,TRUNCATE,UPDATE ON TABLES TO appuser;
+
+
+--
 -- PostgreSQL database dump complete
 --
 
-\unrestrict FuU1vUUeXPSuTevqtUzStGnqFiRkHzzftr1mMA3dsxKNW3eyTxSX1wPvUTs3ny6
+\unrestrict KYo2OR3NNwjo19J7cxWwdGNnBc0dgkS5haXI2CbedTcfkSYRbuazgSEBUYd1ZMn
 

@@ -1,0 +1,41 @@
+The 'Survey' application
+
+The 'Survey' application manages Building Survey data, Contractors, Quotes and Application Users, and implements the following functionality: 
+1.  User Login, requires user select an Organisation, Account Name and Password.
+2.  User Managment: CRUD for users, supports status REQUESTED, ACTIVE or DEACTIVATED
+3.  Survey Data Set Managment: CRUD for survey data sets.
+4.  Can load csv files of survey data into the database where csv data is structured as per the survey_report table,
+      except that the csv data is not expected to contain a 'data_set_id' field. 
+      The csv loader works as follows:
+      - prompt for a filename and path for a csv file that contains survey data set to be loaded.
+      - Prompt for a name for the data set to be loaded
+      - Prompt for a description for the data set to be loaded
+      - Reads the csv file
+      - If the file cannot be read, display an error message then abandon the data load.
+      - Create a new record in the survey_data_set database table, using the name and description input by the user. 
+      - Load CSV data into the survey_report table, setting survey_report.data_set_id to the id from survey_data_set table
+5.  Display, Filter, Search, Sort, Edit and Add Survey Records
+6.  Copy button, makes survey data available for pasting into LibreOffice Writer document.
+7.  Contractor Management, CRUD for contractors.
+8.  Organisations: CRUD for organisations that use the survey applictaion - the application implements clean multi tenanting,
+    each organisation only sees its own users, surveys, contractors and quotes.
+9.  Quote management: CRUD for quotes, with the ability to filter on quote title.
+    default sort is by Contractor, Quote Title and Option. 
+10. Quote 'Copy data' for pasting into LibreOffice Writer document
+11. Button on the quotes page that copies quote information to a copy/paste buffer, such that the copied quote information can be pasted into a LibreOffice writer document. 
+12. Image handling within the quotes page, to enable uploading & management of photographs that may accompany quotes.
+    Supports unlimited number of photos, is only limited by server dis space.
+13. Server resource monitoring, important for the Oracle Cloud Instance, to stay within the free tier.
+    Monitoring includes:
+      - Total number of stored images (full + thumbnails)
+      - Filesystem usage for photographs:
+      - list the top 15 largest image files
+      - List database space usage, for photos, listed by organisation:
+      - Free space remaining on the disk/partition hosting /opt/survey-data
+        The application itself automatically runs monitoring each day at 2:00am, and logs the results of each monitoring run to a database table, system_storage_log, 
+        so that you can query disk space usage using SQL, and you can do that for the Oracle Cloud Instance, from the local development machine.
+14. Self service password reset, accessible from the user login screen.
+    Uses email-based reset, users enter their Organisation and Account Name and receives a time-limited, single-use reset link/token via email. 
+    The Email-based reset token uses Gmail SMTP hostname https://gmail.com with STARTTLS in the production environment and Mailpit in the development environment
+    The Java code uses standard Jakarta Mail SMTP in both environments.
+

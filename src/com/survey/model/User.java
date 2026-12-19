@@ -18,7 +18,11 @@ public class User implements Serializable {
     private Integer organisationId;
     private String organisationName;
     private String emailAddress;
+    private String status = "ACTIVE"; // Default for new User instances
 
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+    
     public String getEmailAddress() { return emailAddress; }
     public void setEmailAddress(String emailAddress) { this.emailAddress = emailAddress; }
 
