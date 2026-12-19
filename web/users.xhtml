@@ -47,10 +47,13 @@
 
                         <p:outputLabel for="email" value="Email Address:"/>
                         <p:inputText id="email" value="#{userController.selectedUser.emailAddress}"
-                                     placeholder="user@example.com">
-                            <f:validateRegex pattern="^$|^[^@\s]+@[^@\s]+\.[^@\s]+$" />
+                                     placeholder="user@example.com"
+                                     required="true"
+                                     requiredMessage="Email Address is required."
+                                     validatorMessage="Please enter a valid email address.">
+                            <f:validateRegex pattern="^[^@\s]+@[^@\s]+\.[^@\s]+$" />
                         </p:inputText>
-
+                        
                         <p:outputLabel for="role" value="Role:"/>
                         <p:selectOneMenu id="role" value="#{userController.selectedUser.role}" required="true">
                             <f:selectItem itemLabel="ADMIN" itemValue="ADMIN" />
@@ -58,15 +61,24 @@
                             <f:selectItem itemLabel="VIEWER" itemValue="VIEWER" />
                         </p:selectOneMenu>
 
+                        <p:outputLabel for="status" value="Status:"/>
+                        <p:selectOneMenu id="status" value="#{userController.selectedUser.status}" required="true">
+                            <f:selectItem itemLabel="ACTIVE" itemValue="ACTIVE" />
+                            <f:selectItem itemLabel="REQUESTED" itemValue="REQUESTED" />
+                            <f:selectItem itemLabel="DEACTIVATED" itemValue="DEACTIVATED" />
+                        </p:selectOneMenu>
+
                         <p:outputLabel for="orgId" value="Organisation:"/>
                         <p:selectOneMenu id="orgId" value="#{userController.selectedUser.organisationId}"
-                                         converter="jakarta.faces.Integer">
-                            <f:selectItem itemLabel="-- None / Optional --" itemValue="#{null}" />
+                                         converter="jakarta.faces.Integer"
+                                         required="true"
+                                         requiredMessage="Organisation is required.">
+                            <f:selectItem itemLabel="-- Select Organisation --" itemValue="" noSelectionOption="true" />
                             <f:selectItems value="#{userController.organisations}" var="item"
                                            itemLabel="#{item.organisationName}#{not empty item.organisationCode ? ' ('.concat(item.organisationCode).concat(')') : ''}"
                                            itemValue="#{item.organisationId}" />
                         </p:selectOneMenu>
-
+                        
                         <p:outputLabel for="pwd" value="Password:"/>
                         <p:password id="pwd" value="#{userController.selectedUser.plainPassword}" 
                                     feedback="false" placeholder="Leave blank to keep existing"/>
@@ -91,7 +103,7 @@
             <h:form id="userImportForm" enctype="multipart/form-data" style="margin-top: 15px;">
                 <p:panel header="Bulk Import Users (CSV)">
                     <p style="font-size: 0.85em; color: #555555; margin-top: 0;">
-                        Columns: <code>account_name, first_name, last_name, role, password, start_date, end_date, organisation_id, email_address</code>
+                        Columns: <code>account_name, first_name, last_name, role, password, start_date, end_date, organisation_id, email_address, status</code>
                     </p>
 
                     <p:fileUpload value="#{userImportController.csvFile}"
@@ -135,18 +147,19 @@
                          selectionMode="single" selection="#{userController.selectedUser}" rowKey="#{u.usrId}" resizableColumns="true" liveResize="true">
                 <p:ajax event="rowSelect" update=":userForm" />
 
-                <p:column headerText="ID" width="60"><h:outputText value="#{u.usrId}"/></p:column>
-                <p:column headerText="Account"><h:outputText value="#{u.accountName}"/></p:column>
-                <p:column headerText="Name"><h:outputText value="#{u.firstName} #{u.lastName}"/></p:column>
-                <p:column headerText="Role"><h:outputText value="#{u.role}"/></p:column>
-                <p:column headerText="Organisation" sortBy="#{u.organisationName}"><h:outputText value="#{u.organisationName}"/> </p:column>
-                <p:column headerText="Email"><h:outputText value="#{u.emailAddress}"/></p:column>
-                <p:column headerText="Start Date">
+                <p:column headerText="ID" style="width: 4ch"><h:outputText value="#{u.usrId}"/></p:column>
+                <p:column headerText="Account" style="width: 14ch;"><h:outputText value="#{u.accountName}"/></p:column>
+                <p:column headerText="Name" style="width: 44ch;"><h:outputText value="#{u.firstName} #{u.lastName}"/></p:column>
+                <p:column headerText="Role" style="width: 10ch;"><h:outputText value="#{u.role}"/></p:column>
+                <p:column headerText="Status" style="width: 13ch;" sortBy="#{u.status}"><h:outputText value="#{u.status}"/></p:column>
+                <p:column headerText="Organisation" style="width: 30ch;" sortBy="#{u.organisationName}"><h:outputText value="#{u.organisationName}"/> </p:column>
+                <p:column headerText="Email" style="width: 80ch;"><h:outputText value="#{u.emailAddress}"/></p:column>
+                <p:column headerText="Start Date" style="width: 10ch;">
                     <h:outputText value="#{u.startDate}">
                         <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
                     </h:outputText>
                 </p:column>
-                <p:column headerText="End Date">
+                <p:column headerText="End Date" style="width: 10ch;">
                     <h:outputText value="Active (No End)" rendered="#{empty u.endDate}" />
                     <h:outputText value="#{u.endDate}" rendered="#{not empty u.endDate}">
                         <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />

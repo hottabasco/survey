@@ -43,7 +43,7 @@ public class UserService extends BaseDatabaseService {
             return null;
         }
 
-        String sql = "SELECT u.usr_id, u.account_name, u.first_name, u.last_name, u.role, u.password, " +
+        String sql = "SELECT u.usr_id, u.account_name, u.first_name, u.last_name, u.role, u.password, u.status, " +
             "u.organisation_id, o.organisation_name " +
             "FROM public.usr u " +
             "LEFT JOIN public.organisation o ON u.organisation_id = o.organisation_id " +
@@ -68,6 +68,7 @@ public class UserService extends BaseDatabaseService {
                         int orgId = rs.getInt("organisation_id");
                         user.setOrganisationId(rs.wasNull() ? null : orgId);
                         user.setOrganisationName(rs.getString("organisation_name"));
+                        user.setStatus(rs.getString("status"));
                         return user;
                     }
                 }
@@ -81,7 +82,7 @@ public class UserService extends BaseDatabaseService {
     public List < User > findAllUsers() {
         List < User > list = new ArrayList < > ();
         String sql = "SELECT u.usr_id, u.account_name, u.first_name, u.last_name, u.role, " +
-            "u.start_date, u.end_date, u.organisation_id, o.organisation_name, u.email_address " +
+            "u.start_date, u.end_date, u.organisation_id, o.organisation_name, u.email_address, u.status " +
             "FROM public.usr u " +
             "LEFT JOIN public.organisation o ON u.organisation_id = o.organisation_id " +
             "ORDER BY u.usr_id ASC";
@@ -102,6 +103,7 @@ public class UserService extends BaseDatabaseService {
                 u.setOrganisationId(rs.wasNull() ? null : orgId);
                 u.setOrganisationName(rs.getString("organisation_name"));
                 u.setEmailAddress(rs.getString("email_address"));
+                u.setStatus(rs.getString("status"));
                 list.add(u);
             }
         } catch (SQLException e) {
@@ -115,13 +117,13 @@ public class UserService extends BaseDatabaseService {
 
         if (hasNewPassword) {
             String hashed = BCrypt.hashpw(u.getPlainPassword().trim(), BCrypt.gensalt());
-            String sql = "INSERT INTO public.usr (usr_id, account_name, first_name, last_name, role, password, start_date, end_date, organisation_id, email_address) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+            String sql = "INSERT INTO public.usr (usr_id, account_name, first_name, last_name, role, password, start_date, end_date, organisation_id, email_address, status) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
                 "ON CONFLICT (usr_id) DO UPDATE SET " +
-                "account_name = ?, first_name = ?, last_name = ?, role = ?, password = ?, start_date = ?, end_date = ?, organisation_id = ?, email_address = ?";
+                "account_name = ?, first_name = ?, last_name = ?, role = ?, password = ?, start_date = ?, end_date = ?, organisation_id = ?, email_address = ?, status = ?";
 
             try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
-                // INSERT values (1..10)
+                // INSERT values (1..11)
                 ps.setBigDecimal(1, u.getUsrId());
                 ps.setString(2, u.getAccountName().trim());
                 ps.setString(3, u.getFirstName().trim());
@@ -134,24 +136,26 @@ public class UserService extends BaseDatabaseService {
                 if (u.getOrganisationId() != null) ps.setInt(9, u.getOrganisationId());
                 else ps.setNull(9, Types.INTEGER);
                 ps.setString(10, trimOrNull(u.getEmailAddress()));
+                ps.setString(11, u.getStatus() != null ? u.getStatus() : "ACTIVE");
 
-                // ON CONFLICT DO UPDATE values (11..19)
-                ps.setString(11, u.getAccountName().trim());
-                ps.setString(12, u.getFirstName().trim());
-                ps.setString(13, u.getLastName().trim());
-                ps.setString(14, u.getRole());
-                ps.setString(15, hashed);
-                ps.setDate(16, u.getStartDate() != null ? Date.valueOf(u.getStartDate()) : Date.valueOf(LocalDate.now()));
-                if (u.getEndDate() != null) ps.setDate(17, Date.valueOf(u.getEndDate()));
-                else ps.setNull(17, Types.DATE);
-                if (u.getOrganisationId() != null) ps.setInt(18, u.getOrganisationId());
-                else ps.setNull(18, Types.INTEGER);
-                ps.setString(19, trimOrNull(u.getEmailAddress()));
+                // ON CONFLICT DO UPDATE values (12..21)
+                ps.setString(12, u.getAccountName().trim());
+                ps.setString(13, u.getFirstName().trim());
+                ps.setString(14, u.getLastName().trim());
+                ps.setString(15, u.getRole());
+                ps.setString(16, hashed);
+                ps.setDate(17, u.getStartDate() != null ? Date.valueOf(u.getStartDate()) : Date.valueOf(LocalDate.now()));
+                if (u.getEndDate() != null) ps.setDate(18, Date.valueOf(u.getEndDate()));
+                else ps.setNull(18, Types.DATE);
+                if (u.getOrganisationId() != null) ps.setInt(19, u.getOrganisationId());
+                else ps.setNull(19, Types.INTEGER);
+                ps.setString(20, trimOrNull(u.getEmailAddress()));
+                ps.setString(21, u.getStatus() != null ? u.getStatus() : "ACTIVE");
 
                 ps.executeUpdate();
             }
         } else {
-            String sql = "UPDATE public.usr SET account_name = ?, first_name = ?, last_name = ?, role = ?, start_date = ?, end_date = ?, organisation_id = ?, email_address = ? " +
+            String sql = "UPDATE public.usr SET account_name = ?, first_name = ?, last_name = ?, role = ?, start_date = ?, end_date = ?, organisation_id = ?, email_address = ?, status = ? " +
                 "WHERE usr_id = ?";
             try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, u.getAccountName().trim());
@@ -164,7 +168,8 @@ public class UserService extends BaseDatabaseService {
                 if (u.getOrganisationId() != null) ps.setInt(7, u.getOrganisationId());
                 else ps.setNull(7, Types.INTEGER);
                 ps.setString(8, trimOrNull(u.getEmailAddress()));
-                ps.setBigDecimal(9, u.getUsrId());
+                ps.setString(9,u.getStatus());
+                ps.setBigDecimal(10, u.getUsrId());
 
                 int updated = ps.executeUpdate();
                 if (updated == 0) {
@@ -176,8 +181,8 @@ public class UserService extends BaseDatabaseService {
 
     public int importUsers(List < User > users) throws SQLException {
         String sql = "INSERT INTO public.usr " +
-            "(account_name, first_name, last_name, role, password, start_date, end_date, organisation_id, email_address) " +
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            "(account_name, first_name, last_name, role, password, start_date, end_date, organisation_id, email_address, status) " +
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         Connection conn = null;
         try {
@@ -211,6 +216,7 @@ public class UserService extends BaseDatabaseService {
 
                     ps.setInt(8, u.getOrganisationId());
                     ps.setString(9, trimOrNull(u.getEmailAddress()));
+                    ps.setString(10, (u.getStatus() != null && !u.getStatus().trim().isEmpty()) ? u.getStatus().trim() : "ACTIVE");
                     ps.addBatch();
                 }
                 ps.executeBatch();
@@ -309,6 +315,7 @@ public class UserService extends BaseDatabaseService {
             "AND t.used_at IS NULL " +
             "AND t.expires_at > CURRENT_TIMESTAMP " +
             "AND u.start_date <= CURRENT_DATE " +
+            "AND u.status = 'ACTIVE' " +
             "AND (u.end_date IS NULL OR u.end_date >= CURRENT_DATE)";
         try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, tokenHash);
@@ -343,6 +350,7 @@ public class UserService extends BaseDatabaseService {
                 "AND t.expires_at > CURRENT_TIMESTAMP " +
                 "AND u.start_date <= CURRENT_DATE " +
                 "AND (u.end_date IS NULL OR u.end_date >= CURRENT_DATE) " +
+                "AND u.status = 'ACTIVE' " +
                 "FOR UPDATE OF t";
 
             try (PreparedStatement lockPs = conn.prepareStatement(lockSql)) {
@@ -405,5 +413,4 @@ public class UserService extends BaseDatabaseService {
             throw new IllegalStateException("SHA-256 algorithm unavailable", e);
         }
     }
-
 }

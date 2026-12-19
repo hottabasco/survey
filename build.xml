@@ -76,5 +76,37 @@
             <arg value="https://quaker-surveys.duckdns.org/survey/"/>
         </exec>
     </target>
+
+    <target name="rollback-prod" description="Rollback production OCI instance to previous WAR">
+        <input message="Are you sure you want to roll back production to the previous WAR?"
+               validargs="y,n"
+               defaultvalue="n"
+               addproperty="do.rollback"/>
+        <condition property="abort.rollback">
+            <equals arg1="${do.rollback}" arg2="n"/>
+        </condition>
+        <fail if="abort.rollback" message="Rollback cancelled."/>
+
+        <echo message="Triggering remote rollback on survey-prod..."/>
+        <exec executable="ssh" failonerror="true">
+            <arg value="survey-prod"/>
+            <arg value="sudo /usr/local/bin/rollback-survey.sh"/>
+        </exec>
+
+        <echo message="Waiting for TomEE to start..."/>
+        <sleep seconds="6"/>
+
+        <exec executable="curl" failonerror="true">
+            <arg value="-f"/>
+            <arg value="-s"/>
+            <arg value="-o"/>
+            <arg value="/dev/null"/>
+            <arg value="-w"/>
+            <arg value="Site responded with HTTP %{http_code}&#10;"/>
+            <arg value="-L"/>
+            <arg value="https://duckdns.org"/>
+        </exec>
+    </target>
+
 </project>
 

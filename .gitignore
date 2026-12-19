@@ -8,3 +8,16 @@ src/survey.properties
 *.bak
 jakarta.*
 docs/Credentials.txt
+db/ntm_backup_full.sql
+db/full_dump.sql
+.project
+.classpath
+.settings/
+src/main/
+src/main/java
+src/main/webapp
+src/main/webapp/WEB-INF
+src/main/webapp/WEB-INF/lib
+src/main/webapp/META-INF
+src/main/webapp/META-INF/MANIFEST.MF
+

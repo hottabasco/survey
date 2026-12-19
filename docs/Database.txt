@@ -43,13 +43,15 @@ usr:
     end_date date,
     organisation_id integer NOT NULL,
     email_address character varying(255) COLLATE pg_catalog."default",
+    status character varying COLLATE pg_catalog."default" NOT NULL DEFAULT 'ACTIVE'::character varying,
     CONSTRAINT usr_pkey PRIMARY KEY (usr_id),
     CONSTRAINT usr_account_name_organisation_id_key UNIQUE (account_name, organisation_id),
     CONSTRAINT usr_organisation_id_fkey FOREIGN KEY (organisation_id)
         REFERENCES public.organisation (organisation_id) MATCH SIMPLE
         ON UPDATE NO ACTION
         ON DELETE NO ACTION,
-    CONSTRAINT usr_role_check CHECK (role::text = ANY (ARRAY['ADMIN'::character varying::text, 'EDITOR'::character varying::text, 'VIEWER'::character varying::text]))
+    CONSTRAINT usr_role_check CHECK (role::text = ANY (ARRAY['ADMIN'::character varying::text, 'EDITOR'::character varying::text, 'VIEWER'::character varying::text])),
+    CONSTRAINT usr_status_check CHECK (status::text = ANY (ARRAY['REQUESTED'::character varying::text, 'ACTIVE'::character varying::text, 'DEACTIVATED'::character varying::text]))
 --
 -- because this already includes CONSTRAINT usr_account_name_organisation_id_key UNIQUE (account_name, organisation_id), PostgreSQL will
 -- automatically creates an identical B-tree index on (account_name, organisation_id)
