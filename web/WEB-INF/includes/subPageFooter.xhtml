@@ -18,10 +18,67 @@
             </span>
             <div style="display: flex; align-items: center; gap: 10px;">
                 <p:button value="Back to Survey Reports" outcome="index" icon="pi pi-arrow-left" styleClass="ui-button-outlined" />
+                <p:commandButton value="Change Password"
+                                 action="#{changePasswordController.prepareDialog()}"
+                                 update=":changePwdForm"
+                                 oncomplete="PF('changePwdDlg').show();"
+                                 icon="pi pi-key"
+                                 styleClass="ui-button-secondary ui-button-outlined"
+                                 process="@this" />
                 <p:commandButton value="Logout" action="#{loginController.logout()}" icon="pi pi-sign-out" styleClass="ui-button-secondary ui-button-outlined" process="@this" />
             </div>
         </div>
     </h:form>
+
+    <!-- Self-Service Change Password Dialog -->
+    <p:dialog header="Change Password" widgetVar="changePwdDlg" modal="true" resizable="false" width="420" appendTo="@(body)">
+        <h:form id="changePwdForm">
+            <p:messages id="changePwdMessages" showDetail="true" closable="true" />
+
+            <div class="ui-fluid">
+                <div class="p-field" style="margin-bottom: 1rem;">
+                    <p:outputLabel for="currPwd" value="Current Password" />
+                    <p:password id="currPwd"
+                                value="#{changePasswordController.currentPassword}"
+                                feedback="false"
+                                required="true"
+                                requiredMessage="Please enter your current password." />
+                </div>
+
+                <div class="p-field" style="margin-bottom: 1rem;">
+                    <p:outputLabel for="newPwd" value="New Password (min 8 characters)" />
+                    <p:password id="newPwd"
+                                value="#{changePasswordController.newPassword}"
+                                feedback="true"
+                                required="true"
+                                requiredMessage="Please enter a new password." />
+                </div>
+
+                <div class="p-field" style="margin-bottom: 1.25rem;">
+                    <p:outputLabel for="confPwd" value="Confirm New Password" />
+                    <p:password id="confPwd"
+                                value="#{changePasswordController.confirmPassword}"
+                                feedback="false"
+                                required="true"
+                                requiredMessage="Please confirm your new password." />
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 1rem;">
+                    <p:commandButton value="Cancel"
+                                     type="button"
+                                     onclick="PF('changePwdDlg').hide();"
+                                     styleClass="ui-button-secondary"
+                                     style="width: auto;" />
+                    <p:commandButton value="Update Password"
+                                     action="#{changePasswordController.submitChangePassword()}"
+                                     update="changePwdForm :growlMessages"
+                                     oncomplete="if (!args.validationFailed) { PF('changePwdDlg').hide(); }"
+                                     icon="pi pi-check"
+                                     style="width: auto;" />
+                </div>
+            </div>
+        </h:form>
+    </p:dialog>
 
 </ui:composition>
 

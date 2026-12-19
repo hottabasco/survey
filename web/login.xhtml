@@ -44,10 +44,11 @@
                     
                     <p:commandButton value="Log In" action="#{loginController.login()}" update="messages" icon="pi pi-sign-in" />
 
-                    <div style="margin-top: 1rem; text-align: center;">
+                    <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
                         <p:commandLink value="Forgot Password?"
                                        type="button"
                                        onclick="PF('forgotPwdDlg').show();" />
+                        <p:link outcome="request-account" value="Request New Account" />
                     </div>
                 </div>
             </h:form>

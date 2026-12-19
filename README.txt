@@ -96,5 +96,4 @@ The folder structure for development purposes is:
 ./web/login.xhtml
 ./README.txt
 
-Next Enhancement: 'database table 'usr' to have a new column  called 'status', NOT NULL, with the following allowable values 'REQUESTED', 'ACTIVE','DEACTIVATED'. 
-All code to me modified to support the new field.
+Next Enhancement: Give people the ability to request a new account via a page accessed via the login screen. The request to prompt for all usr fields, except for start date and end date 

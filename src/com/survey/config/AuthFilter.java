@@ -33,11 +33,12 @@ public class AuthFilter implements Filter {
 
         boolean isLoginPage = path.startsWith("/login.xhtml");
         boolean isResetPage = path.startsWith("/reset-password.xhtml");
+        boolean isRequestAccountPage = path.startsWith("/request-account.xhtml");
         boolean isResource = path.startsWith("/jakarta.faces.resource/") || path.startsWith("/resources/");
         boolean isQuotePhoto = path.startsWith("/quote-photo/");
         boolean isLoggedIn = (loginController != null && loginController.isLoggedIn());
 
-        if (!isLoggedIn && !isLoginPage && !isResetPage && !isResource) {
+        if (!isLoggedIn && !isLoginPage && !isResetPage && !isRequestAccountPage && !isResource) {
             response.sendRedirect(contextPath + "/login.xhtml");
             return;
         }
@@ -70,4 +71,3 @@ public class AuthFilter implements Filter {
         chain.doFilter(req, res);
     }
 }
-
