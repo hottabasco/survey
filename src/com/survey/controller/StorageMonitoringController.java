@@ -74,5 +74,8 @@ public class StorageMonitoringController implements Serializable {
     public List<StorageLogEntry> getLogs() { return logs; }
     public StorageLogEntry getSelectedLog() { return selectedLog; }
     public void setSelectedLog(StorageLogEntry selectedLog) { this.selectedLog = selectedLog; }
+    public String getSystemUptime() { return monitoringService.getSystemUptime(); }
+    public String getTomeeUptime() { return monitoringService.getTomeeUptime(); }
+    public String getPostgresUptime() { return monitoringService.getPostgresUptime(); }
 }
 

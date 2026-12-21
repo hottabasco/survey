@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Stream;
+import java.lang.management.ManagementFactory;
+import java.time.Duration;
 
 @Named
 @ApplicationScoped
@@ -270,5 +272,46 @@ public class StorageMonitoringService extends BaseDatabaseService {
         }
         return Paths.get(catalinaBase, "logs");
     }
+
+    public String getSystemUptime() {
+        try {
+            String content = Files.readString(Path.of("/proc/uptime")).trim();
+            double uptimeSeconds = Double.parseDouble(content.split("\\s+")[0]);
+            return formatDuration(Duration.ofSeconds((long) uptimeSeconds));
+        } catch (Exception e) {
+            return "Unavailable";
+        }
+    }
+    
+    public String getTomeeUptime() {
+        long uptimeMillis = ManagementFactory.getRuntimeMXBean().getUptime();
+        return formatDuration(Duration.ofMillis(uptimeMillis));
+    }
+    
+    private String formatDuration(Duration d) {
+        long days = d.toDays();
+        int hours = d.toHoursPart();
+        int minutes = d.toMinutesPart();
+        if (days > 0) {
+            return String.format("%dd %02dh %02dm", days, hours, minutes);
+        }
+        return String.format("%02dh %02dm", hours, minutes);
+    }
+
+    public String getPostgresUptime() {
+        String sql = "SELECT EXTRACT(EPOCH FROM (now() - pg_postmaster_start_time()))::bigint";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                long uptimeSeconds = rs.getLong(1);
+                return formatDuration(Duration.ofSeconds(uptimeSeconds));
+            }
+        } catch (Exception e) {
+            logger.log(Level.WARNING, "Failed to retrieve PostgreSQL uptime", e);
+        }
+        return "Unavailable";
+    }
+
 }
 
