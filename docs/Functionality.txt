@@ -27,6 +27,7 @@ The 'Survey' application manages Building Survey data, Contractors, Quotes and A
     Supports unlimited number of photos, is only limited by server dis space.
 13. Server resource monitoring, important for the Oracle Cloud Instance, to stay within the free tier.
     Monitoring includes:
+      - Operating System and Tomcat uptimes
       - Total number of stored images (full + thumbnails)
       - Filesystem usage for photographs:
       - list the top 15 largest image files
@@ -38,7 +39,8 @@ The 'Survey' application manages Building Survey data, Contractors, Quotes and A
     Uses email-based reset, users enter their Organisation and Account Name and receives a time-limited, single-use reset link/token via email. 
     The Email-based reset token uses Gmail SMTP hostname https://gmail.com with STARTTLS in the production environment and Mailpit in the development environment
     The Java code uses standard Jakarta Mail SMTP in both environments.
-15. Non Users can request a new account be created for them, from the login screen. The new account will automatically be created at status = 'REQUESTED', which does 
-    not permit login. Email notification of this will be sent to users with an ADMIN role.  An admin user will then need to change the account status to ACTIVE before 
+15. Non Users can request a new account be created for them, accessed from the login screen. Prompts for all usr fields, except for start date and end date .
+    The new account will automatically be created at status = 'REQUESTED', which does not permit login. Email notification of this will be sent to users with
+    an ADMIN role.  An admin user will then need to change the account status to ACTIVE before 
     the new account can be used.
 16. Self Service Password change

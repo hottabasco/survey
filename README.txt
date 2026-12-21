@@ -96,4 +96,4 @@ The folder structure for development purposes is:
 ./web/login.xhtml
 ./README.txt
 
-Next Enhancement: Give people the ability to request a new account via a page accessed via the login screen. The request to prompt for all usr fields, except for start date and end date 
+Next Enhancement: 

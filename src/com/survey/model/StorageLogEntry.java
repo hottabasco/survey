@@ -8,8 +8,20 @@ import java.util.List;
 public class StorageLogEntry implements Serializable {
 	private static final long serialVersionUID = 1L;
 
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (!(o instanceof StorageLogEntry that)) return false;
+            return logId != null && logId.equals(that.logId);
+        }
+        
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hashCode(logId);
+        }
+    
 	public static class OrgStat implements Serializable {
-		private static final long serialVersionUID = 1L;
+    		private static final long serialVersionUID = 1L;
 		private String organisation;
 		private int photoCount;
 		private long fullSizeBytes;
