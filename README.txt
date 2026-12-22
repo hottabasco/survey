@@ -20,22 +20,28 @@ The development build system is ant based, and provides the following targets, i
   rollback-prod   if a deploy goes wrong, this revokes the most recent deploy and re-instates the provioud one.
 
 
-The folder structure for development purposes is:
+The folder structure (as generated with 'listsrc') for development purposes is:
 ./docs/user_csv_spec.txt
 ./docs/Housekeeping.txt
-./docs/Database.txtq
+./docs/Database.txt
 ./docs/Infrastructure.txt
+./docs/Functionality.txt
 ./docs/Credentials.txt
 ./build.xml
 ./build.properties
+./scripts/backup-survey.sh
+./src/survey-dev.properties
+./src/survey-prod.properties
 ./src/survey.properties.example
 ./src/com/survey/controller/OrganisationController.java
 ./src/com/survey/controller/LoginController.java
 ./src/com/survey/controller/DataSetController.java
 ./src/com/survey/controller/QuoteController.java
+./src/com/survey/controller/ChangePasswordController.java
 ./src/com/survey/controller/ImportController.java
 ./src/com/survey/controller/PasswordResetController.java
 ./src/com/survey/controller/UserController.java
+./src/com/survey/controller/RequestAccountController.java
 ./src/com/survey/controller/SurveyController.java
 ./src/com/survey/controller/StorageMonitoringController.java
 ./src/com/survey/controller/UserImportController.java
@@ -63,7 +69,6 @@ The folder structure for development purposes is:
 ./src/com/survey/service/DataSetService.java
 ./src/com/survey/service/QuoteService.java
 ./src/com/survey/service/QuotePhotographService.java
-./src/survey.properties
 ./db/ntm_backup.sql
 ./db/full_dump.sql
 ./web/organisations.xhtml
@@ -93,7 +98,8 @@ The folder structure for development purposes is:
 ./web/import.xhtml
 ./web/storage.xhtml
 ./web/quotes.xhtml
+./web/request-account.xhtml
 ./web/login.xhtml
 ./README.txt
+./.ant-targets-build.xml
 
-Next Enhancement: 

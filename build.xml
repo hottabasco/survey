@@ -3,6 +3,30 @@
     <property environment="env"/>
     <property name="tomee.home" value="${env.CATALINA_HOME}"/>
 
+    <target name="sync-scripts-dev" description="Install backup script locally on dev machine">
+        <exec executable="sudo" failonerror="true">
+            <arg value="install"/>
+            <arg value="-o"/><arg value="root"/>
+            <arg value="-g"/><arg value="nick"/>
+            <arg value="-m"/><arg value="750"/>
+            <arg value="${basedir}/scripts/backup-survey.sh"/>
+            <arg value="/usr/local/bin/backup-survey.sh"/>
+        </exec>
+    </target>
+
+    <target name="sync-scripts-prod" description="Upload and install backup script on production OCI instance">
+        <echo message="Uploading backup-survey.sh to survey-prod..."/>
+        <exec executable="scp" failonerror="true">
+            <arg value="${basedir}/scripts/backup-survey.sh"/>
+            <arg value="survey-prod:/tmp/backup-survey.sh"/>
+        </exec>
+
+        <exec executable="ssh" failonerror="true">
+            <arg value="survey-prod"/>
+            <arg value="sudo install -o root -g root -m 700 /tmp/backup-survey.sh /usr/local/bin/backup-survey.sh &amp;&amp; rm -f /tmp/backup-survey.sh"/>
+        </exec>
+    </target>
+
     <path id="compile.classpath">
         <fileset dir="${tomee.home}/lib">
             <include name="*.jar"/>
@@ -23,7 +47,11 @@
     </target>
 
     <target name="compile" depends="init">
-        <javac srcdir="${src.dir}" destdir="${build.dir}/WEB-INF/classes" classpathref="compile.classpath" includeantruntime="false" release="25"/>
+        <javac srcdir="${src.dir}"
+               destdir="${build.dir}/WEB-INF/classes"
+               classpathref="compile.classpath"
+               includeantruntime="false"
+               release="25"/>
         <copy todir="${build.dir}/WEB-INF/classes">
             <fileset dir="${src.dir}">
                 <exclude name="**/*.java"/>
@@ -50,7 +78,7 @@
         <copy file="${dist.dir}/${war.name}" todir="${tomee.home}/webapps" overwrite="true"/>
     </target>
 
-    <target name="deploy-prod" depends="war" description="Upload and deploy to production OCI instance">
+    <target name="deploy-prod" depends="war,sync-scripts-prod" description="Upload and deploy to production OCI instance">
         <echo message="Uploading ${dist.dir}/${war.name} to survey-prod..."/>
         <exec executable="scp" failonerror="true">
             <arg value="${dist.dir}/${war.name}"/>
@@ -71,9 +99,10 @@
             <arg value="-o"/>
             <arg value="/dev/null"/>
             <arg value="-w"/>
-            <arg value="Site responded with HTTP %{http_code}&#10;"/>
+            <arg value="Site responded with HTTP %{http_code}
+"/>
             <arg value="-L"/>
-            <arg value="https://quaker-surveys.duckdns.org/survey/"/>
+            <arg value="https://duckdns.org"/>
         </exec>
     </target>
 
@@ -102,7 +131,8 @@
             <arg value="-o"/>
             <arg value="/dev/null"/>
             <arg value="-w"/>
-            <arg value="Site responded with HTTP %{http_code}&#10;"/>
+            <arg value="Site responded with HTTP %{http_code}
+"/>
             <arg value="-L"/>
             <arg value="https://duckdns.org"/>
         </exec>

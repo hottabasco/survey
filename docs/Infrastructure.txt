@@ -37,3 +37,18 @@ Self Service Password Resets
 Email / SMTP 
 The Production system gets its SMTP configuration from the tomcat sentenv.sh and the development environment gets its SMTP from survey.properties
 Its don this way so that the survey.properties can stay the same for both environments. Unhappy with this arrangement.
+
+Database backup
+Database backup is implemented via the script: /usr/local/bin/backup-survey.sh, in both development and production environments. its the same  
+script in both environments, as it is environment aware. The script only triggers a backup if there has been a database insert or update since
+the most recent backup. The script also deals with backup dump file rotation, maintaining a rotation of three backups.
+
+
+Buildfile: /home/nick/survey/build.xml
+Main targets:
+ deploy             Deploy to local TomEE development instance
+ deploy-prod        Upload and deploy to production OCI instance
+ rollback-prod      Rollback production OCI instance to previous WAR
+ sync-scripts-dev   Install backup script locally on dev machine
+ sync-scripts-prod  Upload and install backup script on production OCI instance
+
