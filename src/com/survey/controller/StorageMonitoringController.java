@@ -11,6 +11,7 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.OffsetDateTime;
 
 @Named("storageMonitoringController")
 @ViewScoped
@@ -77,5 +78,8 @@ public class StorageMonitoringController implements Serializable {
     public String getSystemUptime() { return monitoringService.getSystemUptime(); }
     public String getTomeeUptime() { return monitoringService.getTomeeUptime(); }
     public String getPostgresUptime() { return monitoringService.getPostgresUptime(); }
+    public OffsetDateTime getLastDatabaseModified() { return monitoringService.getLastDatabaseModified(); }
+    public OffsetDateTime getLastDatabaseBackup() { return monitoringService.getLastDatabaseBackup(); }
+
 }
 

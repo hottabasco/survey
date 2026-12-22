@@ -10,6 +10,9 @@ import java.sql.SQLException;
 import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.time.OffsetDateTime;
 
 public abstract class BaseDatabaseService implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -82,5 +85,34 @@ public abstract class BaseDatabaseService implements Serializable {
         }
         return (appProperties != null) ? appProperties.getProperty(key, defaultValue) : defaultValue;
     }
+
+    public OffsetDateTime getLastDatabaseModified() {
+        String sql = "SELECT last_db_modified FROM app_metadata WHERE id = 1";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getObject("last_db_modified", OffsetDateTime.class);
+            }
+        } catch (SQLException e) {
+            logger.log(Level.WARNING, "Failed to retrieve last_db_modified timestamp", e);
+        }
+        return null;
+    }
+
+    public OffsetDateTime getLastDatabaseBackup() {
+        String sql = "SELECT last_db_backup FROM app_metadata WHERE id = 1";
+        try (Connection conn = getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getObject("last_db_backup", OffsetDateTime.class);
+            }
+        } catch (SQLException e) {
+            logger.log(Level.WARNING, "Failed to retrieve last_db_backup timestamp", e);
+        }
+        return null;
+    }
+
 }
 

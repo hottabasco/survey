@@ -1,29 +1,41 @@
-Oracle Cloud Instance Housekeeping
+System Housekeeping (Development & Production)
 
-• Schedule:
-  Daily at 02:30 UTC via root's crontab (30 2 * * * /usr/local/bin/backup-survey.sh).
+• Schedule & Environment:
+  Daily at 02:30 via root's crontab (30 2 * * * /usr/local/bin/backup-survey.sh).
+  Uses PGPASSFILE for passwordless PostgreSQL authentication and CATALINA_HOME
+  (falling back to /opt/tomee) to locate TomEE across dev and prod environments.
+
+• Script Management:
+  Source maintained in ./scripts/backup-survey.sh and deployed via Ant targets:
+	• ant sync-scripts-dev   (installs to /usr/local/bin/backup-survey.sh, 750 root:nick)
+	• ant sync-scripts-prod  (installs to /usr/local/bin/backup-survey.sh, 700 root:root; also runs automatically during ant deploy-prod)
 
 • Token Cleanup:
-  Purges rows from public.password_reset_token where expires_at or used_at is older than 24 hours before taking the database dump.
+  Purges rows from public.password_reset_token where expires_at or used_at is older than 24 hours before checking for database changes.
+  (DELETE statements do not fire the INSERT/UPDATE modification triggers on app_metadata.)
 
-• Database Backup:
-  Custom-format compressed pg_dump of ntm saved to /var/backups/survey/ntm_db_YYYY-MM-DD_HH-MM.dump.
+• Conditional Database Backup:
+  Queries public.app_metadata to compare last_db_modified against last_db_backup:
+	• If last_db_backup IS NULL or last_db_modified > last_db_backup:
+		- Saves a custom-format compressed pg_dump of ntm to /var/backups/survey/ntm_db_YYYY-MM-DD_HH-MM.dump
+		- Locks down permissions with chmod 600
+		- Rotates old dumps only when more than 3 .dump files exist (retaining the 3 newest)
+		- Updates public.app_metadata.last_db_backup = CURRENT_TIMESTAMP
+	• If no database changes occurred since the last backup, pg_dump and dump rotation are skipped.
 
 • Application & Config Backup:
-  Tarball (/var/backups/survey/survey_app_YYYY-MM-DD_HH-MM.tar.gz) containing:
-	• /opt/tomee/conf
-	• /opt/tomee/webapps/survey.war
+  Creates a tarball (/var/backups/survey/survey_app_YYYY-MM-DD_HH-MM.tar.gz) from whichever of the following paths exist on the host:
+	• $CATALINA_HOME/conf
+	• $CATALINA_HOME/webapps/survey.war
 	• /etc/default/tomee (SMTP credentials)
 	• /etc/systemd/system/tomee.service.d (systemd EnvironmentFile drop-in)
 	• /etc/nginx/sites-available
 	• /etc/letsencrypt
-
-• Retention & Security:
-  Files are locked down with chmod 600 (readable only by root), keeping the 3 most recent .dump files and 3 most recent .tar.gz archives.
+  Files are locked down with chmod 600, rotating old archives only when more than 3 .tar.gz files exist (retaining the 3 newest).
 
 
 --SQL Query to check the daily summary row(s) for disk space usage:
-PGPASSWORD='<database password>' psql -h 127.0.0.1 -U appuser -d ntm -c "
+psql -h 127.0.0.1 -U appuser -d ntm -c "
 SELECT log_id,
        recorded_at,
        total_file_count,
@@ -37,8 +49,8 @@ ORDER BY recorded_at DESC
 LIMIT 10;
 "
 
---SQL Query to check  the per-organisation breakdown from the latest run, for disk space usage:
-PGPASSWORD='<database password>' psql -h 127.0.0.1 -U appuser -d ntm -c "
+--SQL Query to check the per-organisation breakdown from the latest run, for disk space usage:
+psql -h 127.0.0.1 -U appuser -d ntm -c "
 SELECT elem->>'organisation' AS organisation,
        (elem->>'photo_count')::int AS photo_count,
        pg_size_pretty((elem->>'full_size_bytes')::bigint) AS full_size

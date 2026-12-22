@@ -58,6 +58,29 @@
                         #{storageMonitoringController.postgresUptime}
                     </div>
                 </div>
+                <div style="padding: 10px; border: 1px solid #ddd; border-radius: 4px; background: #f4f8fb;">
+                    <div style="font-size: 0.85em; color: #555;">Last Database Insert / Update</div>
+                    <div style="font-weight: bold; font-size: 1.1em; color: #2c3e50;">
+                        <h:outputText value="#{storageMonitoringController.lastDatabaseModified}"
+                                      rendered="#{not empty storageMonitoringController.lastDatabaseModified}">
+                            <f:convertDateTime type="offsetDateTime" pattern="dd-MM-yyyy HH:mm:ss" timeZone="Europe/London" />
+                        </h:outputText>
+                        <h:outputText value="N/A"
+                                      rendered="#{empty storageMonitoringController.lastDatabaseModified}" />
+                    </div>
+                </div>
+                <div style="padding: 10px; border: 1px solid #ddd; border-radius: 4px; background: #f4f8fb;">
+                    <div style="font-size: 0.85em; color: #555;">Last Database Backup</div>
+                    <div style="font-weight: bold; font-size: 1.1em; color: #2c3e50;">
+                        <h:outputText value="#{storageMonitoringController.lastDatabaseBackup}"
+                                      rendered="#{not empty storageMonitoringController.lastDatabaseBackup}">
+                            <f:convertDateTime type="offsetDateTime" pattern="dd-MM-yyyy HH:mm:ss" timeZone="Europe/London" />
+                        </h:outputText>
+                        <h:outputText value="Never"
+                                      rendered="#{empty storageMonitoringController.lastDatabaseBackup}" />
+                    </div>
+                </div>
+
             </div>
 
             <!-- Selected Run Summary Panel -->

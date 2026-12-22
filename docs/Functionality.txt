@@ -44,3 +44,4 @@ The 'Survey' application manages Building Survey data, Contractors, Quotes and A
     an ADMIN role.  An admin user will then need to change the account status to ACTIVE before 
     the new account can be used.
 16. Self Service Password change
+17. store date time of most recent database inset or most recent database update in a new table in the database
