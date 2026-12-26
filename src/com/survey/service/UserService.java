@@ -44,7 +44,7 @@ public class UserService extends BaseDatabaseService {
         }
 
         String sql = "SELECT u.usr_id, u.account_name, u.first_name, u.last_name, u.role, u.password, u.status, " +
-            "u.organisation_id, o.organisation_name " +
+            "u.organisation_id, o.organisation_name, u.table_column_widths " +
             "FROM public.usr u " +
             "LEFT JOIN public.organisation o ON u.organisation_id = o.organisation_id " +
             "WHERE u.organisation_id = ? " +
@@ -69,6 +69,7 @@ public class UserService extends BaseDatabaseService {
                         user.setOrganisationId(rs.wasNull() ? null : orgId);
                         user.setOrganisationName(rs.getString("organisation_name"));
                         user.setStatus(rs.getString("status"));
+                        user.setTableColumnWidths(rs.getString("table_column_widths"));
                         return user;
                     }
                 }
@@ -505,6 +506,18 @@ public class UserService extends BaseDatabaseService {
                 updatePs.setBigDecimal(2, usrId);
                 return updatePs.executeUpdate() == 1;
             }
+        }
+    }
+
+    public void updateTableColumnWidths(BigDecimal usrId, String tableColumnWidths) throws SQLException {
+        if (usrId == null) {
+            return;
+        }
+        String sql = "UPDATE public.usr SET table_column_widths = ? WHERE usr_id = ?";
+        try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, tableColumnWidths);
+            ps.setBigDecimal(2, usrId);
+            ps.executeUpdate();
         }
     }
 }

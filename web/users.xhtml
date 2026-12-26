@@ -144,7 +144,10 @@
         <!-- Right Table: User List -->
         <h:form id="usersTableForm" styleClass="right-panel">
             <p:dataTable id="usersTable" value="#{userController.users}" var="u"
+                         paginator="true" rows="10"
+                         first="#{userController.first}"
                          selectionMode="single" selection="#{userController.selectedUser}" rowKey="#{u.usrId}" resizableColumns="true" liveResize="true">
+                <p:ajax event="page" listener="#{userController.onPage}" />
                 <p:ajax event="rowSelect" update=":userForm" />
 
                 <p:column headerText="ID" style="width: 4ch"><h:outputText value="#{u.usrId}"/></p:column>

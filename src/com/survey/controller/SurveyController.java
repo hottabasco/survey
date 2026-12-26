@@ -1,11 +1,12 @@
 package com.survey.controller;
 
 import com.survey.model.DataSet;
-import com.survey.model.SurveyReport;
 import com.survey.model.Organisation;
-import com.survey.service.SurveyReportService;
+import com.survey.model.SurveyReport;
 import com.survey.service.DataSetService;
 import com.survey.service.OrganisationService;
+import com.survey.service.SurveyReportService;
+import com.survey.service.UserService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -17,6 +18,9 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.primefaces.PrimeFaces;
+import org.primefaces.component.datatable.DataTable;
+import org.primefaces.event.ColumnResizeEvent;
+import org.primefaces.event.data.PageEvent;
 
 @Named("surveyController")
 @ViewScoped
@@ -35,6 +39,9 @@ public class SurveyController implements Serializable {
     @Inject
     private OrganisationService organisationService;
 
+    @Inject
+    private UserService userService;
+
     private List<Organisation> organisations;
     private List<SurveyReport> reports;
     private List<DataSet> dataSets;
@@ -43,6 +50,9 @@ public class SurveyController implements Serializable {
     private Integer selectedDataSetId;
     private String searchQuery;
     private boolean highPriorityOnly;
+    private int first = 0;
+    private int rows = 10;
+    private TableColumnWidthHelper columnWidthHelper;
 
     // Automatically inherits settings from the "com.survey" parent logger
     private static final Logger logger = Logger.getLogger(SurveyController.class.getName());
@@ -106,6 +116,31 @@ public class SurveyController implements Serializable {
         this.highPriorityOnly = highPriorityOnly;
     }
 
+    public int getFirst() {
+        return first;
+    }
+
+    public void setFirst(int first) {
+        this.first = first;
+    }
+
+    public int getRows() {
+        return rows;
+    }
+
+    public void setRows(int rows) {
+        this.rows = rows;
+    }
+
+    public void onPage(PageEvent event) {
+        if (event.getComponent() instanceof DataTable table) {
+            this.first = table.getFirst();
+            this.rows = table.getRows();
+        } else {
+            this.first = event.getPage() * this.rows;
+        }
+    }
+
     public boolean isAnyFilterActive() {
         return selectedDataSetId != null
             || (trancheFilter != null && !trancheFilter.trim().isEmpty())
@@ -118,8 +153,22 @@ public class SurveyController implements Serializable {
         logger.log(Level.INFO, "SurveyController init");
         this.organisations = organisationService.findActiveOrganisations();
         this.dataSets = dataSetService.findActiveDataSets(getUserOrganisationId());
+        this.columnWidthHelper = new TableColumnWidthHelper("reportsTable", loginController, userService);
+        this.columnWidthHelper.load();
         loadReports();
         prepareNewReport();
+    }
+
+    public void onColumnResize(ColumnResizeEvent event) {
+        columnWidthHelper.onColumnResize(event);
+    }
+
+    public void resetColumnWidths() {
+        columnWidthHelper.reset();
+    }
+
+    public int getColWidth(String colKey, int defaultWidth) {
+        return columnWidthHelper.getColWidth(colKey, defaultWidth);
     }
 
     public void loadReports() {
@@ -128,7 +177,13 @@ public class SurveyController implements Serializable {
         );
     }
 
+    public void applyFilter() {
+        this.first = 0;
+        loadReports();
+    }
+
     public void clearFilter() {
+        this.first = 0;
         this.selectedDataSetId = null;
         this.trancheFilter = null;
         this.searchQuery = null;

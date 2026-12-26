@@ -103,3 +103,5 @@ The folder structure (as generated with 'listsrc') for development purposes is:
 ./README.txt
 ./.ant-targets-build.xml
 
+The 'survey' application has a bug: When using the quotes CRUD functionality, and editing a quote from the second or subsequent page of quotes, after saving changes to the quote, the list of quotes returns to teh first page. I need the applications quote listing to stay on the page it was at whne teh quote to be edited was chosen
+

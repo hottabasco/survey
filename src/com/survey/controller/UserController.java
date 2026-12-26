@@ -13,6 +13,7 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Collections;
+import org.primefaces.event.data.PageEvent;
 
 @Named
 @ViewScoped
@@ -31,7 +32,7 @@ public class UserController implements Serializable {
     private List<User> users;
     private User selectedUser;
     private List<Organisation> organisations;
-
+    private int first = 0;
 
     @PostConstruct
     public void init() {
@@ -71,5 +72,11 @@ public class UserController implements Serializable {
     public User getSelectedUser() { return selectedUser; }
     public void setSelectedUser(User selectedUser) { this.selectedUser = selectedUser; }
     public List<Organisation> getOrganisations() { return organisations; }
+    public int getFirst() { return first; }
+    public void setFirst(int first) { this.first = first; }
+    public void onPage(PageEvent event) {
+        this.first = event.getPage() * 10;
+    }
+
 }
 

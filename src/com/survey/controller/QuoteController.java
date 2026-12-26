@@ -3,13 +3,12 @@ package com.survey.controller;
 import com.survey.model.Contractor;
 import com.survey.model.DataSet;
 import com.survey.model.Quote;
-import com.survey.service.QuoteService;
+import com.survey.model.QuotePhotograph;
 import com.survey.service.ContractorService;
 import com.survey.service.DataSetService;
-import com.survey.model.QuotePhotograph;
 import com.survey.service.QuotePhotographService;
-import org.primefaces.event.FileUploadEvent;
-import org.primefaces.model.file.UploadedFile;
+import com.survey.service.QuoteService;
+import com.survey.service.UserService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -19,14 +18,17 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import java.util.ArrayList;
-import java.util.Collections;
+import org.primefaces.event.ColumnResizeEvent;
+import org.primefaces.event.FileUploadEvent;
+import org.primefaces.event.data.PageEvent;
+import org.primefaces.model.file.UploadedFile;
 
 @Named("quoteController")
 @ViewScoped
@@ -48,18 +50,25 @@ public class QuoteController implements Serializable {
     @Inject
     private QuotePhotographService photographService;
 
+    @Inject
+    private UserService userService;
+
     private List<Quote> quotes;
     private List<Quote> filteredQuotes;
     private Quote selectedQuote;
     private List<Contractor> contractors;
     private List<DataSet> dataSets;
     private QuotePhotograph selectedPhoto;
+    private int first = 0;
+    private TableColumnWidthHelper columnWidthHelper;
 
     @PostConstruct
     public void init() {
         Integer orgId = getCurrentOrganisationId();
         this.contractors = contractorService.findAllContractors(orgId);
         this.dataSets = dataSetService.findAllDataSets(orgId);
+        this.columnWidthHelper = new TableColumnWidthHelper("quotesTable", loginController, userService);
+        this.columnWidthHelper.load();
         prepareNewQuote();
         loadQuotes();
     }
@@ -93,6 +102,7 @@ public class QuoteController implements Serializable {
     }
 
     public void prepareNewQuote() {
+        this.first = 0;
         this.selectedQuote = new Quote();
         this.selectedQuote.setQuoteDate(LocalDate.now());
         this.selectedQuote.setQuoteActive(Boolean.TRUE);
@@ -290,7 +300,7 @@ public class QuoteController implements Serializable {
         }
         return this.selectedQuote;
     }
-    
+
     public void setSelectedQuote(Quote selectedQuote) {
         if (selectedQuote != null) {
             this.selectedQuote = selectedQuote;
@@ -369,7 +379,7 @@ public class QuoteController implements Serializable {
     public void savePhotoCaption(QuotePhotograph photo) {
         if (!loginController.isCanEdit()) {
             FacesContext.getCurrentInstance().addMessage(null,
-               new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to edit captions."));
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Access Denied", "You do not have permission to edit captions."));
             return;
         }
         Integer orgId = getCurrentOrganisationId();
@@ -382,16 +392,27 @@ public class QuoteController implements Serializable {
                 new FacesMessage(FacesMessage.SEVERITY_INFO, "Caption Saved", "Photograph caption updated."));
         } catch (Exception e) {
             FacesContext.getCurrentInstance().addMessage(null,
-               new FacesMessage(FacesMessage.SEVERITY_ERROR, "Caption Save Failed", e.getMessage()));
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, "Caption Save Failed", e.getMessage()));
         }
     }
 
-    public QuotePhotograph getSelectedPhoto() {
-        return selectedPhoto;
+    public QuotePhotograph getSelectedPhoto() { return selectedPhoto; }
+    public void setSelectedPhoto(QuotePhotograph selectedPhoto) { this.selectedPhoto = selectedPhoto; }
+    public int getFirst() { return first; }
+    public void setFirst(int first) { this.first = first; }
+    public void onFilter() { this.first = 0; }
+    public void onPage(PageEvent event) { this.first = event.getPage() * 10; }
+
+    public void onColumnResize(ColumnResizeEvent event) {
+        columnWidthHelper.onColumnResize(event);
     }
 
-    public void setSelectedPhoto(QuotePhotograph selectedPhoto) {
-        this.selectedPhoto = selectedPhoto;
+    public void resetColumnWidths() {
+        columnWidthHelper.reset();
+    }
+
+    public int getColWidth(String colKey, int defaultWidth) {
+        return columnWidthHelper.getColWidth(colKey, defaultWidth);
     }
 
     public void selectPhotoById(Integer photoId) {
@@ -433,9 +454,8 @@ public class QuoteController implements Serializable {
                 return java.nio.file.Files.getLastModifiedTime(path).toMillis();
             }
         } catch (Exception ignored) {
-
-    	}
-    	return 0L;
+        }
+        return 0L;
     }
-
 }
+

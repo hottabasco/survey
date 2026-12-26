@@ -119,11 +119,9 @@
                     </div>
                 </h:panelGroup>
             </div>
-
             <div class="action-container" style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px;">
                 <p:commandButton value="Save Quote" action="#{quoteController.saveQuote()}" 
                                  update="quoteForm :quotesTableForm:quotesTable :growlMessages" 
-                                 oncomplete="if (!args.validationFailed) { PF('quotesTableWidget').clearFilters(); }"
                                  icon="pi pi-check" style="width: auto;"/>
                 <p:commandButton value="New / Clear" action="#{quoteController.prepareNewQuote()}" 
                                  update="quoteForm :quotesTableForm:quotesTable" 

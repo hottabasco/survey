@@ -11,6 +11,7 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.List;
+import org.primefaces.event.data.PageEvent;
 
 @Named
 @ViewScoped
@@ -25,6 +26,7 @@ public class ContractorController implements Serializable {
 
     private List<Contractor> contractors;
     private Contractor selectedContractor;
+    private int first = 0;
 
     @PostConstruct
     public void init() {
@@ -105,6 +107,18 @@ public class ContractorController implements Serializable {
 
     public void setSelectedContractor(Contractor selectedContractor) {
         this.selectedContractor = selectedContractor;
+    }
+
+    public int getFirst() {
+        return first;
+    }
+
+    public void setFirst(int first) {
+        this.first = first;
+    }
+
+    public void onPage(PageEvent event) {
+        this.first = event.getPage() * 10;
     }
 }
 

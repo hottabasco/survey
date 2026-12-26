@@ -7,7 +7,13 @@
 
     <!-- Bottom Section: Full-Width Quote List -->
     <h:form id="quotesTableForm">
-        <div style="margin-bottom: 10px; display: flex; justify-content: flex-end;">
+        <div style="margin-bottom: 10px; display: flex; justify-content: flex-end; gap: 8px;">
+            <p:commandButton value="Reset Column Widths"
+                             action="#{quoteController.resetColumnWidths()}"
+                             process="@this"
+                             update="quotesTable"
+                             icon="pi pi-refresh"
+                             styleClass="ui-button-secondary ui-button-outlined" />
             <p:commandButton value="Copy for LibreOffice Writer"
                              action="#{quoteController.prepareQuotesClipboard()}"
                              process="@this"
@@ -20,21 +26,39 @@
                      filteredValue="#{quoteController.filteredQuotes}"
                      widgetVar="quotesTableWidget"
                      paginator="true" rows="10"
+                     first="#{quoteController.first}"
                      selectionMode="single" selection="#{quoteController.selectedQuote}" rowKey="#{q.quoteId}"
                      resizableColumns="true" liveResize="true">
+            <p:ajax event="colResize" listener="#{quoteController.onColumnResize}" process="@this" />
+            <p:ajax event="page" listener="#{quoteController.onPage}" />
+            <p:ajax event="filter" listener="#{quoteController.onFilter}" />
             <p:ajax event="rowSelect" process="@this" update=":quoteForm" resetValues="true" />
 
-            <p:column headerText="Date" sortBy="#{q.quoteDate}" width="80">
+            <p:column id="colDate" headerText="Date" sortBy="#{q.quoteDate}"
+                      width="#{quoteController.getColWidth('colDate', 80)}">
                 <h:outputText value="#{q.quoteDate}">
                     <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
                 </h:outputText>
             </p:column>
-            <p:column headerText="Contractor" sortBy="#{q.contractorName}" width="100"><h:outputText value="#{q.contractorName}"/></p:column>
-            <p:column headerText="Title" sortBy="#{q.quoteTitle}"
-                      filterBy="#{q.quoteTitle}" filterMatchMode="contains" filterPlaceholder="Filter title...">
+            <p:column id="colContractor" headerText="Contractor" sortBy="#{q.contractorName}"
+                      filterBy="#{q.contractorName}" filterMatchMode="exact"
+                      width="#{quoteController.getColWidth('colContractor', 140)}">
+                <f:facet name="filter">
+                    <p:selectOneMenu onchange="PF('quotesTableWidget').filter()" style="width: 100%; box-sizing: border-box;">
+                        <f:selectItem itemLabel="All" itemValue="#{null}" noSelectionOption="true" />
+                        <f:selectItems value="#{quoteController.contractors}" var="c"
+                                       itemLabel="#{c.businessName}" itemValue="#{c.businessName}" />
+                    </p:selectOneMenu>
+                </f:facet>
+                <h:outputText value="#{q.contractorName}"/>
+            </p:column>
+            <p:column id="colTitle" headerText="Title" sortBy="#{q.quoteTitle}"
+                      filterBy="#{q.quoteTitle}" filterMatchMode="contains" filterPlaceholder="Filter title..."
+                      width="#{quoteController.getColWidth('colTitle', 200)}">
                 <h:outputText value="#{q.quoteTitle}"/>
             </p:column>
-            <p:column headerText="Photos" width="160">
+            <p:column id="colPhotos" headerText="Photos"
+                      width="#{quoteController.getColWidth('colPhotos', 160)}">
                 <div style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center;">
                     <ui:repeat id="photoRepeat" value="#{q.photographs}" var="photo">
                         <a href="javascript:void(0);"
@@ -48,17 +72,27 @@
                     </ui:repeat>
                 </div>
             </p:column>
-            <p:column headerText="Option" sortBy="#{q.quoteOption}"><h:outputText value="#{q.quoteOption}"/></p:column>
-            <p:column headerText="Price" sortBy="#{q.price}" width="100" style="text-align: right;">
+            <p:column id="colOption" headerText="Option" sortBy="#{q.quoteOption}"
+                      filterBy="#{q.quoteOption}" filterMatchMode="contains" filterPlaceholder="Filter option..."
+                      width="#{quoteController.getColWidth('colOption', 140)}">
+                <h:outputText value="#{q.quoteOption}"/>
+            </p:column>
+            <p:column id="colPrice" headerText="Price" sortBy="#{q.price}"
+                      width="#{quoteController.getColWidth('colPrice', 100)}" style="text-align: right;">
                 <h:outputText value="#{q.price}">
                     <f:convertNumber type="currency" currencySymbol="£" />
                 </h:outputText>
             </p:column>
-            <p:column headerText="Data Set" sortBy="#{q.dataSetName}"><h:outputText value="#{q.dataSetName}"/></p:column>
-            <p:column headerText="Active" sortBy="#{q.quoteActive}" width="75">
+            <p:column id="colDataSet" headerText="Data Set" sortBy="#{q.dataSetName}"
+                      width="#{quoteController.getColWidth('colDataSet', 120)}">
+                <h:outputText value="#{q.dataSetName}"/>
+            </p:column>
+            <p:column id="colActive" headerText="Active" sortBy="#{q.quoteActive}"
+                      width="#{quoteController.getColWidth('colActive', 75)}">
                 <h:outputText value="#{q.quoteActive ? 'Yes' : 'No'}" />
             </p:column>
-            <p:column headerText="Accepted" sortBy="#{q.quoteAccepted}" width="85">
+            <p:column id="colAccepted" headerText="Accepted" sortBy="#{q.quoteAccepted}"
+                      width="#{quoteController.getColWidth('colAccepted', 85)}">
                 <h:outputText value="#{q.quoteAccepted ? 'YES' : 'No'}"
                               style="font-weight: bold; color: #{q.quoteAccepted ? 'green' : '#6c757d'};" />
             </p:column>

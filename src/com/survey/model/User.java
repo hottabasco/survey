@@ -19,6 +19,7 @@ public class User implements Serializable {
     private String organisationName;
     private String emailAddress;
     private String status = "ACTIVE"; // Default for new User instances
+    private String tableColumnWidths;
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
@@ -66,6 +67,14 @@ public class User implements Serializable {
 
     public void setOrganisationName(String organisationName) {
         this.organisationName = organisationName;
+    }
+
+    public String getTableColumnWidths() {
+        return tableColumnWidths;
+    }
+
+    public void setTableColumnWidths(String tableColumnWidths) {
+        this.tableColumnWidths = tableColumnWidths;
     }
 }
 

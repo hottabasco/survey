@@ -69,34 +69,50 @@
                                          styleClass="ui-button-secondary" 
                                          process="@this"
                                          disabled="#{!surveyController.anyFilterActive}" />
+
+                        <p:commandButton value="Reset Widths"
+                                         action="#{surveyController.resetColumnWidths()}"
+                                         update="reportsTable"
+                                         icon="pi pi-refresh"
+                                         styleClass="ui-button-secondary ui-button-outlined"
+                                         process="@this" />
                     </div>
                 </div>
             </f:facet>
             
+            <p:ajax event="colResize" listener="#{surveyController.onColumnResize}" process="@this" />
             <p:ajax event="rowSelect" update=":surveyForm" disabled="#{!loginController.canEdit}" />
 
-            <p:column headerText="Data Set" sortBy="#{report.dataSetName}">
+            <p:column id="colDataSet" headerText="Data Set" sortBy="#{report.dataSetName}"
+                      width="#{surveyController.getColWidth('colDataSet', 140)}">
                 <h:outputText value="#{report.dataSetName}" />
             </p:column>
-            <p:column headerText="Item ID" sortBy="#{report.surveyRef}" width="85">
+            <p:column id="colItemId" headerText="Item ID" sortBy="#{report.surveyRef}"
+                      width="#{surveyController.getColWidth('colItemId', 85)}">
                 <h:outputText value="#{report.surveyRef}" />
             </p:column>
-            <p:column headerText="Type" sortBy="#{report.type}">
+            <p:column id="colType" headerText="Type" sortBy="#{report.type}"
+                      width="#{surveyController.getColWidth('colType', 110)}">
                 <h:outputText value="#{report.type}" />
             </p:column>
-            <p:column headerText="Element Type" sortBy="#{report.elementType}">
+            <p:column id="colElementType" headerText="Element Type" sortBy="#{report.elementType}"
+                      width="#{surveyController.getColWidth('colElementType', 130)}">
                 <h:outputText value="#{report.elementType}" />
             </p:column>
-            <p:column headerText="Location" sortBy="#{report.location}">
+            <p:column id="colLocation" headerText="Location" sortBy="#{report.location}"
+                      width="#{surveyController.getColWidth('colLocation', 140)}">
                 <h:outputText value="#{report.location}" />
             </p:column>
-            <p:column headerText="Maintenance" sortBy="#{report.maintenanceRequired}">
+            <p:column id="colMaintenance" headerText="Maintenance" sortBy="#{report.maintenanceRequired}"
+                      width="#{surveyController.getColWidth('colMaintenance', 180)}">
                 <h:outputText value="#{report.maintenanceRequired}" />
             </p:column>
-            <p:column headerText="Priority" sortBy="#{report.priority}" width="90">
+            <p:column id="colPriority" headerText="Priority" sortBy="#{report.priority}"
+                      width="#{surveyController.getColWidth('colPriority', 90)}">
                 <h:outputText value="#{report.priority ? 'YES' : 'NO'}" style="font-weight: bold; color: #{report.priority ? 'red' : 'green'};" />
             </p:column>
-            <p:column headerText="Tranche" sortBy="#{report.tranche}" width="100">
+            <p:column id="colTranche" headerText="Tranche" sortBy="#{report.tranche}"
+                      width="#{surveyController.getColWidth('colTranche', 100)}">
                 <h:outputText value="#{report.tranche}" />
             </p:column>
         </p:dataTable>
