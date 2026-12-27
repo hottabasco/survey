@@ -3,6 +3,31 @@
     <property environment="env"/>
     <property name="tomee.home" value="${env.CATALINA_HOME}"/>
 
+    <!-- Environment selector for schema generation: defaults to 'dev' (override via -Dtarget.env=prod) -->
+    <property name="target.env" value="dev"/>
+    <property file="${src.dir}/survey-${target.env}.properties" prefix="dbcfg"/>
+
+    <!-- Database connection defaults for pgschema (overridden if defined in survey-${target.env}.properties) -->
+    <property name="dbcfg.db.host" value="127.0.0.1"/>
+    <property name="dbcfg.db.port" value="5432"/>
+    <property name="dbcfg.db.name" value="ntm"/>
+    <property name="dbcfg.db.schema" value="public"/>
+    <property name="db.schema.file" value="${basedir}/db/schema-${target.env}.sql"/>
+
+    <target name="dump-schema" description="Generate clean PostgreSQL schema DDL using pgschema">
+        <mkdir dir="${basedir}/db"/>
+        <exec executable="pgschema" failonerror="true" output="${db.schema.file}" logError="true">
+            <env key="PGPASSWORD" value="${dbcfg.db.password}"/>
+            <arg value="dump"/>
+            <arg value="--host"/><arg value="${dbcfg.db.host}"/>
+            <arg value="--port"/><arg value="${dbcfg.db.port}"/>
+            <arg value="--db"/><arg value="${dbcfg.db.name}"/>
+            <arg value="--user"/><arg value="${dbcfg.db.user}"/>
+            <arg value="--schema"/><arg value="${dbcfg.db.schema}"/>
+        </exec>
+        <echo message="Database schema (${target.env}) dumped to ${db.schema.file}"/>
+    </target>
+
     <target name="sync-scripts-dev" description="Install backup script locally on dev machine">
         <exec executable="sudo" failonerror="true">
             <arg value="install"/>

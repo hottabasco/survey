@@ -8,8 +8,6 @@ dist/
 *.bak
 jakarta.*
 docs/Credentials.txt
-db/ntm_backup_full.sql
-db/full_dump.sql
 .project
 .classpath
 .settings/

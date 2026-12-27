@@ -1,7 +1,7 @@
 The 'Survey' application database 
---------------------------------------------------------------------------------
+================================================================================
 Table: app_metadata
---------------------------------------------------------------------------------
+================================================================================
 Single-row metadata table (enforced via PRIMARY KEY and CHECK (id = 1)) used to
 track database modification and backup timestamps displayed on storage.xhtml.
 
@@ -35,9 +35,9 @@ Triggers & Functions:
         checks from falsely marking user data as modified)
 
 
---------------------------------------------------------------------------------
+================================================================================
 Table: usr (Column Preference Storage)
---------------------------------------------------------------------------------
+================================================================================
 Stores per-user UI column width preferences across all six application data
 tables (managed via com.survey.controller.TableColumnWidthHelper).
 
@@ -56,4 +56,183 @@ Columns:
 
 
 For full details of the 'Survey' application database see db/ntm_backup.sql
+
+================================================================================
+SURVEY APPLICATION - DATABASE CONNECTION & CONFIGURATION GUIDE
+================================================================================
+
+1. DATABASE ENVIRONMENTS
+------------------------
+- Development (Local PC - Linux Mint 22.3):
+    Engine:   PostgreSQL 19.0
+    Host:     127.0.0.1
+    Port:     5432
+    Database: ntm
+    User:     appuser
+    Service:  survey_dev
+
+- Production (Oracle Cloud Instance - Ubuntu 24 LTS):
+    Engine:   PostgreSQL 16.15
+    Host:     127.0.0.1
+    Port:     5432
+    Database: ntm
+    User:     appuser
+    Service:  survey_prod
+
+Compatibility Note:
+Because Development runs PostgreSQL 19 while Production runs PostgreSQL 16.15,
+all schema changes, DDL scripts, and SQL queries must remain compatible with
+PostgreSQL 16.
+
+
+2. POSTGRESQL CONNECTION SERVICE FILE (~/.pg_service.conf)
+----------------------------------------------------------
+To avoid repeating connection flags (-h, -p, -d, -U) in CLI commands and scripts,
+connection parameters are stored in ~/.pg_service.conf.
+
+Note on 127.0.0.1 vs localhost:
+127.0.0.1 is used explicitly rather than localhost to force an IPv4 TCP/IP
+loopback connection (matching pg_hba.conf scram-sha-256 rules) instead of a
+Unix domain socket (peer authentication) or IPv6 (::1) resolution.
+
+Development (~/.pg_service.conf on local PC):
+    [survey_dev]
+    host=127.0.0.1
+    port=5432
+    dbname=ntm
+    user=appuser
+
+Production (~/.pg_service.conf on OCI instance):
+    [survey_prod]
+    host=127.0.0.1
+    port=5432
+    dbname=ntm
+    user=appuser
+
+File permissions:
+    chmod 600 ~/.pg_service.conf
+
+
+3. PASSWORD FILE (~/.pgpass)
+----------------------------
+Passwords are stored separately in ~/.pgpass so CLI tools (psql, pg_dump) can
+authenticate without inline PGPASSWORD variables.
+
+Format:
+    hostname:port:database:username:password
+
+Example entry:
+    127.0.0.1:5432:ntm:appuser:<database_password>
+
+Required permissions (PostgreSQL ignores ~/.pgpass if group/world readable):
+    chmod 600 ~/.pgpass
+
+
+4. COMMON CLI USAGE
+-------------------
+Connect interactively:
+    psql "service=survey_dev"          # Development
+    psql "service=survey_prod"         # Production
+
+Run a single SQL query (e.g., checking daily disk space monitoring logs):
+    psql "service=survey_prod" -c "
+    SELECT log_id,
+           recorded_at,
+           total_file_count,
+           pg_size_pretty(full_dir_bytes) AS full_size,
+           pg_size_pretty(thumbs_dir_bytes) AS thumbs_size,
+           pg_size_pretty(total_photos_bytes) AS total_photos,
+           pg_size_pretty(partition_usable_bytes) AS disk_free,
+           ROUND((partition_used_bytes::numeric / NULLIF(partition_total_bytes, 0)) * 100, 1) AS disk_used_pct
+    FROM public.system_storage_log
+    ORDER BY recorded_at DESC
+    LIMIT 10;"
+
+Apply a SQL script file:
+    psql "service=survey_dev" -f db/migration.sql
+
+Create a database backup:
+    pg_dump "service=survey_prod" -F p -f db/ntm_backup.sql
+
+Optional default service variable (~/.bashrc):
+    export PGSERVICE=survey_dev        # Allows running plain `psql` with no args
+
+
+5. APPLICATION JDBC CONFIGURATION (src/survey-dev.properties, or survey-prod.properties)
+-----------------------------------------------------------------------------------------
+The TomEE web application connects via PgJDBC (v42.7.15) using the appropriate properties
+file (with optional OS environment variable overrides via
+SURVEY_* prefixes in /etc/default/tomee on Production):
+
+    db.url=jdbc:postgresql://127.0.0.1:5432/ntm
+    db.user=appuser
+    db.password=<database_password>
+
+
+
+6. AUTOMATED MAINTENANCE, BACKUPS & EXPIRED TOKEN CLEANUP
+---------------------------------------------------------
+Expired/used reset tokens and conditional database backups are managed by a
+single maintenance script rather than inside the web application.
+
+- Source Script (Repository):
+    scripts/backup-survey.sh
+
+- Installed Locations:
+    Dev:  /usr/local/bin/backup-survey.sh  (synced via: ant sync-scripts-dev)
+    Prod: /usr/local/bin/backup-survey.sh  (synced via: ant sync-scripts-prod)
+
+- Production Schedule (root crontab on OCI):
+    30 2 * * * /usr/local/bin/backup-survey.sh >> /var/log/backup-survey.log 2>&1
+    (Uses PGPASSFILE=/home/ubuntu/.pgpass for non-interactive authentication.)
+
+- Nightly Tasks Performed (at 02:30):
+    1. Expired Token Purge:
+       Deletes rows from public.password_reset_token where:
+         expires_at < NOW() - INTERVAL '24 hours'
+         OR (used_at IS NOT NULL AND used_at < NOW() - INTERVAL '24 hours')
+
+    2. Conditional Database Backup (/var/backups/survey/ntm_db_<timestamp>.dump):
+       Checks public.app_metadata (id = 1) to see if last_db_backup IS NULL or
+       last_db_modified > last_db_backup. If changed, creates a compressed
+       custom-format dump (pg_dump -Fc, chmod 600), rotates dumps to keep the
+       3 most recent files, and updates app_metadata.last_db_backup.
+
+    3. Application & Config Archive (/var/backups/survey/survey_app_<timestamp>.tar.gz):
+       Archives TomEE conf/WAR, /etc/default/tomee, systemd drop-ins, Nginx sites,
+       and Let's Encrypt certificates (retaining the 3 most recent archives).
+
+
+
+7. SCHEMA MANAGEMENT & COMPARISON (pgschema)
+--------------------------------------------
+The pgschema CLI tool (installed at /usr/local/bin/pgschema on both Dev and Prod)
+is used to generate clean, version-controllable DDL dumps and compare schemas
+between environments.
+
+- Dump Schema via Ant:
+    ant dump-schema                  # Dumps Dev (PostgreSQL 19.0) -> db/schema-dev.sql
+    ant dump-schema -Dtarget.env=prod  # Dumps Prod (PostgreSQL 16.15) -> db/schema-prod.sql
+
+    Note: The Ant target reads connection credentials from src/survey-${target.env}.properties
+    and passes PGPASSWORD via environment variable to pgschema dump.
+
+- Compare Schemas (Read-Only Diff / Migration Plan):
+    pgschema plan \
+      --host 127.0.0.1 \
+      --port 5432 \
+      --db ntm \
+      --user appuser \
+      --schema public \
+      --file db/schema-prod.sql
+
+    This compares the target database against the specified schema DDL file and
+    outputs the exact CREATE / ALTER / DROP statements required to bring them into
+    parity ("No changes detected." when identical).
+
+- Apply a Schema Plan:
+    Always review `pgschema plan` output first (and take a backup dump) before
+    running `pgschema apply` with the same flags, as any object present in the
+    target database but missing from `--file` will be scheduled for DROP.
+
 
