@@ -15,7 +15,9 @@
 <h:body>
     <p:growl id="growlMessages" showDetail="true" life="4000" />
 
-    <h2>Survey Data Sets Management</h2>
+    <ui:include src="/WEB-INF/includes/appHeader.xhtml">
+        <ui:param name="pageTitle" value="Survey Data Sets Management" />
+    </ui:include>
 
     <div class="main-layout">
         <!-- Left Form: Create / Update Data Set -->

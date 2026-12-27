@@ -15,7 +15,9 @@
 <h:body>
     <p:growl id="growlMessages" showDetail="true" life="4000" />
 
-    <h2>Organisations Management</h2>
+    <ui:include src="/WEB-INF/includes/appHeader.xhtml">
+        <ui:param name="pageTitle" value="Organisations Management" />
+    </ui:include>
 
     <!-- Access Denied Banner for non-ADMIN users -->
     <p:panel header="Access Denied" rendered="#{!loginController.admin}" style="margin-bottom: 15px;">

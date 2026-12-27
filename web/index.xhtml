@@ -15,7 +15,9 @@
     <h:body>
         <p:growl id="growlMessages" widgetVar="growlWidget" showDetail="true" life="4000" />
 
-        <h2>Survey Records Control Panel</h2>
+        <ui:include src="/WEB-INF/includes/appHeader.xhtml">
+            <ui:param name="pageTitle" value="Survey Records Control Panel" />
+        </ui:include>
 
         <div class="main-layout">
             <ui:include src="/WEB-INF/includes/surveyForm.xhtml" />

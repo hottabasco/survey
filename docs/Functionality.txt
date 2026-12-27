@@ -40,10 +40,7 @@ The 'Survey' application manages Building Survey data, Contractors, Quotes and A
     and receive a single-use, 30-minute reset link/token via email (stored as a SHA-256 hash
     in public.password_reset_token).
     The reset link base URL is derived dynamically from the incoming HTTP request.
-    Email delivery uses Gmail SMTP (gmail.com, port 587 with STARTTLS) in production—
-    configured via SURVEY_MAIL_* environment variables in /etc/default/tomee—and Mailpit
-    (127.0.0.1:1025) in the development environment.
-    The Java code uses standard Jakarta Mail SMTP in both environments.
+    Email delivery uses Gmail SMTP, see Infastructure.txt for details. The Java code uses standard Jakarta Mail SMTP in both environments.
 15. Non Users can request a new account be created for them, accessed from the login screen. Prompts for all usr fields, except for start date and end date .
     The new account will automatically be created at status = 'REQUESTED', which does not permit login. Email notification of this will be sent to users with
     an ADMIN role.  An admin user will then need to change the account status to ACTIVE before 
@@ -59,4 +56,10 @@ The 'Survey' application manages Building Survey data, Contractors, Quotes and A
       when app_metadata.last_db_modified is newer than last_db_backup.
     - Archives TomEE configuration, WAR, systemd overrides, Nginx configs, and SSL certificates.
     - Compresses TomEE dated logs older than 2 days and deletes archived logs older than 14 days.
+
+Next enhancement: the application footer contains eight buttons, plus logout and password change buttons. I would like to change the GUI so that the 
+eight buttons currently in the footer plus the 'change password' button are hidden behind a icon for a 'burger menu'. The 'burger menu' to be in the header
+at the right hand side of the screen. The logout button is not to be hidden behind the 'burger menu', but to be positioned to the left of the 'burger menu'. 
+On pressing the burger icon, the list of buttons to be displayed in a vertically oriented list. The footer would then only show the logged in user 
+name and their organisation.
 

@@ -35,8 +35,8 @@ Self Service Password Resets
 
 
 Email / SMTP 
-The Production system gets its SMTP configuration from the tomcat sentenv.sh and the development environment gets its SMTP from survey.properties
-Its don this way so that the survey.properties can stay the same for both environments. Unhappy with this arrangement.
+The application gets its SMTP configuration from survey-prod.properties, or survey-dev.properties, depending on the running
+environment
 
 Database backup
 Database backup is implemented via the script: /usr/local/bin/backup-survey.sh, in both development and production environments. its the same  

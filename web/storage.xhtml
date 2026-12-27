@@ -15,7 +15,9 @@
 <h:body>
     <p:growl id="growlMessages" showDetail="true" life="4000" />
 
-    <h2>System Storage &amp; Database Monitoring</h2>
+    <ui:include src="/WEB-INF/includes/appHeader.xhtml">
+        <ui:param name="pageTitle" value="System Storage &amp; Database Monitoring" />
+    </ui:include>
 
     <!-- Access Denied Banner for non-ADMIN users -->
     <p:panel header="Access Denied" rendered="#{!loginController.admin}" style="margin-bottom: 15px;">

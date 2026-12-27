@@ -14,7 +14,9 @@
 <h:body>
     <p:growl id="growlMessages" showDetail="true" life="6000" />
 
-    <h2>Import Survey Data Set (CSV)</h2>
+    <ui:include src="/WEB-INF/includes/appHeader.xhtml">
+        <ui:param name="pageTitle" value="Import Survey Data Set (CSV)" />
+    </ui:include>
 
     <div style="max-width: 600px;">
         <h:form id="importForm" enctype="multipart/form-data">

@@ -15,7 +15,9 @@
 <h:body>
     <p:growl id="growlMessages" showDetail="true" life="4000" />
 
-    <h2>Contractors Management</h2>
+    <ui:include src="/WEB-INF/includes/appHeader.xhtml">
+        <ui:param name="pageTitle" value="Contractors Management" />
+    </ui:include>
 
     <div style="display: flex; flex-direction: column; gap: 20px;">
         <!-- Top Section: Create / Update Contractor Form -->

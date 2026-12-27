@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://w3.org"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <div class="page-header">
+        <h2>#{not empty pageTitle ? pageTitle : 'Survey Management System'}</h2>
+
+        <h:form id="headerNavForm" styleClass="header-actions">
+            <!-- Logout button positioned immediately to the left of the burger menu -->
+            <p:commandButton value="Logout"
+                             action="#{loginController.logout()}"
+                             icon="pi pi-sign-out"
+                             styleClass="ui-button-secondary ui-button-outlined"
+                             process="@this" />
+
+            <!-- Burger Menu Icon Button -->
+            <p:commandButton id="burgerMenuBtn"
+                             type="button"
+                             icon="pi pi-bars"
+                             title="Menu"
+                             ariaLabel="Menu"
+                             styleClass="ui-button-outlined" />
+
+            <!-- Vertically Oriented Menu List -->
+            <p:menu overlay="true"
+                    trigger="burgerMenuBtn"
+                    my="right top"
+                    at="right bottom"
+                    style="width: 230px;">
+
+                <p:menuitem value="Survey Reports"
+                            outcome="index"
+                            icon="pi pi-table"
+                            rendered="#{view.viewId ne '/index.xhtml'}" />
+
+                <p:menuitem value="Copy Table"
+                            action="#{surveyController.copyTableToClipboard()}"
+                            update=":growlMessages"
+                            oncomplete="handleClipboardCopy(xhr, status, args);"
+                            icon="pi pi-copy"
+                            process="@this"
+                            rendered="#{view.viewId eq '/index.xhtml'}" />
+
+                <p:menuitem value="Manage Organisations"
+                            outcome="organisations"
+                            icon="pi pi-building"
+                            rendered="#{loginController.admin}" />
+
+                <p:menuitem value="Manage Quotes"
+                            outcome="quotes"
+                            icon="pi pi-file-edit"
+                            rendered="#{loginController.canEdit}" />
+
+                <p:menuitem value="Manage Contractors"
+                            outcome="contractors"
+                            icon="pi pi-briefcase"
+                            rendered="#{loginController.canEdit}" />
+
+                <p:menuitem value="Manage Data Sets"
+                            outcome="datasets"
+                            icon="pi pi-database"
+                            rendered="#{loginController.canEdit}" />
+
+                <p:menuitem value="Import CSV"
+                            outcome="import"
+                            icon="pi pi-upload"
+                            rendered="#{loginController.canEdit}" />
+
+                <p:menuitem value="Manage Users"
+                            outcome="users"
+                            icon="pi pi-users"
+                            rendered="#{loginController.admin}" />
+
+                <p:menuitem value="Storage Monitor"
+                            outcome="storage"
+                            icon="pi pi-server"
+                            rendered="#{loginController.admin}" />
+
+                <p:divider />
+
+                <p:menuitem value="Change Password"
+                            action="#{changePasswordController.prepareDialog()}"
+                            update=":changePwdForm"
+                            oncomplete="PF('changePwdDlg').show();"
+                            icon="pi pi-key"
+                            process="@this" />
+            </p:menu>
+        </h:form>
+    </div>
+
+</ui:composition>
+

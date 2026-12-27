@@ -74,7 +74,7 @@ public class UserImportController {
                 }
 
                 if (cols.size() < 10) {
-                    throw new IllegalArgumentException("Line " + lineNum + " has fewer than 9 columns.");
+                    throw new IllegalArgumentException("Line " + lineNum + " has fewer than 10 columns.");
                 }
 
                 User u = new User();
