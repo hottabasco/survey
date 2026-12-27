@@ -70,3 +70,31 @@ if [ "${#EXISTING_PATHS[@]}" -gt 0 ]; then
     fi
 fi
 
+# 4. Housekeeping for TomEE and application logs
+LOG_DIR="$TOMEE_HOME/logs"
+if [ -d "$LOG_DIR" ]; then
+    # Remove any orphaned root-owned lock/rotated files (never touch active tomee-owned .lck files)
+    find "$LOG_DIR" -maxdepth 1 -user root -name 'survey-application-*' -delete
+
+    # Normalize existing .1 files left over from previous logrotate config
+    for f in "$LOG_DIR"/catalina.[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].log.1 \
+             "$LOG_DIR"/localhost_access_log.[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].txt.1; do
+        [ -e "$f" ] && mv -f "$f" "${f%.1}"
+    done
+
+    # Compress dated catalina and access logs older than 2 days
+    find "$LOG_DIR" -maxdepth 1 -type f \
+        \( -name 'catalina.[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].log' \
+        -o -name 'localhost_access_log.[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].txt' \) \
+        -mtime +2 -exec gzip -f {} +
+
+    # Delete old rotated and compressed logs older than 14 days
+    find "$LOG_DIR" -maxdepth 1 -type f \
+        \( -name 'catalina.*.log.1' \
+        -o -name 'catalina.*.log.gz' \
+        -o -name 'localhost_access_log.*.txt.1' \
+        -o -name 'localhost_access_log.*.txt.gz' \
+        -o -name 'survey-application-*.log.[1-9]*' \) \
+        -mtime +14 -delete
+fi
+
