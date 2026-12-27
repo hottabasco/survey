@@ -13,6 +13,7 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Collections;
+import org.primefaces.event.ColumnResizeEvent;
 import org.primefaces.event.data.PageEvent;
 
 @Named
@@ -33,11 +34,14 @@ public class UserController implements Serializable {
     private User selectedUser;
     private List<Organisation> organisations;
     private int first = 0;
+    private TableColumnWidthHelper columnWidthHelper;
 
     @PostConstruct
     public void init() {
         List<Organisation> orgList = organisationService.findAllOrganisations();
         this.organisations = (orgList != null) ? orgList : Collections.emptyList();
+        this.columnWidthHelper = new TableColumnWidthHelper("usersTable", loginController, userService);
+        this.columnWidthHelper.load();
         prepareNewUser();
         loadUsers();
     }
@@ -78,5 +82,16 @@ public class UserController implements Serializable {
         this.first = event.getPage() * 10;
     }
 
+    public void onColumnResize(ColumnResizeEvent event) {
+        columnWidthHelper.onColumnResize(event);
+    }
+
+    public void resetColumnWidths() {
+        columnWidthHelper.reset();
+    }
+
+    public int getColWidth(String colKey, int defaultWidth) {
+        return columnWidthHelper.getColWidth(colKey, defaultWidth);
+    }
 }
 

@@ -59,21 +59,47 @@
         </h:form>
 
         <!-- Right Table: Data Set List -->
+        <!-- Right Table: Data Set List -->
         <h:form id="dsTableForm" styleClass="right-panel">
+            <div style="margin-bottom: 10px; display: flex; justify-content: flex-end; gap: 8px;">
+                <p:commandButton value="Reset Column Widths"
+                                 action="#{dataSetController.resetColumnWidths()}"
+                                 process="@this"
+                                 update="dsTable :growlMessages"
+                                 icon="pi pi-refresh"
+                                 styleClass="ui-button-secondary ui-button-outlined" />
+            </div>
+
             <p:dataTable id="dsTable" value="#{dataSetController.dataSets}" var="ds"
-                         selectionMode="single" selection="#{dataSetController.selectedDataSet}" rowKey="#{ds.dataSetId}" resizableColumns="true" liveResize="true">
+                         selectionMode="single" selection="#{dataSetController.selectedDataSet}" rowKey="#{ds.dataSetId}"
+                         resizableColumns="true" liveResize="true">
+                <p:ajax event="colResize" listener="#{dataSetController.onColumnResize}" process="@this" update=":growlMessages" />
                 <p:ajax event="rowSelect" update=":dsForm" />
 
-                <p:column headerText="ID" width="60"><h:outputText value="#{ds.dataSetId}"/></p:column>
-                <p:column headerText="Name" width="160"><h:outputText value="#{ds.dataSetName}"/></p:column>
-                <p:column headerText="Description"><h:outputText value="#{ds.dataSetDescription}"/></p:column>
-                <p:column headerText="Organisation" sortBy="#{ds.organisationName}"><h:outputText value="#{ds.organisationName}"/></p:column>
-                <p:column headerText="Start Date" width="110">
+                <p:column id="colId" headerText="ID"
+                          width="#{dataSetController.getColWidth('colId', 60)}">
+                    <h:outputText value="#{ds.dataSetId}"/>
+                </p:column>
+                <p:column id="colName" headerText="Name"
+                          width="#{dataSetController.getColWidth('colName', 160)}">
+                    <h:outputText value="#{ds.dataSetName}"/>
+                </p:column>
+                <p:column id="colDescription" headerText="Description"
+                          width="#{dataSetController.getColWidth('colDescription', 220)}">
+                    <h:outputText value="#{ds.dataSetDescription}"/>
+                </p:column>
+                <p:column id="colOrganisation" headerText="Organisation" sortBy="#{ds.organisationName}"
+                          width="#{dataSetController.getColWidth('colOrganisation', 160)}">
+                    <h:outputText value="#{ds.organisationName}"/>
+                </p:column>
+                <p:column id="colStartDate" headerText="Start Date"
+                          width="#{dataSetController.getColWidth('colStartDate', 110)}">
                     <h:outputText value="#{ds.startDate}">
                         <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
                     </h:outputText>
                 </p:column>
-                <p:column headerText="End Date" width="140">
+                <p:column id="colEndDate" headerText="End Date"
+                          width="#{dataSetController.getColWidth('colEndDate', 140)}">
                     <h:outputText value="Active (No End)" rendered="#{empty ds.endDate}" />
                     <h:outputText value="#{ds.endDate}" rendered="#{not empty ds.endDate}">
                         <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
@@ -81,6 +107,7 @@
                 </p:column>
             </p:dataTable>
         </h:form>
+
     </div>
 
     <ui:include src="/WEB-INF/includes/subPageFooter.xhtml" />

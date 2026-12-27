@@ -2,6 +2,7 @@ package com.survey.controller;
 
 import com.survey.model.Organisation;
 import com.survey.service.OrganisationService;
+import com.survey.service.UserService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -11,6 +12,7 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.List;
+import org.primefaces.event.ColumnResizeEvent;
 
 @Named("organisationController")
 @ViewScoped
@@ -23,11 +25,17 @@ public class OrganisationController implements Serializable {
     @Inject
     private LoginController loginController;
 
+    @Inject
+    private UserService userService;
+
     private List<Organisation> organisations;
     private Organisation selectedOrganisation;
+    private TableColumnWidthHelper columnWidthHelper;
 
     @PostConstruct
     public void init() {
+        this.columnWidthHelper = new TableColumnWidthHelper("orgTable", loginController, userService);
+        this.columnWidthHelper.load();
         prepareNewOrganisation();
         loadOrganisations();
     }
@@ -91,6 +99,18 @@ public class OrganisationController implements Serializable {
 
     public void setSelectedOrganisation(Organisation selectedOrganisation) {
         this.selectedOrganisation = selectedOrganisation;
+    }
+
+    public void onColumnResize(ColumnResizeEvent event) {
+        columnWidthHelper.onColumnResize(event);
+    }
+
+    public void resetColumnWidths() {
+        columnWidthHelper.reset();
+    }
+
+    public int getColWidth(String colKey, int defaultWidth) {
+        return columnWidthHelper.getColWidth(colKey, defaultWidth);
     }
 }
 

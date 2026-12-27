@@ -79,22 +79,53 @@
         </h:form>
 
         <!-- Bottom Section: Full-Width Contractor List -->
+        <!-- Bottom Section: Full-Width Contractor List -->
         <h:form id="contractorsTableForm">
+            <div style="margin-bottom: 10px; display: flex; justify-content: flex-end; gap: 8px;">
+                <p:commandButton value="Reset Column Widths"
+                                 action="#{contractorController.resetColumnWidths()}"
+                                 process="@this"
+                                 update="contractorsTable :growlMessages"
+                                 icon="pi pi-refresh"
+                                 styleClass="ui-button-secondary ui-button-outlined" />
+            </div>
+
             <p:dataTable id="contractorsTable" value="#{contractorController.contractors}" var="c"
                          widgetVar="contractorsTableWidget"
                          paginator="true" rows="10"
                          first="#{contractorController.first}"
-                         selectionMode="single" selection="#{contractorController.selectedContractor}" rowKey="#{c.contractorId}" resizableColumns="true" liveResize="true">
+                         selectionMode="single" selection="#{contractorController.selectedContractor}" rowKey="#{c.contractorId}"
+                         resizableColumns="true" liveResize="true">
+                <p:ajax event="colResize" listener="#{contractorController.onColumnResize}" process="@this" update=":growlMessages" />
                 <p:ajax event="page" listener="#{contractorController.onPage}" />
                 <p:ajax event="rowSelect" process="@this" update=":contractorForm" resetValues="true" />
 
-                <p:column headerText="ID" sortBy="#{c.contractorId}" width="55"><h:outputText value="#{c.contractorId}"/></p:column>
-                <p:column headerText="Business Name" sortBy="#{c.businessName}"><h:outputText value="#{c.businessName}"/></p:column>
-                <p:column headerText="Contact" sortBy="#{c.contactName}"><h:outputText value="#{c.contactName}"/></p:column>
-                <p:column headerText="Trade" sortBy="#{c.trade}"><h:outputText value="#{c.trade}"/></p:column>
-                <p:column headerText="Email"><h:outputText value="#{c.emailAddress}"/></p:column>
-                <p:column headerText="Phone"><h:outputText value="#{c.phone}"/></p:column>
-                <p:column headerText="Status" sortBy="#{c.endDate}" width="145">
+                <p:column id="colId" headerText="ID" sortBy="#{c.contractorId}"
+                          width="#{contractorController.getColWidth('colId', 55)}">
+                    <h:outputText value="#{c.contractorId}"/>
+                </p:column>
+                <p:column id="colBusinessName" headerText="Business Name" sortBy="#{c.businessName}"
+                          width="#{contractorController.getColWidth('colBusinessName', 160)}">
+                    <h:outputText value="#{c.businessName}"/>
+                </p:column>
+                <p:column id="colContact" headerText="Contact" sortBy="#{c.contactName}"
+                          width="#{contractorController.getColWidth('colContact', 150)}">
+                    <h:outputText value="#{c.contactName}"/>
+                </p:column>
+                <p:column id="colTrade" headerText="Trade" sortBy="#{c.trade}"
+                          width="#{contractorController.getColWidth('colTrade', 130)}">
+                    <h:outputText value="#{c.trade}"/>
+                </p:column>
+                <p:column id="colEmail" headerText="Email"
+                          width="#{contractorController.getColWidth('colEmail', 180)}">
+                    <h:outputText value="#{c.emailAddress}"/>
+                </p:column>
+                <p:column id="colPhone" headerText="Phone"
+                          width="#{contractorController.getColWidth('colPhone', 130)}">
+                    <h:outputText value="#{c.phone}"/>
+                </p:column>
+                <p:column id="colStatus" headerText="Status" sortBy="#{c.endDate}"
+                          width="#{contractorController.getColWidth('colStatus', 145)}">
                     <h:outputText value="Active" rendered="#{empty c.endDate}" />
                     <h:panelGroup rendered="#{not empty c.endDate}">
                         Ended: 
@@ -105,6 +136,7 @@
                 </p:column>
             </p:dataTable>
         </h:form>
+
     </div>
 
     <ui:include src="/WEB-INF/includes/subPageFooter.xhtml" />

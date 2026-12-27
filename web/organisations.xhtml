@@ -67,27 +67,54 @@
         </h:form>
 
         <!-- Right Table: Organisation List -->
+        <!-- Right Table: Organisation List -->
         <h:form id="orgTableForm" styleClass="right-panel">
+            <div style="margin-bottom: 10px; display: flex; justify-content: flex-end; gap: 8px;">
+                <p:commandButton value="Reset Column Widths"
+                                 action="#{organisationController.resetColumnWidths()}"
+                                 process="@this"
+                                 update="orgTable :growlMessages"
+                                 icon="pi pi-refresh"
+                                 styleClass="ui-button-secondary ui-button-outlined" />
+            </div>
+
             <p:dataTable id="orgTable" value="#{organisationController.organisations}" var="o"
                          paginator="true" rows="10"
-                         selectionMode="single" selection="#{organisationController.selectedOrganisation}" rowKey="#{o.organisationId}" resizableColumns="true" liveResize="true">
+                         selectionMode="single" selection="#{organisationController.selectedOrganisation}" rowKey="#{o.organisationId}"
+                         resizableColumns="true" liveResize="true">
+                <p:ajax event="colResize" listener="#{organisationController.onColumnResize}" process="@this" update=":growlMessages" />
                 <p:ajax event="rowSelect" update=":orgForm" />
 
-                <p:column headerText="ID" sortBy="#{o.organisationId}" width="55"><h:outputText value="#{o.organisationId}"/></p:column>
-                <p:column headerText="Organisation Name" sortBy="#{o.organisationName}"><h:outputText value="#{o.organisationName}"/></p:column>
-                <p:column headerText="Code" sortBy="#{o.organisationCode}" width="80"><h:outputText value="#{o.organisationCode}"/></p:column>
-                <p:column headerText="Address" sortBy="#{o.address}"><h:outputText value="#{o.address}"/></p:column>
-                <p:column headerText="Start Date" sortBy="#{o.startDate}" width="110">
-                <h:outputText value="#{o.startDate}">
-                    <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
-                </h:outputText>
+                <p:column id="colId" headerText="ID" sortBy="#{o.organisationId}"
+                          width="#{organisationController.getColWidth('colId', 55)}">
+                    <h:outputText value="#{o.organisationId}"/>
                 </p:column>
-                <p:column headerText="Active" sortBy="#{o.organisationActive}" width="80">
+                <p:column id="colOrganisationName" headerText="Organisation Name" sortBy="#{o.organisationName}"
+                          width="#{organisationController.getColWidth('colOrganisationName', 180)}">
+                    <h:outputText value="#{o.organisationName}"/>
+                </p:column>
+                <p:column id="colCode" headerText="Code" sortBy="#{o.organisationCode}"
+                          width="#{organisationController.getColWidth('colCode', 80)}">
+                    <h:outputText value="#{o.organisationCode}"/>
+                </p:column>
+                <p:column id="colAddress" headerText="Address" sortBy="#{o.address}"
+                          width="#{organisationController.getColWidth('colAddress', 220)}">
+                    <h:outputText value="#{o.address}"/>
+                </p:column>
+                <p:column id="colStartDate" headerText="Start Date" sortBy="#{o.startDate}"
+                          width="#{organisationController.getColWidth('colStartDate', 110)}">
+                    <h:outputText value="#{o.startDate}">
+                        <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
+                    </h:outputText>
+                </p:column>
+                <p:column id="colActive" headerText="Active" sortBy="#{o.organisationActive}"
+                          width="#{organisationController.getColWidth('colActive', 80)}">
                     <h:outputText value="#{o.organisationActive ? 'Yes' : 'No'}"
                                   style="font-weight: bold; color: #{o.organisationActive ? 'green' : '#6c757d'};" />
                 </p:column>
             </p:dataTable>
         </h:form>
+
     </h:panelGroup>
 
     <ui:include src="/WEB-INF/includes/subPageFooter.xhtml" />

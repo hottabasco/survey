@@ -45,3 +45,6 @@ The 'Survey' application manages Building Survey data, Contractors, Quotes and A
     the new account can be used.
 16. Self Service Password change
 17. store date time of most recent database inset or most recent database update in a new table in the database
+18. Persistent column widths across all data tables (Survey Reports, Quotes, Contractors, Users, Data Sets, and Organisations).
+    User column resize adjustments are saved to usr.table_column_widths and restored automatically on subsequent visits, with a Reset button on each table to restore default widths.
+

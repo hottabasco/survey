@@ -39,20 +39,26 @@
     <target name="clean">
         <delete dir="${build.dir}"/>
         <delete dir="${dist.dir}"/>
+        <delete dir="${build.dir}-depcache"/>
     </target>
 
-    <target name="init" depends="clean">
+    <target name="init">
         <mkdir dir="${build.dir}/WEB-INF/classes"/>
+        <mkdir dir="${build.dir}-depcache"/>
         <mkdir dir="${dist.dir}"/>
     </target>
 
     <target name="compile" depends="init">
+        <depend srcdir="${src.dir}"
+                destdir="${build.dir}/WEB-INF/classes"
+                cache="${build.dir}-depcache"
+                closure="yes"/>
         <javac srcdir="${src.dir}"
                destdir="${build.dir}/WEB-INF/classes"
                classpathref="compile.classpath"
                includeantruntime="false"
                release="25"/>
-        <copy todir="${build.dir}/WEB-INF/classes">
+        <copy todir="${build.dir}/WEB-INF/classes" preservelastmodified="true">
             <fileset dir="${src.dir}">
                 <exclude name="**/*.java"/>
                 <exclude name="**/*.example"/>
@@ -61,9 +67,12 @@
     </target>
 
     <target name="war" depends="compile">
-        <copy todir="${build.dir}">
+        <sync todir="${build.dir}" includeEmptyDirs="true">
             <fileset dir="${web.dir}"/>
-        </copy>
+            <preserveInTarget>
+                <include name="WEB-INF/classes/**"/>
+            </preserveInTarget>
+        </sync>
         <war destfile="${dist.dir}/${war.name}" webxml="${build.dir}/WEB-INF/web.xml">
             <fileset dir="${build.dir}">
                 <exclude name="WEB-INF/web.xml"/>

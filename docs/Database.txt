@@ -35,4 +35,25 @@ Triggers & Functions:
         checks from falsely marking user data as modified)
 
 
+--------------------------------------------------------------------------------
+Table: usr (Column Preference Storage)
+--------------------------------------------------------------------------------
+Stores per-user UI column width preferences across all six application data
+tables (managed via com.survey.controller.TableColumnWidthHelper).
+
+Columns:
+  table_column_widths  TEXT (nullable)
+                       Semicolon-delimited list of table entries, each formatted
+                       as <tablePrefKey>:<colKey>=<widthPx>[,<colKey>=<widthPx>...]
+                       (e.g., quotesTable:colDate=95,colTitle=240;reportsTable:colLocation=180).
+                       Tracked table keys:
+                         - reportsTable     (web/WEB-INF/includes/surveyTable.xhtml)
+                         - quotesTable      (web/WEB-INF/includes/quoteTable.xhtml)
+                         - contractorsTable (web/contractors.xhtml)
+                         - usersTable       (web/users.xhtml)
+                         - dsTable          (web/datasets.xhtml)
+                         - orgTable         (web/organisations.xhtml)
+
+
 For full details of the 'Survey' application database see db/ntm_backup.sql
+

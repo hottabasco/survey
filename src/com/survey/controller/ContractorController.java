@@ -2,6 +2,7 @@ package com.survey.controller;
 
 import com.survey.model.Contractor;
 import com.survey.service.ContractorService;
+import com.survey.service.UserService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -11,6 +12,7 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.List;
+import org.primefaces.event.ColumnResizeEvent;
 import org.primefaces.event.data.PageEvent;
 
 @Named
@@ -24,12 +26,18 @@ public class ContractorController implements Serializable {
     @Inject
     private LoginController loginController;
 
+    @Inject
+    private UserService userService;
+
     private List<Contractor> contractors;
     private Contractor selectedContractor;
     private int first = 0;
+    private TableColumnWidthHelper columnWidthHelper;
 
     @PostConstruct
     public void init() {
+        this.columnWidthHelper = new TableColumnWidthHelper("contractorsTable", loginController, userService);
+        this.columnWidthHelper.load();
         prepareNewContractor();
         loadContractors();
     }
@@ -119,6 +127,18 @@ public class ContractorController implements Serializable {
 
     public void onPage(PageEvent event) {
         this.first = event.getPage() * 10;
+    }
+
+    public void onColumnResize(ColumnResizeEvent event) {
+        columnWidthHelper.onColumnResize(event);
+    }
+
+    public void resetColumnWidths() {
+        columnWidthHelper.reset();
+    }
+
+    public int getColWidth(String colKey, int defaultWidth) {
+        return columnWidthHelper.getColWidth(colKey, defaultWidth);
     }
 }
 

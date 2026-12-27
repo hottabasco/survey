@@ -1,4 +1,5 @@
 build/
+build-depcache/
 dist/
 .ant-targets-build.xml
 *.war

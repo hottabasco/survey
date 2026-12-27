@@ -142,27 +142,62 @@
         </div>
 
         <!-- Right Table: User List -->
+        <!-- Right Table: User List -->
         <h:form id="usersTableForm" styleClass="right-panel">
+            <div style="margin-bottom: 10px; display: flex; justify-content: flex-end; gap: 8px;">
+                <p:commandButton value="Reset Column Widths"
+                                 action="#{userController.resetColumnWidths()}"
+                                 process="@this"
+                                 update="usersTable :growlMessages"
+                                 icon="pi pi-refresh"
+                                 styleClass="ui-button-secondary ui-button-outlined" />
+            </div>
+
             <p:dataTable id="usersTable" value="#{userController.users}" var="u"
                          paginator="true" rows="10"
                          first="#{userController.first}"
-                         selectionMode="single" selection="#{userController.selectedUser}" rowKey="#{u.usrId}" resizableColumns="true" liveResize="true">
+                         selectionMode="single" selection="#{userController.selectedUser}" rowKey="#{u.usrId}"
+                         resizableColumns="true" liveResize="true">
+                <p:ajax event="colResize" listener="#{userController.onColumnResize}" process="@this" update=":growlMessages" />
                 <p:ajax event="page" listener="#{userController.onPage}" />
                 <p:ajax event="rowSelect" update=":userForm" />
 
-                <p:column headerText="ID" style="width: 4ch"><h:outputText value="#{u.usrId}"/></p:column>
-                <p:column headerText="Account" style="width: 14ch;"><h:outputText value="#{u.accountName}"/></p:column>
-                <p:column headerText="Name" style="width: 44ch;"><h:outputText value="#{u.firstName} #{u.lastName}"/></p:column>
-                <p:column headerText="Role" style="width: 10ch;"><h:outputText value="#{u.role}"/></p:column>
-                <p:column headerText="Status" style="width: 13ch;" sortBy="#{u.status}"><h:outputText value="#{u.status}"/></p:column>
-                <p:column headerText="Organisation" style="width: 30ch;" sortBy="#{u.organisationName}"><h:outputText value="#{u.organisationName}"/> </p:column>
-                <p:column headerText="Email" style="width: 80ch;"><h:outputText value="#{u.emailAddress}"/></p:column>
-                <p:column headerText="Start Date" style="width: 10ch;">
+                <p:column id="colId" headerText="ID"
+                          width="#{userController.getColWidth('colId', 50)}">
+                    <h:outputText value="#{u.usrId}"/>
+                </p:column>
+                <p:column id="colAccount" headerText="Account"
+                          width="#{userController.getColWidth('colAccount', 120)}">
+                    <h:outputText value="#{u.accountName}"/>
+                </p:column>
+                <p:column id="colName" headerText="Name"
+                          width="#{userController.getColWidth('colName', 170)}">
+                    <h:outputText value="#{u.firstName} #{u.lastName}"/>
+                </p:column>
+                <p:column id="colRole" headerText="Role"
+                          width="#{userController.getColWidth('colRole', 90)}">
+                    <h:outputText value="#{u.role}"/>
+                </p:column>
+                <p:column id="colStatus" headerText="Status" sortBy="#{u.status}"
+                          width="#{userController.getColWidth('colStatus', 110)}">
+                    <h:outputText value="#{u.status}"/>
+                </p:column>
+                <p:column id="colOrganisation" headerText="Organisation" sortBy="#{u.organisationName}"
+                          width="#{userController.getColWidth('colOrganisation', 160)}">
+                    <h:outputText value="#{u.organisationName}"/>
+                </p:column>
+                <p:column id="colEmail" headerText="Email"
+                          width="#{userController.getColWidth('colEmail', 220)}">
+                    <h:outputText value="#{u.emailAddress}"/>
+                </p:column>
+                <p:column id="colStartDate" headerText="Start Date"
+                          width="#{userController.getColWidth('colStartDate', 95)}">
                     <h:outputText value="#{u.startDate}">
                         <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
                     </h:outputText>
                 </p:column>
-                <p:column headerText="End Date" style="width: 10ch;">
+                <p:column id="colEndDate" headerText="End Date"
+                          width="#{userController.getColWidth('colEndDate', 115)}">
                     <h:outputText value="Active (No End)" rendered="#{empty u.endDate}" />
                     <h:outputText value="#{u.endDate}" rendered="#{not empty u.endDate}">
                         <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
