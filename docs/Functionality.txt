@@ -36,15 +36,27 @@ The 'Survey' application manages Building Survey data, Contractors, Quotes and A
         The application itself automatically runs monitoring each day at 2:00am, and logs the results of each monitoring run to a database table, system_storage_log, 
         so that you can query disk space usage using SQL, and you can do that for the Oracle Cloud Instance, from the local development machine.
 14. Self service password reset, accessible from the user login screen.
-    Uses email-based reset, users enter their Organisation and Account Name and receives a time-limited, single-use reset link/token via email. 
-    The Email-based reset token uses Gmail SMTP hostname https://gmail.com with STARTTLS in the production environment and Mailpit in the development environment
+    Uses email-based reset: users select their Organisation and enter their Account Name,
+    and receive a single-use, 30-minute reset link/token via email (stored as a SHA-256 hash
+    in public.password_reset_token).
+    The reset link base URL is derived dynamically from the incoming HTTP request.
+    Email delivery uses Gmail SMTP (gmail.com, port 587 with STARTTLS) in production—
+    configured via SURVEY_MAIL_* environment variables in /etc/default/tomee—and Mailpit
+    (127.0.0.1:1025) in the development environment.
     The Java code uses standard Jakarta Mail SMTP in both environments.
 15. Non Users can request a new account be created for them, accessed from the login screen. Prompts for all usr fields, except for start date and end date .
     The new account will automatically be created at status = 'REQUESTED', which does not permit login. Email notification of this will be sent to users with
     an ADMIN role.  An admin user will then need to change the account status to ACTIVE before 
     the new account can be used.
 16. Self Service Password change
-17. store date time of most recent database inset or most recent database update in a new table in the database
+17. Store date/time of most recent database insert or update (and most recent database backup)
+    in public.app_metadata, maintained automatically via PostgreSQL statement-level triggers.
 18. Persistent column widths across all data tables (Survey Reports, Quotes, Contractors, Users, Data Sets, and Organisations).
     User column resize adjustments are saved to usr.table_column_widths and restored automatically on subsequent visits, with a Reset button on each table to restore default widths.
+19. Automated nightly maintenance (scripts/backup-survey.sh, run via cron at 02:30):
+    - Purges expired or used password reset tokens older than 24 hours.
+    - Performs conditional compressed PostgreSQL backups (retaining the 3 most recent dumps)
+      when app_metadata.last_db_modified is newer than last_db_backup.
+    - Archives TomEE configuration, WAR, systemd overrides, Nginx configs, and SSL certificates.
+    - Compresses TomEE dated logs older than 2 days and deletes archived logs older than 14 days.
 

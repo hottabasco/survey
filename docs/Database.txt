@@ -202,6 +202,15 @@ single maintenance script rather than inside the web application.
        Archives TomEE conf/WAR, /etc/default/tomee, systemd drop-ins, Nginx sites,
        and Let's Encrypt certificates (retaining the 3 most recent archives).
 
+    4. TomEE & Application Log Housekeeping (/opt/tomee/logs):
+       - Removes any orphaned root-owned survey-application-* lock/rotated
+         files while leaving active tomee-owned .lck files intact.
+       - Normalizes legacy .1 suffixes on dated catalina and access logs.
+       - Compresses (gzip) dated catalina.YYYY-MM-DD.log and
+         localhost_access_log.YYYY-MM-DD.txt files older than 2 days.
+       - Purges compressed dated logs older than 14 days (matching the 14-day
+         logrotate policy on /opt/tomee/logs/catalina.out).
+
 
 
 7. SCHEMA MANAGEMENT & COMPARISON (pgschema)
