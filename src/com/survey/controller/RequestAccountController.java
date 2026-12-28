@@ -1,8 +1,10 @@
 package com.survey.controller;
 
 import com.survey.model.Organisation;
+import com.survey.model.Role;
 import com.survey.model.User;
 import com.survey.service.OrganisationService;
+import com.survey.service.RoleService;
 import com.survey.service.UserService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
@@ -24,7 +26,6 @@ import java.util.logging.Logger;
 public class RequestAccountController implements Serializable {
     private static final long serialVersionUID = 1L;
     private static final Logger logger = Logger.getLogger(RequestAccountController.class.getName());
-    private static final Set<String> VALID_ROLES = Set.of("ADMIN", "EDITOR", "VIEWER");
 
     @Inject
     private UserService userService;
@@ -32,21 +33,27 @@ public class RequestAccountController implements Serializable {
     @Inject
     private OrganisationService organisationService;
 
+    @Inject
+    private RoleService roleService;
+
     private User newUser;
     private String confirmPassword;
     private List<Organisation> activeOrganisations;
+    private List<Role> availableRoles;
     private boolean submitted = false;
 
     @PostConstruct
     public void init() {
         List<Organisation> orgs = organisationService.findActiveOrganisations();
         this.activeOrganisations = (orgs != null) ? orgs : Collections.emptyList();
+        List<Role> roles = roleService.findActiveRoles();
+        this.availableRoles = (roles != null) ? roles : Collections.emptyList();
         resetForm();
     }
 
     public void resetForm() {
         this.newUser = new User();
-        this.newUser.setRole("VIEWER");
+        this.newUser.setRole(roleService.getDefaultRoleName());
         this.newUser.setStatus("REQUESTED");
         if (!activeOrganisations.isEmpty()) {
             this.newUser.setOrganisationId(activeOrganisations.get(0).getOrganisationId());
@@ -73,7 +80,8 @@ public class RequestAccountController implements Serializable {
             return;
         }
 
-        if (newUser.getRole() == null || !VALID_ROLES.contains(newUser.getRole().toUpperCase())) {
+        Set<String> validRoles = roleService.getValidRoleNames();
+        if (newUser.getRole() == null || !validRoles.contains(newUser.getRole().toUpperCase())) {
             ctx.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR,
                 "Invalid Role", "Please select a valid role."));
             return;
@@ -121,6 +129,6 @@ public class RequestAccountController implements Serializable {
     public void setConfirmPassword(String confirmPassword) { this.confirmPassword = confirmPassword; }
 
     public List<Organisation> getActiveOrganisations() { return activeOrganisations; }
+    public List<Role> getAvailableRoles() { return availableRoles; }
     public boolean isSubmitted() { return submitted; }
 }
-

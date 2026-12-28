@@ -25,7 +25,7 @@ Columns (10 required per row):
 	• Example: Doe
 4. role
 	• Required: Yes
-	• Format: Must be ADMIN, EDITOR, or VIEWER (case-insensitive; normalised to uppercase)
+	• Format: Must match an active role defined in the database role table, e.g. ADMIN, EDITOR, or VIEWER (case-insensitive; normalised to uppercase)
 	• Example: EDITOR
 5. password
 	• Required: Yes

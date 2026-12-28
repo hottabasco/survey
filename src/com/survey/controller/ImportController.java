@@ -40,7 +40,6 @@ public class ImportController {
     private String dataSetDescription;
     private Integer organisationId;
     private List<Organisation> organisations;
-    private static final java.util.Set<String> VALID_ROLES = java.util.Set.of("ADMIN", "EDITOR", "VIEWER");
 
 
     @PostConstruct

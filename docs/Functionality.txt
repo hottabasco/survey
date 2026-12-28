@@ -1,6 +1,12 @@
 The 'Survey' application
 
-The 'Survey' application manages Building Survey data, Contractors, Quotes and Application Users, and implements the following functionality: 
+The 'Survey' application manages Building Survey data, Contractors, Quotes and Application Users.
+
+Access to various pages in the application is via a icon for a 'burger menu'. The 'burger menu' is in the header at the right hand side of the screen. 
+The logout button is not hidden behind the 'burger menu', but is positioned to the left of the 'burger menu'.  On pressing the burger icon, the list of buttons 
+to be displayed in a vertically oriented list. The footer shows the logged in user name and their organisation.
+
+Application Functionality:
 1.  User Login, requires user select an Organisation, Account Name and Password.
 2.  User Managment: CRUD for users, supports status REQUESTED, ACTIVE or DEACTIVATED
 3.  Survey Data Set Managment: CRUD for survey data sets.
@@ -56,10 +62,8 @@ The 'Survey' application manages Building Survey data, Contractors, Quotes and A
       when app_metadata.last_db_modified is newer than last_db_backup.
     - Archives TomEE configuration, WAR, systemd overrides, Nginx configs, and SSL certificates.
     - Compresses TomEE dated logs older than 2 days and deletes archived logs older than 14 days.
-
-Next enhancement: the application footer contains eight buttons, plus logout and password change buttons. I would like to change the GUI so that the 
-eight buttons currently in the footer plus the 'change password' button are hidden behind a icon for a 'burger menu'. The 'burger menu' to be in the header
-at the right hand side of the screen. The logout button is not to be hidden behind the 'burger menu', but to be positioned to the left of the 'burger menu'. 
-On pressing the burger icon, the list of buttons to be displayed in a vertically oriented list. The footer would then only show the logged in user 
-name and their organisation.
-
+20. Database-backed User Roles (public.role):
+    - Available roles (seeded with VIEWER, EDITOR, and ADMIN) are stored in public.role
+      and enforced on public.usr via foreign key constraint (usr_role_fkey).
+    - User management (users.xhtml), self-service account requests (request-account.xhtml),
+      and user CSV imports dynamically load and validate against active roles in public.role.

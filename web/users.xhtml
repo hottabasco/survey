@@ -58,9 +58,10 @@
                         
                         <p:outputLabel for="role" value="Role:"/>
                         <p:selectOneMenu id="role" value="#{userController.selectedUser.role}" required="true">
-                            <f:selectItem itemLabel="ADMIN" itemValue="ADMIN" />
-                            <f:selectItem itemLabel="EDITOR" itemValue="EDITOR" />
-                            <f:selectItem itemLabel="VIEWER" itemValue="VIEWER" />
+                            <f:selectItems value="#{userController.availableRoles}"
+                                           var="r"
+                                           itemLabel="#{r.roleName}"
+                                           itemValue="#{r.roleName}" />
                         </p:selectOneMenu>
 
                         <p:outputLabel for="status" value="Status:"/>

@@ -25,6 +25,7 @@ Triggers & Functions:
       - password_reset_token
       - quote
       - quote_photograph
+      - role
       - survey_data_set
       - survey_report
       - usr
@@ -33,6 +34,25 @@ Triggers & Functions:
       - app_metadata (prevents recursive updates when recording backups)
       - system_storage_log (prevents daily 02:00 monitoring runs or manual
         checks from falsely marking user data as modified)
+
+
+================================================================================
+Table: role
+================================================================================
+Lookup table defining valid application user roles (referenced by usr.role via
+foreign key constraint usr_role_fkey). Managed directly via SQL rather than an
+in-app CRUD screen, allowing new roles to be added without schema changes.
+
+Columns:
+  role_name      VARCHAR(30) PRIMARY KEY CHECK (role_name = UPPER(TRIM(role_name)))
+                 Uppercase role identifier (seeded with VIEWER, EDITOR, ADMIN).
+  description    VARCHAR(100)
+                 Human-readable summary of the role's purpose.
+  display_order  INT NOT NULL DEFAULT 0
+                 Controls sort order in UI dropdowns (users.xhtml, request-account.xhtml).
+  active         BOOLEAN NOT NULL DEFAULT true
+                 When true, the role appears in UI dropdowns and is accepted by
+                 account request and user CSV import validation.
 
 
 ================================================================================

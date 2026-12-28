@@ -120,6 +120,19 @@ CREATE TABLE IF NOT EXISTS quote_photograph (
 CREATE INDEX IF NOT EXISTS idx_quote_photograph_quote_id ON quote_photograph (quote_id);
 
 --
+-- Name: role; Type: TABLE; Schema: -; Owner: -
+--
+
+CREATE TABLE IF NOT EXISTS role (
+    role_name varchar(30),
+    description varchar(100),
+    display_order integer DEFAULT 0 NOT NULL,
+    active boolean DEFAULT true NOT NULL,
+    CONSTRAINT role_pkey PRIMARY KEY (role_name),
+    CONSTRAINT role_name_uppercase_check CHECK (role_name::text = upper(TRIM(BOTH FROM role_name)))
+);
+
+--
 -- Name: survey_data_set; Type: TABLE; Schema: -; Owner: -
 --
 
@@ -205,7 +218,7 @@ CREATE TABLE IF NOT EXISTS usr (
     CONSTRAINT usr_pkey PRIMARY KEY (usr_id),
     CONSTRAINT usr_account_name_organisation_id_key UNIQUE (account_name, organisation_id),
     CONSTRAINT usr_organisation_id_fkey FOREIGN KEY (organisation_id) REFERENCES organisation (organisation_id),
-    CONSTRAINT usr_role_check CHECK (role::text IN ('ADMIN'::character varying, 'EDITOR'::character varying, 'VIEWER'::character varying)),
+    CONSTRAINT usr_role_fkey FOREIGN KEY (role) REFERENCES role (role_name),
     CONSTRAINT usr_status_check CHECK (status::text IN ('REQUESTED'::character varying, 'ACTIVE'::character varying, 'DEACTIVATED'::character varying))
 );
 
@@ -296,6 +309,15 @@ CREATE OR REPLACE TRIGGER trg_quote_mod
 
 CREATE OR REPLACE TRIGGER trg_quote_photograph_mod
     AFTER INSERT OR UPDATE ON quote_photograph
+    FOR EACH STATEMENT
+    EXECUTE FUNCTION update_last_db_modified();
+
+--
+-- Name: trg_role_mod; Type: TRIGGER; Schema: -; Owner: -
+--
+
+CREATE OR REPLACE TRIGGER trg_role_mod
+    AFTER INSERT OR UPDATE ON role
     FOR EACH STATEMENT
     EXECUTE FUNCTION update_last_db_modified();
 

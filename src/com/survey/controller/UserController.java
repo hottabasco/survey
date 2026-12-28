@@ -1,9 +1,11 @@
 package com.survey.controller;
 
 import com.survey.model.Organisation;
+import com.survey.model.Role;
 import com.survey.model.User;
-import com.survey.service.UserService;
 import com.survey.service.OrganisationService;
+import com.survey.service.RoleService;
+import com.survey.service.UserService;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -11,8 +13,8 @@ import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.io.Serializable;
-import java.util.List;
 import java.util.Collections;
+import java.util.List;
 import org.primefaces.event.ColumnResizeEvent;
 import org.primefaces.event.data.PageEvent;
 
@@ -27,12 +29,16 @@ public class UserController implements Serializable {
     @Inject
     private OrganisationService organisationService;
 
+    @Inject
+    private RoleService roleService;
+
     @Inject 
     private LoginController loginController;
 
     private List<User> users;
     private User selectedUser;
     private List<Organisation> organisations;
+    private List<Role> availableRoles;
     private int first = 0;
     private TableColumnWidthHelper columnWidthHelper;
 
@@ -40,6 +46,8 @@ public class UserController implements Serializable {
     public void init() {
         List<Organisation> orgList = organisationService.findAllOrganisations();
         this.organisations = (orgList != null) ? orgList : Collections.emptyList();
+        List<Role> roleList = roleService.findActiveRoles();
+        this.availableRoles = (roleList != null) ? roleList : Collections.emptyList();
         this.columnWidthHelper = new TableColumnWidthHelper("usersTable", loginController, userService);
         this.columnWidthHelper.load();
         prepareNewUser();
@@ -76,6 +84,7 @@ public class UserController implements Serializable {
     public User getSelectedUser() { return selectedUser; }
     public void setSelectedUser(User selectedUser) { this.selectedUser = selectedUser; }
     public List<Organisation> getOrganisations() { return organisations; }
+    public List<Role> getAvailableRoles() { return availableRoles; }
     public int getFirst() { return first; }
     public void setFirst(int first) { this.first = first; }
     public void onPage(PageEvent event) {
@@ -94,4 +103,3 @@ public class UserController implements Serializable {
         return columnWidthHelper.getColWidth(colKey, defaultWidth);
     }
 }
-

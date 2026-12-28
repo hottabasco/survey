@@ -75,9 +75,10 @@
                                              value="#{requestAccountController.newUser.role}"
                                              required="true"
                                              requiredMessage="Role is required.">
-                                <f:selectItem itemLabel="VIEWER" itemValue="VIEWER" />
-                                <f:selectItem itemLabel="EDITOR" itemValue="EDITOR" />
-                                <f:selectItem itemLabel="ADMIN" itemValue="ADMIN" />
+                                <f:selectItems value="#{requestAccountController.availableRoles}"
+                                               var="r"
+                                               itemLabel="#{r.roleName}"
+                                               itemValue="#{r.roleName}" />
                             </p:selectOneMenu>
                         </div>
 

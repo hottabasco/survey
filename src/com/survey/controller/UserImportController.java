@@ -1,6 +1,7 @@
 package com.survey.controller;
 
 import com.survey.model.User;
+import com.survey.service.RoleService;
 import com.survey.service.UserService;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
@@ -8,6 +9,7 @@ import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -17,7 +19,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.io.ByteArrayInputStream;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 import org.primefaces.model.file.UploadedFile;
@@ -27,11 +28,13 @@ import org.primefaces.model.file.UploadedFile;
 public class UserImportController {
 
     private static final Logger logger = Logger.getLogger(UserImportController.class.getName());
-    private static final Set<String> VALID_ROLES = Set.of("ADMIN", "EDITOR", "VIEWER");
     private static final Set<String> VALID_STATUSES = Set.of("REQUESTED", "ACTIVE", "DEACTIVATED");
 
     @Inject
     private UserService userService;
+
+    @Inject
+    private RoleService roleService;
 
     @Inject
     private LoginController loginController;
@@ -52,6 +55,8 @@ public class UserImportController {
             return;
         }
 
+        Set<String> validRoles = roleService.getValidRoleNames();
+        String allowedRolesDisplay = String.join(", ", validRoles);
         List<User> parsedUsers = new ArrayList<>();
 
         try (BufferedReader reader = new BufferedReader(
@@ -83,8 +88,8 @@ public class UserImportController {
                 u.setLastName(requireNonEmpty(cols.get(2), "Last Name", lineNum));
 
                 String role = requireNonEmpty(cols.get(3), "Role", lineNum).toUpperCase();
-                if (!VALID_ROLES.contains(role)) {
-                    throw new IllegalArgumentException("Line " + lineNum + ": 'Role' must be ADMIN, EDITOR, or VIEWER (found '" + role + "').");
+                if (!validRoles.contains(role)) {
+                    throw new IllegalArgumentException("Line " + lineNum + ": 'Role' must be one of [" + allowedRolesDisplay + "] (found '" + role + "').");
                 }
                 u.setRole(role);
 
@@ -122,7 +127,7 @@ public class UserImportController {
             }
 
             int count = userService.importUsers(parsedUsers);
-            userController.loadUsers(); // Replace with your UserController's reload method name if different
+            userController.loadUsers();
             addMsg(FacesMessage.SEVERITY_INFO, "Import Complete", "Successfully loaded " + count + " user(s).");
 
         } catch (Exception e) {
@@ -206,6 +211,7 @@ public class UserImportController {
     }
 
     public StreamedContent getSpecTxtFile() {
+        String validRolesList = String.join(", ", roleService.getValidRoleNames());
         String specText =
             "USER CSV UPLOAD SPECIFICATION\n" +
             "=============================\n\n" +
@@ -222,7 +228,7 @@ public class UserImportController {
             "1. account_name    - Optional; login username (NULL if blank). Example: jdoe\n" +
             "2. first_name      - Required; non-empty text. Example: Jane\n" +
             "3. last_name       - Required; non-empty text. Example: Doe\n" +
-            "4. role            - Required; ADMIN, EDITOR, or VIEWER (case-insensitive). Example: EDITOR\n" +
+            "4. role            - Required; one of [" + validRolesList + "] (case-insensitive). Example: EDITOR\n" +
             "5. password        - Required; plain-text (hashed via BCrypt on import) or existing $2a$/$2b$/$2y$ hash. Example: Welcome123!\n" +
             "6. start_date      - Optional; YYYY-MM-DD (defaults to today if blank). Example: 2026-12-05\n" +
             "7. end_date        - Optional; YYYY-MM-DD (NULL / no expiry if blank). Example: 2027-12-31\n" +
@@ -243,4 +249,3 @@ public class UserImportController {
             .build();
     }
 }
-
