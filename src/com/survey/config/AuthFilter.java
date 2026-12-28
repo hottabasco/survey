@@ -14,7 +14,12 @@ public class AuthFilter implements Filter {
         "/import.xhtml",
         "/datasets.xhtml",
         "/contractors.xhtml",
-        "/quotes.xhtml",
+        "/quotes.xhtml"
+    );
+
+    private static final Set<String> ADMIN_RESTRICTED_PATHS = Set.of(
+        "/users.xhtml",
+        "/storage.xhtml",
         "/organisations.xhtml"
     );
 
@@ -44,22 +49,16 @@ public class AuthFilter implements Filter {
         }
 
         if (isLoggedIn) {
-            // Restrict editor pages to users with edit permissions
+            // Restrict editor pages to roles with edit capability
             if (EDIT_RESTRICTED_PATHS.contains(path) && !loginController.isCanEdit()) {
                 response.sendRedirect(contextPath + "/index.xhtml");
                 return;
             }
-            // Restrict users.xhtml and storage.xhtml strictly to ADMIN role
-            if (path.startsWith("/users.xhtml") || path.startsWith("/storage.xhtml")) {
-                String role = (loginController.getCurrentUser() != null)
-                    ? loginController.getCurrentUser().getRole()
-                    : null;
-                if (!"ADMIN".equalsIgnoreCase(role)) {
-                    response.sendRedirect(contextPath + "/index.xhtml");
-                    return;
-                }
+            // Restrict administrative pages strictly to roles with admin capability
+            if (ADMIN_RESTRICTED_PATHS.contains(path) && !loginController.isAdmin()) {
+                response.sendRedirect(contextPath + "/index.xhtml");
+                return;
             }
-
         }
 
         if (!isResource && !isQuotePhoto) {

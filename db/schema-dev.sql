@@ -128,6 +128,8 @@ CREATE TABLE IF NOT EXISTS role (
     description varchar(100),
     display_order integer DEFAULT 0 NOT NULL,
     active boolean DEFAULT true NOT NULL,
+    can_edit boolean DEFAULT false NOT NULL,
+    is_admin boolean DEFAULT false NOT NULL,
     CONSTRAINT role_pkey PRIMARY KEY (role_name),
     CONSTRAINT role_name_uppercase_check CHECK (role_name::text = upper(TRIM(BOTH FROM role_name)))
 );

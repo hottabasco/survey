@@ -62,8 +62,11 @@ Application Functionality:
       when app_metadata.last_db_modified is newer than last_db_backup.
     - Archives TomEE configuration, WAR, systemd overrides, Nginx configs, and SSL certificates.
     - Compresses TomEE dated logs older than 2 days and deletes archived logs older than 14 days.
-20. Database-backed User Roles (public.role):
-    - Available roles (seeded with VIEWER, EDITOR, and ADMIN) are stored in public.role
-      and enforced on public.usr via foreign key constraint (usr_role_fkey).
+20. Database-backed User Roles and Capabilities (public.role):
+    - Available roles (seeded with VIEWER, EDITOR, and ADMIN) and their capability flags
+      (can_edit, is_admin) are stored in public.role and enforced on public.usr via
+      foreign key constraint (usr_role_fkey).
+    - LoginController, AuthFilter, and UserService evaluate edit/admin permissions from
+      public.role capability flags rather than hardcoded role names.
     - User management (users.xhtml), self-service account requests (request-account.xhtml),
       and user CSV imports dynamically load and validate against active roles in public.role.

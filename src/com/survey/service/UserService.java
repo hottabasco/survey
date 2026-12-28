@@ -444,9 +444,10 @@ public class UserService extends BaseDatabaseService {
             // Notify active ADMIN users for this organisation
             String adminLookupSql = "SELECT u.first_name, u.email_address, o.organisation_name " +
                 "FROM public.usr u " +
+                "JOIN public.role r ON u.role = r.role_name " +
                 "LEFT JOIN public.organisation o ON u.organisation_id = o.organisation_id " +
                 "WHERE u.organisation_id = ? " +
-                "AND u.role = 'ADMIN' " +
+                "AND r.is_admin = true " +
                 "AND u.status = 'ACTIVE' " +
                 "AND u.start_date <= CURRENT_DATE " +
                 "AND (u.end_date IS NULL OR u.end_date >= CURRENT_DATE) " +

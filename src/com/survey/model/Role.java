@@ -9,14 +9,18 @@ public class Role implements Serializable {
     private String description;
     private int displayOrder;
     private boolean active;
+    private boolean canEdit;
+    private boolean admin;
 
     public Role() {}
 
-    public Role(String roleName, String description, int displayOrder, boolean active) {
+    public Role(String roleName, String description, int displayOrder, boolean active, boolean canEdit, boolean admin) {
         this.roleName = roleName;
         this.description = description;
         this.displayOrder = displayOrder;
         this.active = active;
+        this.canEdit = canEdit;
+        this.admin = admin;
     }
 
     public String getRoleName() { return roleName; }
@@ -30,4 +34,10 @@ public class Role implements Serializable {
 
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+
+    public boolean isCanEdit() { return canEdit; }
+    public void setCanEdit(boolean canEdit) { this.canEdit = canEdit; }
+
+    public boolean isAdmin() { return admin; }
+    public void setAdmin(boolean admin) { this.admin = admin; }
 }

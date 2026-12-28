@@ -53,6 +53,12 @@ Columns:
   active         BOOLEAN NOT NULL DEFAULT true
                  When true, the role appears in UI dropdowns and is accepted by
                  account request and user CSV import validation.
+  can_edit       BOOLEAN NOT NULL DEFAULT false
+                 Grants permission to create and edit survey reports, data sets,
+                 contractors, and quotes.
+  is_admin       BOOLEAN NOT NULL DEFAULT false
+                 Grants full administrative access (users, organisations, storage
+                 monitoring, and account request notifications).
 
 
 ================================================================================

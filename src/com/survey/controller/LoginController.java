@@ -1,15 +1,17 @@
 package com.survey.controller;
 
+import com.survey.model.Role;
 import com.survey.model.User;
-import com.survey.service.UserService;
 import com.survey.service.OrganisationService;
+import com.survey.service.RoleService;
+import com.survey.service.UserService;
+import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.io.Serializable;
-import jakarta.annotation.PostConstruct;
 
 @Named
 @SessionScoped
@@ -20,16 +22,20 @@ public class LoginController implements Serializable {
     private UserService userService;
 
     @Inject
-    private OrganisationService organisationService; 
+    private OrganisationService organisationService;
+
+    @Inject
+    private RoleService roleService;
 
     private String username;
     private String password;
     private User currentUser;
+    private Role currentRole;
     private Integer selectedOrganisationId;
 
     @PostConstruct
     public void init() {
-        var orgs = organisationService.findActiveOrganisations(); // Use exact method name from PasswordResetController
+        var orgs = organisationService.findActiveOrganisations();
         if (orgs != null && !orgs.isEmpty()) {
             this.selectedOrganisationId = orgs.get(0).getOrganisationId();
         }
@@ -65,6 +71,7 @@ public class LoginController implements Serializable {
         }
 
         this.currentUser = authenticatedUser;
+        this.currentRole = roleService.findByRoleName(authenticatedUser.getRole());
         this.password = null; // Clear password from memory
         return "/index.xhtml?faces-redirect=true";
     }
@@ -79,19 +86,11 @@ public class LoginController implements Serializable {
     }
 
     public boolean isAdmin() {
-        return currentUser != null && "ADMIN".equalsIgnoreCase(currentUser.getRole());
+        return currentRole != null && currentRole.isAdmin();
     }
 
     public boolean isCanEdit() {
-        if (currentUser == null || currentUser.getRole() == null) {
-            return false;
-        }
-        String role = currentUser.getRole().toUpperCase();
-        return "ADMIN".equals(role) || "EDITOR".equals(role);
-    }
-
-    public boolean isEditor() {
-        return currentUser != null && "EDITOR".equalsIgnoreCase(currentUser.getRole());
+        return currentRole != null && (currentRole.isCanEdit() || currentRole.isAdmin());
     }
 
     // Getters and Setters
@@ -113,6 +112,10 @@ public class LoginController implements Serializable {
         return currentUser;
     }
 
+    public Role getCurrentRole() {
+        return currentRole;
+    }
+
     public Integer getSelectedOrganisationId() {
         return selectedOrganisationId;
     }
@@ -120,4 +123,3 @@ public class LoginController implements Serializable {
         this.selectedOrganisationId = selectedOrganisationId;
     }
 }
-
