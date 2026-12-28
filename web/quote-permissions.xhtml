@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://w3.org"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org"
+      xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <title>Quote Field Permissions</title>
+    <meta charset="UTF-8"/>
+    <h:outputStylesheet library="css" name="style.css" />
+</h:head>
+
+<h:body>
+    <p:growl id="growlMessages" showDetail="true" life="4000" />
+
+    <ui:include src="/WEB-INF/includes/appHeader.xhtml">
+        <ui:param name="pageTitle" value="Quote Field Visibility Permissions" />
+    </ui:include>
+
+    <!-- Access Denied Banner for non-ADMIN users -->
+    <p:panel header="Access Denied" rendered="#{!loginController.admin}" style="margin-bottom: 15px;">
+        <p style="color: #d9534f; font-weight: bold;">
+            You do not have permission to configure Quote Field Permissions. Only users with the ADMIN role may access this page.
+        </p>
+        <p:button value="Back to Survey Reports" outcome="index" icon="pi pi-arrow-left" />
+    </p:panel>
+
+    <!-- Main Configuration Layout (ADMIN only) -->
+    <h:panelGroup layout="block" rendered="#{loginController.admin}">
+        <h:form id="quotePermForm">
+            <p:panel header="Configure Quote GUI Field Visibility by Role">
+                <p style="color: #555; margin-top: 0;">
+                    Select a non-ADMIN role to control which fields appear in the Quotes table and in the Create / Update Quote form.
+                    Users with the <strong>ADMIN</strong> role always see all quote fields.
+                </p>
+
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 16px;">
+                    <p:outputLabel for="targetRole" value="Target Role:" style="font-weight: bold;" />
+                    <p:selectOneMenu id="targetRole"
+                                     value="#{quotePermissionController.selectedRoleName}"
+                                     style="min-width: 220px;">
+                        <f:selectItems value="#{quotePermissionController.configurableRoles}"
+                                       var="r"
+                                       itemLabel="#{r.roleName}#{not empty r.description ? ' - '.concat(r.description) : ''}"
+                                       itemValue="#{r.roleName}" />
+                        <p:ajax listener="#{quotePermissionController.loadPermissionsForSelectedRole()}"
+                                update="permissionsTable" />
+                    </p:selectOneMenu>
+
+                    <p:commandButton value="Show All Table"
+                                     action="#{quotePermissionController.setAllTableVisible(true)}"
+                                     process="@this"
+                                     update="permissionsTable"
+                                     icon="pi pi-check-square"
+                                     styleClass="ui-button-secondary ui-button-outlined" />
+                    <p:commandButton value="Hide All Table"
+                                     action="#{quotePermissionController.setAllTableVisible(false)}"
+                                     process="@this"
+                                     update="permissionsTable"
+                                     icon="pi pi-stop"
+                                     styleClass="ui-button-secondary ui-button-outlined" />
+                    <p:commandButton value="Show All Form"
+                                     action="#{quotePermissionController.setAllFormVisible(true)}"
+                                     process="@this"
+                                     update="permissionsTable"
+                                     icon="pi pi-check-square"
+                                     styleClass="ui-button-secondary ui-button-outlined" />
+                    <p:commandButton value="Hide All Form"
+                                     action="#{quotePermissionController.setAllFormVisible(false)}"
+                                     process="@this"
+                                     update="permissionsTable"
+                                     icon="pi pi-stop"
+                                     styleClass="ui-button-secondary ui-button-outlined" />
+                </div>
+
+                <p:dataTable id="permissionsTable"
+                             value="#{quotePermissionController.permissions}"
+                             var="perm"
+                             style="max-width: 850px;">
+
+                    <p:column headerText="Quote Field" style="width: 45%; font-weight: bold;">
+                        <h:outputText value="#{perm.fieldLabel}" />
+                    </p:column>
+
+                    <p:column headerText="Show in Quotes Table" style="width: 27%; text-align: center;">
+                        <p:selectBooleanCheckbox value="#{perm.tableVisible}"
+                                                 rendered="#{perm.hasTableColumn}" />
+                        <h:outputText value="N/A (Form only)"
+                                      style="color: #888; font-style: italic; font-size: 0.9em;"
+                                      rendered="#{!perm.hasTableColumn}" />
+                    </p:column>
+
+                    <p:column headerText="Show in CRUD Form" style="width: 28%; text-align: center;">
+                        <p:selectBooleanCheckbox value="#{perm.formVisible}"
+                                                 rendered="#{perm.hasFormField}" />
+                    </p:column>
+                </p:dataTable>
+
+                <div class="action-container" style="margin-top: 16px; display: flex; gap: 8px;">
+                    <p:commandButton value="Save Permissions"
+                                     action="#{quotePermissionController.savePermissions()}"
+                                     update="permissionsTable :growlMessages"
+                                     icon="pi pi-check"
+                                     style="width: auto;" />
+                    <p:commandButton value="Reset / Reload"
+                                     action="#{quotePermissionController.loadPermissionsForSelectedRole()}"
+                                     process="@this"
+                                     update="permissionsTable"
+                                     icon="pi pi-refresh"
+                                     styleClass="ui-button-secondary"
+                                     style="width: auto;" />
+                </div>
+            </p:panel>
+        </h:form>
+    </h:panelGroup>
+
+    <ui:include src="/WEB-INF/includes/subPageFooter.xhtml" />
+</h:body>
+</html>

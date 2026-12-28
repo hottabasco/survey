@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+<ui:composition xmlns="http://w3.org"
                 xmlns:h="jakarta.faces.html"
                 xmlns:f="jakarta.faces.core"
                 xmlns:ui="jakarta.faces.facelets"
-                xmlns:p="http://primefaces.org/ui">
+                xmlns:p="http://primefaces.org">
 
     <!-- Bottom Section: Full-Width Quote List -->
     <h:form id="quotesTableForm">
@@ -35,6 +35,7 @@
             <p:ajax event="rowSelect" process="@this" update=":quoteForm" resetValues="true" />
 
             <p:column id="colDate" headerText="Date" sortBy="#{q.quoteDate}"
+                      rendered="#{quoteController.isTableColVisible('quoteDate')}"
                       width="#{quoteController.getColWidth('colDate', 80)}">
                 <h:outputText value="#{q.quoteDate}">
                     <f:convertDateTime type="localDate" pattern="dd-MM-yyyy" />
@@ -42,6 +43,7 @@
             </p:column>
             <p:column id="colContractor" headerText="Contractor" sortBy="#{q.contractorName}"
                       filterBy="#{q.contractorName}" filterMatchMode="exact"
+                      rendered="#{quoteController.isTableColVisible('contractor')}"
                       width="#{quoteController.getColWidth('colContractor', 140)}">
                 <f:facet name="filter">
                     <p:selectOneMenu onchange="PF('quotesTableWidget').filter()" style="width: 100%; box-sizing: border-box;">
@@ -54,17 +56,19 @@
             </p:column>
             <p:column id="colTitle" headerText="Title" sortBy="#{q.quoteTitle}"
                       filterBy="#{q.quoteTitle}" filterMatchMode="contains" filterPlaceholder="Filter title..."
+                      rendered="#{quoteController.isTableColVisible('quoteTitle')}"
                       width="#{quoteController.getColWidth('colTitle', 200)}">
                 <h:outputText value="#{q.quoteTitle}"/>
             </p:column>
             <p:column id="colPhotos" headerText="Photos"
+                      rendered="#{quoteController.isTableColVisible('photos')}"
                       width="#{quoteController.getColWidth('colPhotos', 160)}">
                 <div style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center;">
                     <ui:repeat id="photoRepeat" value="#{q.photographs}" var="photo">
                         <a href="javascript:void(0);"
                            onmousedown="event.stopPropagation();"
                            onclick="event.stopPropagation(); openQuotePhoto([{name: 'photoId', value: '#{photo.quotePhotographId}'}]);">
-                            <img src="#{request.contextPath}/quote-photo/thumb/#{photo.thumbnailFilename}?v=#{quoteController.getPhotoVersion('thumb', photo.thumbnailFilename)}"
+                            <img src="#{request.contextPath}/quote-photo/thumb/#{photo.thumbnailFilename}?v=#{quotePhotoController.getPhotoVersion('thumb', photo.thumbnailFilename)}"
                                  alt="#{photo.originalFilename}"
                                  title="#{not empty photo.caption ? photo.caption.concat(' (').concat(photo.originalFilename).concat(')') : photo.originalFilename}"
                                  style="width: 42px; height: 42px; object-fit: cover; border-radius: 3px; border: 1px solid #ccc; cursor: pointer;" />
@@ -74,24 +78,29 @@
             </p:column>
             <p:column id="colOption" headerText="Option" sortBy="#{q.quoteOption}"
                       filterBy="#{q.quoteOption}" filterMatchMode="contains" filterPlaceholder="Filter option..."
+                      rendered="#{quoteController.isTableColVisible('quoteOption')}"
                       width="#{quoteController.getColWidth('colOption', 140)}">
                 <h:outputText value="#{q.quoteOption}"/>
             </p:column>
             <p:column id="colPrice" headerText="Price" sortBy="#{q.price}"
+                      rendered="#{quoteController.isTableColVisible('price')}"
                       width="#{quoteController.getColWidth('colPrice', 100)}" style="text-align: right;">
                 <h:outputText value="#{q.price}">
                     <f:convertNumber type="currency" currencySymbol="£" />
                 </h:outputText>
             </p:column>
             <p:column id="colDataSet" headerText="Data Set" sortBy="#{q.dataSetName}"
+                      rendered="#{quoteController.isTableColVisible('dataSet')}"
                       width="#{quoteController.getColWidth('colDataSet', 120)}">
                 <h:outputText value="#{q.dataSetName}"/>
             </p:column>
             <p:column id="colActive" headerText="Active" sortBy="#{q.quoteActive}"
+                      rendered="#{quoteController.isTableColVisible('quoteActive')}"
                       width="#{quoteController.getColWidth('colActive', 75)}">
                 <h:outputText value="#{q.quoteActive ? 'Yes' : 'No'}" />
             </p:column>
             <p:column id="colAccepted" headerText="Accepted" sortBy="#{q.quoteAccepted}"
+                      rendered="#{quoteController.isTableColVisible('quoteAccepted')}"
                       width="#{quoteController.getColWidth('colAccepted', 85)}">
                 <h:outputText value="#{q.quoteAccepted ? 'YES' : 'No'}"
                               style="font-weight: bold; color: #{q.quoteAccepted ? 'green' : '#6c757d'};" />
@@ -100,4 +109,3 @@
     </h:form>
 
 </ui:composition>
-

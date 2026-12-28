@@ -20,7 +20,8 @@ public class AuthFilter implements Filter {
     private static final Set<String> ADMIN_RESTRICTED_PATHS = Set.of(
         "/users.xhtml",
         "/storage.xhtml",
-        "/organisations.xhtml"
+        "/organisations.xhtml",
+        "/quote-permissions.xhtml"
     );
 
     @Inject
@@ -49,12 +50,10 @@ public class AuthFilter implements Filter {
         }
 
         if (isLoggedIn) {
-            // Restrict editor pages to roles with edit capability
             if (EDIT_RESTRICTED_PATHS.contains(path) && !loginController.isCanEdit()) {
                 response.sendRedirect(contextPath + "/index.xhtml");
                 return;
             }
-            // Restrict administrative pages strictly to roles with admin capability
             if (ADMIN_RESTRICTED_PATHS.contains(path) && !loginController.isAdmin()) {
                 response.sendRedirect(contextPath + "/index.xhtml");
                 return;

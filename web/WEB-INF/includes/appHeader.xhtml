@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui:composition xmlns="http://w3.org"
                 xmlns:h="jakarta.faces.html"
-                xmlns:p="http://primefaces.org/ui"
+                xmlns:p="http://primefaces.org"
                 xmlns:ui="jakarta.faces.facelets">
 
     <div class="page-header">
@@ -28,7 +28,7 @@
                     trigger="burgerMenuBtn"
                     my="right top"
                     at="right bottom"
-                    style="width: 230px;">
+                    style="width: 240px;">
 
                 <p:menuitem value="Survey Reports"
                             outcome="index"
@@ -52,6 +52,11 @@
                             outcome="quotes"
                             icon="pi pi-file-edit"
                             rendered="#{loginController.canEdit}" />
+
+                <p:menuitem value="Quote Field Permissions"
+                            outcome="quote-permissions"
+                            icon="pi pi-sliders-h"
+                            rendered="#{loginController.admin}" />
 
                 <p:menuitem value="Manage Contractors"
                             outcome="contractors"
@@ -91,4 +96,3 @@
     </div>
 
 </ui:composition>
-

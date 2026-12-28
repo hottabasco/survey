@@ -26,6 +26,7 @@ Triggers & Functions:
       - quote
       - quote_photograph
       - role
+      - role_quote_field_permission
       - survey_data_set
       - survey_report
       - usr
@@ -60,6 +61,27 @@ Columns:
                  Grants full administrative access (users, organisations, storage
                  monitoring, and account request notifications).
 
+
+================================================================================
+Table: role_quote_field_permission
+================================================================================
+Stores per-role GUI visibility settings for individual fields in the Quotes table
+(quoteTable.xhtml) and the Create / Update Quote CRUD form (quoteForm.xhtml),
+configured via the ADMIN-only Quote Field Permissions page (quote-permissions.xhtml).
+
+Columns:
+  role_name      VARCHAR(30) NOT NULL
+                 Foreign key referencing public.role(role_name) ON DELETE CASCADE.
+                 Constrained via CHECK (role_name <> 'ADMIN') so ADMIN users always
+                 retain full visibility of all quote fields.
+  field_key      VARCHAR(40) NOT NULL
+                 Identifier for the quote field (contractor, quoteDate, quoteTitle,
+                 quoteOption, price, dataSet, quoteActive, quoteAccepted, quoteBody,
+                 photos). Composite PRIMARY KEY (role_name, field_key).
+  table_visible  BOOLEAN NOT NULL DEFAULT true
+                 Controls whether the corresponding column renders in quotesTable.
+  form_visible   BOOLEAN NOT NULL DEFAULT true
+                 Controls whether the corresponding input/section renders in quoteForm.
 
 ================================================================================
 Table: usr (Column Preference Storage)

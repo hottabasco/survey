@@ -135,6 +135,20 @@ CREATE TABLE IF NOT EXISTS role (
 );
 
 --
+-- Name: role_quote_field_permission; Type: TABLE; Schema: -; Owner: -
+--
+
+CREATE TABLE IF NOT EXISTS role_quote_field_permission (
+    role_name varchar(30),
+    field_key varchar(40),
+    table_visible boolean DEFAULT true NOT NULL,
+    form_visible boolean DEFAULT true NOT NULL,
+    CONSTRAINT role_quote_field_permission_pkey PRIMARY KEY (role_name, field_key),
+    CONSTRAINT role_quote_field_permission_role_fkey FOREIGN KEY (role_name) REFERENCES role (role_name) ON DELETE CASCADE,
+    CONSTRAINT role_quote_field_permission_not_admin_check CHECK (role_name::text <> 'ADMIN'::text)
+);
+
+--
 -- Name: survey_data_set; Type: TABLE; Schema: -; Owner: -
 --
 
@@ -320,6 +334,15 @@ CREATE OR REPLACE TRIGGER trg_quote_photograph_mod
 
 CREATE OR REPLACE TRIGGER trg_role_mod
     AFTER INSERT OR UPDATE ON role
+    FOR EACH STATEMENT
+    EXECUTE FUNCTION update_last_db_modified();
+
+--
+-- Name: trg_role_quote_field_permission_mod; Type: TRIGGER; Schema: -; Owner: -
+--
+
+CREATE OR REPLACE TRIGGER trg_role_quote_field_permission_mod
+    AFTER INSERT OR UPDATE ON role_quote_field_permission
     FOR EACH STATEMENT
     EXECUTE FUNCTION update_last_db_modified();
 

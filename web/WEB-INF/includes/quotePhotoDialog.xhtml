@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+<ui:composition xmlns="http://w3.org"
                 xmlns:h="jakarta.faces.html"
                 xmlns:ui="jakarta.faces.facelets"
-                xmlns:p="http://primefaces.org/ui">
+                xmlns:p="http://primefaces.org">
 
     <!-- Full-Size Photograph Viewer Dialog -->
     <p:dialog header="Quote Photograph (Drag bottom-right corner to resize)"
@@ -14,28 +14,28 @@
               closeOnEscape="true"
               width="auto"
               style="max-width: 95vw; max-height: 95vh;">
-        <p:ajax event="close" listener="#{quoteController.setSelectedPhoto(null)}" update=":photoViewerForm" />
+        <p:ajax event="close" listener="#{quotePhotoController.setSelectedPhoto(null)}" update=":photoViewerForm" />
         <h:form id="photoViewerForm">
             <p:remoteCommand name="openQuotePhoto"
-                             action="#{quoteController.selectPhotoById(null)}"
+                             action="#{quotePhotoController.selectPhotoById(null)}"
                              process="@this"
                              update=":photoViewerForm"
                              oncomplete="PF('photoViewerDialog').show()" />
 
-            <h:panelGroup rendered="#{not empty quoteController.selectedPhoto}">
+            <h:panelGroup rendered="#{not empty quotePhotoController.selectedPhoto}">
                 <div style="text-align: center;">
                     <div style="margin-bottom: 8px;">
-                        <h:panelGroup rendered="#{not empty quoteController.selectedPhoto.caption}">
+                        <h:panelGroup rendered="#{not empty quotePhotoController.selectedPhoto.caption}">
                             <div style="font-weight: bold; font-size: 1.05em; color: #222;">
-                                #{quoteController.selectedPhoto.caption}
+                                #{quotePhotoController.selectedPhoto.caption}
                             </div>
                             <div style="font-size: 0.85em; color: #666;">
-                                #{quoteController.selectedPhoto.originalFilename}
+                                #{quotePhotoController.selectedPhoto.originalFilename}
                             </div>
                         </h:panelGroup>
-                        <h:panelGroup rendered="#{empty quoteController.selectedPhoto.caption}">
+                        <h:panelGroup rendered="#{empty quotePhotoController.selectedPhoto.caption}">
                             <div style="font-weight: bold; color: #333;">
-                                #{quoteController.selectedPhoto.originalFilename}
+                                #{quotePhotoController.selectedPhoto.originalFilename}
                             </div>
                         </h:panelGroup>
                     </div>
@@ -54,8 +54,8 @@
                                 background: #f8f9fa;
                                 padding: 4px;
                                 box-sizing: border-box;">
-                        <img src="#{request.contextPath}/quote-photo/full/#{quoteController.selectedPhoto.storageFilename}?v=#{quoteController.getPhotoVersion('full', quoteController.selectedPhoto.storageFilename)}"
-                             alt="#{quoteController.selectedPhoto.originalFilename}"
+                        <img src="#{request.contextPath}/quote-photo/full/#{quotePhotoController.selectedPhoto.storageFilename}?v=#{quotePhotoController.getPhotoVersion('full', quotePhotoController.selectedPhoto.storageFilename)}"
+                             alt="#{quotePhotoController.selectedPhoto.originalFilename}"
                              style="width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none;" />
                     </div>
                 </div>
@@ -64,4 +64,3 @@
     </p:dialog>
 
 </ui:composition>
-
