@@ -3,7 +3,7 @@
 --
 
 -- Dumped from database version PostgreSQL 19.0
--- Dumped by pgschema version 2.1.0
+-- Dumped by pgschema version 3.0.0
 
 
 --
@@ -276,7 +276,7 @@ LANGUAGE plpgsql
 VOLATILE
 AS $$
 BEGIN
-    UPDATE app_metadata
+    UPDATE public.app_metadata
     SET last_db_modified = CURRENT_TIMESTAMP
     WHERE id = 1;
     RETURN NULL;
