@@ -28,6 +28,34 @@
         <echo message="Database schema (${target.env}) dumped to ${db.schema.file}"/>
     </target>
 
+    <target name="plan-schema" description="Preview PostgreSQL schema changes using pgschema">
+        <exec executable="pgschema" failonerror="true">
+            <env key="PGPASSWORD" value="${dbcfg.db.password}"/>
+            <arg value="plan"/>
+            <arg value="--host"/><arg value="${dbcfg.db.host}"/>
+            <arg value="--port"/><arg value="${dbcfg.db.port}"/>
+            <arg value="--db"/><arg value="${dbcfg.db.name}"/>
+            <arg value="--user"/><arg value="${dbcfg.db.user}"/>
+            <arg value="--schema"/><arg value="${dbcfg.db.schema}"/>
+            <arg value="--file"/><arg value="${db.schema.file}"/>
+        </exec>
+    </target>
+
+    <target name="apply-schema" description="Apply PostgreSQL schema DDL using pgschema">
+        <exec executable="pgschema" failonerror="true">
+            <env key="PGPASSWORD" value="${dbcfg.db.password}"/>
+            <arg value="apply"/>
+            <arg value="--host"/><arg value="${dbcfg.db.host}"/>
+            <arg value="--port"/><arg value="${dbcfg.db.port}"/>
+            <arg value="--db"/><arg value="${dbcfg.db.name}"/>
+            <arg value="--user"/><arg value="${dbcfg.db.user}"/>
+            <arg value="--schema"/><arg value="${dbcfg.db.schema}"/>
+            <arg value="--file"/><arg value="${db.schema.file}"/>
+            <arg value="--auto-approve"/>
+        </exec>
+        <echo message="Database schema (${target.env}) applied from ${db.schema.file}"/>
+    </target>
+
     <target name="sync-scripts-dev" description="Install backup script locally on dev machine">
         <exec executable="sudo" failonerror="true">
             <arg value="install"/>

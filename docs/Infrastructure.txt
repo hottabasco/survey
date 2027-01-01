@@ -9,7 +9,7 @@ The application build stack is Jakarta Faces 4, Primefaces v16.0.3 and Java jdk-
 The application is deployed to TomEE v10.2.0 in both development and production environments.
 The application is built using ant v1.10.17, all development is from the command line rather than using an IDE.
 The Development environment exists on a local PC running Linux Mint 22.3, where Tomcat is configured to serve https directly.
-The Production environment is an Oracle Cloud Instance, running Ubuntu 24 LTS, where Tomcat is proxied via ngx to deal with https and SSL certificates.
+The Production environment is an Oracle Cloud Instance, running Ubuntu 24 LTS, where Tomcat is proxied via Nginx to deal with https and SSL certificates.
 The Oracle Cloud Instance has DNS provided via duckdns.
 
 Oracle Cloud Instance:
@@ -39,16 +39,49 @@ The application gets its SMTP configuration from survey-prod.properties, or surv
 environment
 
 Database backup
-Database backup is implemented via the script: /usr/local/bin/backup-survey.sh, in both development and production environments. its the same  
+Database backup is implemented via the script: /usr/local/bin/backup-survey.sh, in both development and production environments. it's the same  
 script in both environments, as it is environment aware. The script only triggers a backup if there has been a database insert or update since
 the most recent backup. The script also deals with backup dump file rotation, maintaining a rotation of three backups.
 
-
+Application build system (ant)
 Buildfile: /home/nick/survey/build.xml
 Main targets:
+ apply-schema       Apply PostgreSQL schema DDL using pgschema
  deploy             Deploy to local TomEE development instance
  deploy-prod        Upload and deploy to production OCI instance
+ dump-schema        Generate clean PostgreSQL schema DDL using pgschema
+ plan-schema        Preview PostgreSQL schema changes using pgschema
  rollback-prod      Rollback production OCI instance to previous WAR
  sync-scripts-dev   Install backup script locally on dev machine
  sync-scripts-prod  Upload and install backup script on production OCI instance
+Default target: war
+
+--------------------------------------------------------------------------------
+Local Development Sync Workflow (syncdev)
+--------------------------------------------------------------------------------
+To keep the local development environment aligned with GitHub changes (code,
+database schema, and TomEE deployment), a `syncdev` shell function is defined in
+`home/nick/.bashrc`:
+
+  syncdev() {
+    cd ~/survey || return 1
+    git pull || return 1
+    "$CATALINA_HOME/bin/shutdown.sh" 2>/dev/null || true
+    sleep 2
+    rm -f "$CATALINA_HOME"/logs/*.lck
+    ant apply-schema clean deploy || return 1
+    "$CATALINA_HOME/bin/startup.sh"
+  }
+
+What `syncdev` performs:
+1. Pulls the latest commits and `db/schema-dev.sql` from GitHub (`git pull`).
+2. Gracefully stops TomEE and removes any stale `java.util.logging` `.lck` files
+   in `$CATALINA_HOME/logs/`.
+3. Updates the local `ntm` PostgreSQL schema (`ant apply-schema`).
+4. Rebuilds `survey.war` from clean (`ant clean deploy`) and copies it to
+   `$CATALINA_HOME/webapps`.
+5. Starts TomEE (`$CATALINA_HOME/bin/startup.sh`).
+
+Note: After editing `~/.bashrc`, run `source ~/.bashrc` to reload the function
+into the active terminal session.
 

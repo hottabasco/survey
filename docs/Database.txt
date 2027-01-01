@@ -103,7 +103,7 @@ Columns:
                          - orgTable         (web/organisations.xhtml)
 
 
-For full details of the 'Survey' application database see db/ntm_backup.sql
+For full details of the 'Survey' application database see db/schema-dev.sql
 
 ================================================================================
 SURVEY APPLICATION - DATABASE CONNECTION & CONFIGURATION GUIDE
@@ -166,6 +166,7 @@ File permissions:
 Passwords are stored separately in ~/.pgpass so CLI tools (psql, pg_dump) can
 authenticate without inline PGPASSWORD variables.
 
+
 Format:
     hostname:port:database:username:password
 
@@ -178,6 +179,8 @@ Required permissions (PostgreSQL ignores ~/.pgpass if group/world readable):
 
 4. COMMON CLI USAGE
 -------------------
+Database access from the command line is facilitated by use of both .pgpass and .pg_service.conf, in development and production environments
+
 Connect interactively:
     psql "service=survey_dev"          # Development
     psql "service=survey_prod"         # Production
@@ -260,21 +263,41 @@ single maintenance script rather than inside the web application.
          logrotate policy on /opt/tomee/logs/catalina.out).
 
 
-
 7. SCHEMA MANAGEMENT & COMPARISON (pgschema)
 --------------------------------------------
 The pgschema CLI tool (installed at /usr/local/bin/pgschema on both Dev and Prod)
-is used to generate clean, version-controllable DDL dumps and compare schemas
-between environments.
+is used to generate clean, version-controllable DDL dumps and keep database
+schemas aligned across environments.
+
+Note: pgschema does not read ~/.pg_service.conf (PGSERVICE), so connection flags
+(--host, --port, --db, --user) must be passed explicitly or via Ant targets
+reading src/survey-${target.env}.properties.
 
 - Dump Schema via Ant:
-    ant dump-schema                  # Dumps Dev (PostgreSQL 19.0) -> db/schema-dev.sql
+    ant dump-schema                    # Dumps Dev (PostgreSQL 19.0) -> db/schema-dev.sql
     ant dump-schema -Dtarget.env=prod  # Dumps Prod (PostgreSQL 16.15) -> db/schema-prod.sql
 
-    Note: The Ant target reads connection credentials from src/survey-${target.env}.properties
-    and passes PGPASSWORD via environment variable to pgschema dump.
+- Preview Pending Schema Changes via Ant (Dry Run):
+    ant plan-schema                    # Compares Dev DB against db/schema-dev.sql
+    ant plan-schema -Dtarget.env=prod  # Compares Prod DB against db/schema-prod.sql
 
-- Compare Schemas (Read-Only Diff / Migration Plan):
+    Outputs the exact CREATE / ALTER / DROP statements required to bring the
+    target database into parity with db/schema-${target.env}.sql ("No changes
+    detected." when identical).
+
+- Apply Schema Changes via Ant:
+    ant apply-schema                   # Applies db/schema-dev.sql to Dev DB (--auto-approve)
+    ant apply-schema -Dtarget.env=prod # Applies db/schema-prod.sql to Prod DB (--auto-approve)
+
+    Notes:
+    - Always review `ant plan-schema` output first (and take a backup dump)
+      before running `ant apply-schema`, as any object present in the target
+      database but missing from the schema file will be scheduled for DROP.
+    - Both targets read connection credentials from
+      src/survey-${target.env}.properties and pass PGPASSWORD via environment
+      variable to pgschema.
+
+- Manual CLI Comparison (Cross-Environment Diff):
     pgschema plan \
       --host 127.0.0.1 \
       --port 5432 \
@@ -282,14 +305,4 @@ between environments.
       --user appuser \
       --schema public \
       --file db/schema-prod.sql
-
-    This compares the target database against the specified schema DDL file and
-    outputs the exact CREATE / ALTER / DROP statements required to bring them into
-    parity ("No changes detected." when identical).
-
-- Apply a Schema Plan:
-    Always review `pgschema plan` output first (and take a backup dump) before
-    running `pgschema apply` with the same flags, as any object present in the
-    target database but missing from `--file` will be scheduled for DROP.
-
 
