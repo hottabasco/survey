@@ -21,3 +21,4 @@ src/main/webapp/META-INF/MANIFEST.MF
 src/survey-*.properties
 db/full_dump.sql
 *full_dump.sql
+db/ntm_backup.sql
